@@ -12,7 +12,7 @@ async function submit(){
     const user=await http.post('/api/auth/'+(setup.value?'setup':'login'),{username:username.value,password:password.value},{silent:true})
     sessionStorage.setItem('fuxing-user',user.id)
     // A full navigation clears the previous account's in-memory draft state.
-    window.location.assign('/workbench')
+    window.location.assign(user.admin?'/showcase/overview':'/workbench')
   }catch(e){error.value=e.response?.data?.message||e.response?.data?.detail?.[0]?.msg||'登录失败，请重试'}
   finally{busy.value=false}
 }
