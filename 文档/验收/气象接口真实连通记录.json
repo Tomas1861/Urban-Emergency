@@ -1,0 +1,28 @@
+{
+  "mode": "接口连通测试，坐标为测试点，未绑定实际活动",
+  "requested_coordinates": [
+    31.3,
+    121.56
+  ],
+  "source": "https://api.open-meteo.com/v1/forecast",
+  "current": {
+    "time": "2026-09-18T09:45",
+    "interval": 900,
+    "temperature_2m": 26.8,
+    "precipitation": 0.0,
+    "weather_code": 3,
+    "wind_speed_10m": 2.27,
+    "wind_gusts_10m": 6.4
+  },
+  "units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C",
+    "precipitation": "mm",
+    "weather_code": "wmo code",
+    "wind_speed_10m": "m/s",
+    "wind_gusts_10m": "m/s"
+  },
+  "forecast_start": "2026-09-18T00:00",
+  "forecast_end": "2026-09-24T23:00"
+}

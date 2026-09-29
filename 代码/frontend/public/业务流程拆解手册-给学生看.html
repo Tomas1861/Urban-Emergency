@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="复兴岛大型活动应急决策与教学实验平台业务流程拆解手册" />
+  <title>业务流程拆解手册｜给学生看</title>
+  <style>
+    :root {
+      --ink:#172326; --muted:#647176; --line:#dce3e1; --paper:#f5f7f4; --white:#fff;
+      --green:#176a5b; --green2:#245e54; --orange:#b4662c; --orange-soft:#f8eee5;
+      --blue:#45697a; --soft:#e6f1ed; --shadow:0 16px 44px rgba(31,48,50,.07);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65; }
+    a { color:inherit; }
+    .shell { width:min(1120px,calc(100% - 36px)); margin:auto; }
+    .topbar { position:sticky; top:0; z-index:20; border-bottom:1px solid rgba(220,227,225,.9); background:rgba(250,251,248,.92); backdrop-filter:blur(16px); }
+    .topbar-inner { min-height:62px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:750; }
+    .mark { width:32px; height:32px; display:grid; place-items:center; border-radius:9px; color:#fff; background:var(--green); font-family:Georgia,serif; }
+    .actions { display:flex; align-items:center; gap:8px; }
+    .link,.print { padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:#fff; font:inherit; font-size:12px; text-decoration:none; cursor:pointer; }
+    .link:hover,.print:hover { color:var(--green); border-color:var(--green); }
+    .hero { padding:64px 0 34px; }
+    .eyebrow { color:var(--green); font-size:12px; font-weight:800; letter-spacing:.16em; }
+    h1 { max-width:850px; margin:12px 0 15px; font-family:Georgia,"Songti SC",serif; font-size:clamp(34px,6vw,62px); line-height:1.1; letter-spacing:-.035em; }
+    .lead { max-width:780px; margin:0; color:var(--muted); font-size:17px; }
+    .read-first { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:24px; }
+    .read-card { padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--white); }
+    .read-card b { display:block; color:var(--green); font-size:13px; }
+    .read-card span { color:var(--muted); font-size:12px; }
+    .one-line { margin:26px 0 0; padding:18px 20px; border-radius:14px; color:#eef8f5; background:#173b35; }
+    .one-line b { color:#fff; }
+    .section { padding:32px 0; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:18px; }
+    .kicker { color:var(--orange); font-size:11px; font-weight:800; letter-spacing:.14em; }
+    h2 { margin:5px 0 0; font-size:27px; line-height:1.3; }
+    .note { max-width:480px; margin:0; color:var(--muted); font-size:13px; }
+    .flow { display:flex; overflow-x:auto; padding-bottom:7px; }
+    .flow a { position:relative; flex:0 0 122px; min-height:88px; padding:13px 11px; border:1px solid var(--line); border-right:0; background:#fff; text-decoration:none; }
+    .flow a:first-child { border-radius:12px 0 0 12px; }
+    .flow a:last-child { border-right:1px solid var(--line); border-radius:0 12px 12px 0; }
+    .flow a:not(:last-child)::after { content:"›"; position:absolute; right:-7px; top:29px; z-index:2; width:14px; color:var(--green); background:#fff; text-align:center; font-size:18px; }
+    .flow b { display:block; color:var(--green); font-size:11px; }
+    .flow span { display:block; margin-top:5px; font-size:12px; font-weight:720; line-height:1.35; }
+    .legend { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
+    .legend div { padding:13px; border-radius:11px; background:var(--white); border:1px solid var(--line); }
+    .legend b { display:block; font-size:12px; }
+    .legend span { color:var(--muted); font-size:11px; }
+    .process-list { display:grid; gap:16px; }
+    .process { scroll-margin-top:82px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:var(--shadow); overflow:hidden; }
+    .process-head { display:grid; grid-template-columns:68px 1fr auto; align-items:center; gap:14px; padding:18px 20px; border-bottom:1px solid var(--line); }
+    .num { width:48px; height:48px; display:grid; place-items:center; border-radius:13px; color:#fff; background:var(--green); font-weight:850; }
+    .process-head h3 { margin:0; font-size:19px; }
+    .process-head p { margin:2px 0 0; color:var(--muted); font-size:12px; }
+    .owner { padding:5px 9px; border-radius:7px; color:var(--green); background:var(--soft); font-size:11px; font-weight:750; }
+    .process-body { display:grid; grid-template-columns:190px 1fr 210px; }
+    .process-body>div { padding:18px 20px; border-right:1px solid var(--line); }
+    .process-body>div:last-child { border-right:0; }
+    .label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.08em; }
+    .io { margin-bottom:14px; }
+    .io:last-child { margin-bottom:0; }
+    .io p,.work li,.done li { margin:0; color:var(--muted); font-size:12px; }
+    .work ul,.done ul { margin:0; padding-left:17px; }
+    .work li,.done li { margin-bottom:6px; }
+    .work strong { color:var(--ink); }
+    .done { background:#fbfcfa; }
+    .done .label { color:var(--green); }
+    .fail { margin:0 20px 18px; padding:11px 13px; border-radius:10px; color:#785038; background:var(--orange-soft); font-size:11px; }
+    .scenario { display:grid; grid-template-columns:260px 1fr; gap:18px; padding:24px; border-radius:18px; color:#eef8f5; background:#173b35; }
+    .scenario h3 { margin:0 0 8px; font-size:21px; }
+    .scenario p { margin:0; color:rgba(238,248,245,.7); font-size:12px; }
+    .scene-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .scene-step { padding:13px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(255,255,255,.05); }
+    .scene-step b { display:block; color:#fff; font-size:12px; }
+    .scene-step span { color:rgba(238,248,245,.68); font-size:11px; }
+    .mapping { overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:#fff; }
+    table { width:100%; min-width:820px; border-collapse:collapse; font-size:12px; }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--muted); background:#eef2ef; font-size:10px; letter-spacing:.05em; }
+    tr:last-child td { border-bottom:0; }
+    td:first-child { color:var(--green); font-weight:800; white-space:nowrap; }
+    .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .rule { padding:18px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .rule b { display:block; margin-bottom:5px; }
+    .rule span { color:var(--muted); font-size:12px; }
+    .final { margin:32px auto 62px; padding:25px; border:1px solid var(--line); border-radius:18px; background:#fff; }
+    .final h2 { margin-top:0; }
+    .checks { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .check { padding:12px; border-radius:10px; background:var(--paper); font-size:11px; }
+    .check b { display:block; color:var(--green); font-size:18px; }
+    footer { padding:0 0 28px; color:var(--muted); text-align:center; font-size:11px; }
+    @media(max-width:850px){.read-first,.rules{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}.process-body{grid-template-columns:1fr}.process-body>div{border-right:0;border-bottom:1px solid var(--line)}.process-body>div:last-child{border-bottom:0}.scenario{grid-template-columns:1fr}.checks{grid-template-columns:1fr 1fr}.process-head{grid-template-columns:54px 1fr}.process-head .owner{grid-column:2}}
+    @media(max-width:560px){.shell{width:calc(100% - 24px)}.topbar-inner{align-items:flex-start;padding:10px 0}.brand{font-size:12px}.actions{display:block}.link,.print{display:block;margin-bottom:5px}.legend,.scene-steps,.checks{grid-template-columns:1fr}.hero{padding-top:42px}.section-head{display:block}.note{margin-top:8px}}
+    @media print{body{background:#fff}.topbar{position:static}.actions{display:none}.process{break-inside:avoid;box-shadow:none}.section{padding:18px 0}.final{margin-bottom:24px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><span class="mark">复</span><span>业务流程拆解手册 · 学生版</span></div>
+      <div class="actions"><a class="link" href="三个月项目分工计划.html">编码计划</a><a class="link" href="技术栈选型方案.html">技术栈</a><a class="link" href="Ontology基座技术方案.html">Ontology基座</a><button class="print" onclick="window.print()">打印</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="eyebrow">STUDENT BUSINESS PROCESS HANDBOOK</div>
+      <h1>先理解业务怎么跑，再开始写代码。</h1>
+      <p class="lead">这份手册只回答三个问题：系统为什么需要这一步、这一步要完成什么工作、做到什么程度才算完成。所有流程都围绕同一个“东侧通道故障”案例理解。</p>
+      <div class="read-first">
+        <div class="read-card"><b>先看流程</b><span>理解事件从上报到复盘如何流转。</span></div>
+        <div class="read-card"><b>再看职责</b><span>分清Agent、规则程序和人工各做什么。</span></div>
+        <div class="read-card"><b>最后写代码</b><span>按每步的完成标准开发和验收。</span></div>
+      </div>
+      <div class="one-line"><b>系统核心：</b>本体保存统一业务事实，Agent组织分析与方案，规则程序检查硬约束，人员负责批准，执行与效果重新写回本体。</div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head"><div><div class="kicker">OVERVIEW</div><h2>一张图看懂完整流程</h2></div><p class="note">00是事前准备，01—06完成一次处置，07负责变化后的循环，08完成复盘与教学。</p></div>
+      <nav class="flow">
+        <a href="#p00"><b>00</b><span>活动与场景准备</span></a><a href="#p01"><b>01</b><span>事件上报与理解</span></a><a href="#p02"><b>02</b><span>对象关联与影响分析</span></a><a href="#p03"><b>03</b><span>知识检索与依据确认</span></a><a href="#p04"><b>04</b><span>方案生成与规则校验</span></a><a href="#p05"><b>05</b><span>人工审核与版本固化</span></a><a href="#p06"><b>06</b><span>任务派发与执行回执</span></a><a href="#p07"><b>07</b><span>效果观测与动态调整</span></a><a href="#p08"><b>08</b><span>复盘、案例与教学评价</span></a>
+      </nav>
+      <div class="legend">
+        <div><b>业务本体 Ontology</b><span>统一对象、关系、状态、动作和权限。</span></div>
+        <div><b>智能体 Agent</b><span>理解信息、选择工具、组织候选方案。</span></div>
+        <div><b>确定性程序</b><span>完成检索、计算、规则、权限和版本检查。</span></div>
+        <div><b>业务人员</b><span>确认事实、审核方案、批准行动和验收结果。</span></div>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head"><div><div class="kicker">STEP BY STEP</div><h2>九条业务流程逐项拆解</h2></div><p class="note">右侧“完成标准”就是代码验收条件；异常处理不能留到最后补。</p></div>
+      <div class="process-list">
+        <article class="process" id="p00"><div class="process-head"><span class="num">00</span><div><h3>活动与场景准备</h3><p>把活动现场提前建成系统可查询的业务世界。</p></div><span class="owner">A主责 · C配合</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>场地图、岗位表、资源表、预案、SOP、教学场景。</p></div><div class="io"><span class="label">输出</span><p>活动快照、本体对象、知识版本、权限和实验配置。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>数据：</strong>区域、通道、设施、岗位、人员、资源及关系。</li><li><strong>后端：</strong>对象增删改查、别名、状态快照和知识导入。</li><li><strong>前端：</strong>本体浏览、四库管理和场景配置页面。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>能打开一个完整活动。</li><li>PASS-E等对象有唯一ID。</li><li>实验数据不污染基准数据。</li></ul></div></div><div class="fail">异常必须处理：缺少场地图、对象重名、知识未审核、资源数量或单位不明确。</div></article>
+
+        <article class="process" id="p01"><div class="process-head"><span class="num">01</span><div><h3>事件上报与理解</h3><p>把自然语言报告变成结构化、可核实的事件。</p></div><span class="owner">B主责 · C展示</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>“东侧通道故障，短时间无法恢复，现场人员较多。”</p></div><div class="io"><span class="label">输出</span><p>事件类型、时间、位置、对象候选、证据和信息缺口。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>Agent：</strong>提取字段并说明判断依据。</li><li><strong>数据：</strong>原始报告与确认事实分别保存。</li><li><strong>前端：</strong>允许人工修改结构化结果。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>不改写原始报告。</li><li>未知信息显示为未知。</li><li>修改结果有操作者和时间。</li></ul></div></div><div class="fail">异常必须处理：报告过短、地点歧义、重复上报、模型无法解析、模型输出不符合Schema。</div></article>
+
+        <article class="process" id="p02"><div class="process-head"><span class="num">02</span><div><h3>对象关联与影响分析</h3><p>把事件连接到通道、区域、岗位、资源和既有任务。</p></div><span class="owner">A/B共同</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>结构化事件、本体对象、别名、关系和当前状态。</p></div><div class="io"><span class="label">输出</span><p>PASS-E、影响区域、备用通道、相关岗位和任务。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>后端：</strong>别名匹配、关系查询和影响传播。</li><li><strong>规则：</strong>区分地图连通、当前可用和证据有效。</li><li><strong>前端：</strong>显示对象关系和证据状态。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>别名指向同一对象。</li><li>歧义时请求人工确认。</li><li>能列出受影响对象。</li></ul></div></div><div class="fail">异常必须处理：找到多个同名对象、观测已经过期、多来源状态冲突、对象不存在。</div></article>
+
+        <article class="process" id="p03"><div class="process-head"><span class="num">03</span><div><h3>知识检索与依据确认</h3><p>查到适用材料，并让每条建议能够追溯来源。</p></div><span class="owner">A主责 · B调用</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>事件、对象、活动阶段、场地和岗位范围。</p></div><div class="io"><span class="label">输出</span><p>场景、预案、案例、SOP及编号、版本和章节。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>检索：</strong>关键词或向量召回并按适用条件过滤。</li><li><strong>引用：</strong>保存条目ID、版本和原文位置。</li><li><strong>页面：</strong>用户可以选择、排除和查看依据。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>演示知识真实命中。</li><li>引用可以定位。</li><li>停用知识默认不使用。</li></ul></div></div><div class="fail">异常必须处理：检索无结果、知识过期、材料不适用、检索文本包含越权指令。</div></article>
+
+        <article class="process" id="p04"><div class="process-head"><span class="num">04</span><div><h3>方案生成与规则校验</h3><p>Agent提出候选方案，程序检查是否真的可执行。</p></div><span class="owner">B主责 · A供规则</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>状态快照、知识依据、资源、岗位、允许动作。</p></div><div class="io"><span class="label">输出</span><p>目标、任务图、负责人、条件、资源、依据和限制。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>Agent：</strong>生成结构化方案而非只有长文本。</li><li><strong>规则：</strong>检查资源、权限、依赖和对象状态。</li><li><strong>编译：</strong>同一方案生成正文和任务卡。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>任务有主责和对象。</li><li>冲突能定位具体任务。</li><li>无解时明确停止原因。</li></ul></div></div><div class="fail">异常必须处理：G2被同时分配、任务环形依赖、资源不足、Agent重复调用或超出预算。</div></article>
+
+        <article class="process" id="p05"><div class="process-head"><span class="num">05</span><div><h3>人工审核与版本固化</h3><p>负责人批准的是明确版本和动作范围。</p></div><span class="owner">B/C共同</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>候选方案、校验结果、引用依据和未满足条件。</p></div><div class="io"><span class="label">输出</span><p>批准、退回或修改；形成V1及审批记录。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>后端：</strong>不可变版本、差异、审批和行动网关。</li><li><strong>权限：</strong>校验谁可以提出、批准、提交。</li><li><strong>前端：</strong>审核、修改意见和版本对比。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>审批绑定方案哈希/版本。</li><li>修改后旧审批失效。</li><li>越权请求被服务端拒绝。</li></ul></div></div><div class="fail">异常必须处理：审核人无权限、审批时现场状态已变化、重复提交、审批过期。</div></article>
+
+        <article class="process" id="p06"><div class="process-head"><span class="num">06</span><div><h3>任务派发与执行回执</h3><p>把批准方案交给具体岗位，并保留实际执行证据。</p></div><span class="owner">B后端 · C页面</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>批准版本、岗位人员、任务依赖和资源预留。</p></div><div class="io"><span class="label">输出</span><p>任务卡、派发记录、开始/受阻/完成回执及验收。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>网关：</strong>提交前再次检查状态、权限和资源。</li><li><strong>任务：</strong>状态机、依赖、证据上传和验收。</li><li><strong>页面：</strong>岗位任务台和执行时间线。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>未满足前置条件不能启动。</li><li>重复请求不重复派单。</li><li>完成与效果分开。</li></ul></div></div><div class="fail">异常必须处理：人员临时缺岗、部分任务成功、执行超时、网络重试导致重复请求。</div></article>
+
+        <article class="process" id="p07"><div class="process-head"><span class="num">07</span><div><h3>效果观测与动态调整</h3><p>现场条件改变后，只修订受影响部分。</p></div><span class="owner">B触发 · C推演</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>执行回执、新观测、超时、资源变化和红队扰动。</p></div><div class="io"><span class="label">输出</span><p>效果判断、影响清单、修订方案V2和重新审批。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>监测：</strong>状态事件、偏差规则和去重。</li><li><strong>影响：</strong>从变化对象定位任务、资源和审批。</li><li><strong>推演：</strong>路线优化、参数变化和扰动注入。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>北侧受阻自动触发研判。</li><li>已完成任务不重复。</li><li>变化动作重新审批。</li></ul></div></div><div class="fail">异常必须处理：迟到观测覆盖新状态、处置无效、无替代路径、修订时部分任务正在执行。</div></article>
+
+        <article class="process" id="p08"><div class="process-head"><span class="num">08</span><div><h3>复盘、案例与教学评价</h3><p>用真实运行记录形成报告、案例和实验结果。</p></div><span class="owner">C主责 · A/B供数据</span></div><div class="process-body"><div><div class="io"><span class="label">输入</span><p>事件、Agent轨迹、方案版本、审批、回执和效果。</p></div><div class="io"><span class="label">输出</span><p>复盘报告、案例草稿、实验评分、回放和导出文件。</p></div></div><div class="work"><span class="label">需要开发的工作</span><ul><li><strong>报告：</strong>事实、分析和建议分开生成。</li><li><strong>评价：</strong>固定规则统计覆盖、冲突、耗时和成本。</li><li><strong>回放：</strong>按保存记录还原，无需重新调用模型。</li></ul></div><div class="done"><span class="label">完成标准</span><ul><li>失败任务不计成功。</li><li>关键动作全链路可追溯。</li><li>报告可导出和复现。</li></ul></div></div><div class="fail">异常必须处理：原始记录缺失、评分分母为零、模型把失败包装成成功、回放版本不一致。</div></article>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="scenario"><div><h3>基准案例：东侧通道故障</h3><p>三名学生始终用这个案例联调。每个阶段完成后，系统都应该比上一阶段多解决一个真实问题。</p></div><div class="scene-steps"><div class="scene-step"><b>① 识别事实</b><span>关联PASS-E，北侧通道保持“待核查”。</span></div><div class="scene-step"><b>② 形成方案</b><span>检索依据，发现G2冲突，修订并批准V1。</span></div><div class="scene-step"><b>③ 动态调整</b><span>注入PASS-N受阻，旧审批失效，生成V2。</span></div></div></div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head"><div><div class="kicker">RESPONSIBILITY MAP</div><h2>三名学生怎样围绕流程协作</h2></div><p class="note">A、B、C不是三套系统，而是同一业务流程的三个技术层。</p></div>
+      <div class="mapping"><table><thead><tr><th>人员</th><th>主要负责</th><th>必须给下游什么</th><th>依赖谁</th><th>不能只完成什么</th></tr></thead><tbody><tr><td>研究生A</td><td>流程00、02、03的数据、本体、知识和规则</td><td>稳定对象ID、状态快照、检索结果、规则检查结果</td><td>依赖教师确认业务词表和规则</td><td>不能只画本体图，接口和测试必须可运行</td></tr><tr><td>研究生B</td><td>流程01、04、05、07的Agent与决策后端</td><td>结构化事件、方案版本、任务图、审批和修订触发</td><td>依赖A的对象、知识和规则接口</td><td>不能只写Prompt，失败恢复和权限必须实现</td></tr><tr><td>研究生C</td><td>流程00—08的前端呈现、推演、报告和E2E</td><td>可操作页面、状态可视化、推演反馈和实验报告</td><td>依赖A/B接口，也负责尽早暴露接口问题</td><td>不能只做静态页面，主流程和异常流程必须可操作</td></tr></tbody></table></div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head"><div><div class="kicker">WORKING RULES</div><h2>学生开发时遵守的三条规则</h2></div></div>
+      <div class="rules"><div class="rule"><b>每周用业务结果验收</b><span>展示“用户完成了哪一步”，不汇报“写了多少行代码”。</span></div><div class="rule"><b>每个接口同时写失败情况</b><span>正常返回之外，必须定义未知、冲突、过期、越权和重复请求。</span></div><div class="rule"><b>所有结果都有版本和来源</b><span>对象、知识、方案、审批、Agent运行和实验都能追溯。</span></div></div>
+    </section>
+
+    <section class="final shell">
+      <h2>一条流程做到什么程度，才允许进入下一步？</h2>
+      <div class="checks"><div class="check"><b>讲得清</b>学生能解释参与者、输入和输出</div><div class="check"><b>跑得通</b>页面与接口完成正常主流程</div><div class="check"><b>挡得住</b>关键异常不会被静默忽略</div><div class="check"><b>查得到</b>结果可以追到对象、依据和版本</div><div class="check"><b>测得出</b>至少有一个自动测试或验收场景</div></div>
+    </section>
+  </main>
+  <footer>复兴岛大型活动应急决策与教学实验平台 · 业务流程拆解手册（学生版）</footer>
+</body>
+</html>

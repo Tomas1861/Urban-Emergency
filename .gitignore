@@ -1,0 +1,36 @@
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.db
+*.db-*
+*.sqlite*
+**/storage/
+**/uploads/
+**/backups/
+.git-history/
+# Dependencies and generated files
+node_modules/
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+*.log
+.DS_Store
+.idea/
+.vscode/
+# Original office documents / archive copies (not source)
+*.zip
+*.docx
+~$*
+*.pptx

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演安智策 · 产品形态 v1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:#f7f6f3; color:#333; line-height:1.7; padding:40px 16px; }
+  .page { max-width:920px; margin:0 auto; }
+  h1 { font-size:26px; margin-bottom:6px; }
+  h2 { font-size:19px; margin:44px 0 14px; padding-left:10px; border-left:4px solid #2563eb; }
+  .sub { color:#777; font-size:14px; margin-bottom:8px; }
+  .lead { background:#fff; border:1px solid #e5e2dc; border-radius:10px; padding:18px 22px;
+          font-size:16px; margin-top:16px; }
+  .lead b { color:#2563eb; }
+
+  /* 三色数据源 */
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+  .d-base { background:#2563eb; } .d-site { background:#16a34a; } .d-event { background:#ea580c; }
+  .legend { background:#fff; border:1px solid #e5e2dc; border-radius:10px; padding:14px 20px; font-size:14px; }
+  .legend span.item { margin-right:22px; white-space:nowrap; }
+
+  /* 立面总图 */
+  .facade { background:#fff; border:1px solid #e5e2dc; border-radius:10px; padding:14px 18px; margin-bottom:4px; }
+  .facade b { font-size:15px; } .facade p { font-size:13.5px; color:#666; margin-top:2px; }
+  .arrow-down { text-align:center; color:#999; font-size:13px; padding:2px 0; }
+
+  /* 一源四出 */
+  .compile { background:#fff; border:1px solid #e5e2dc; border-radius:10px; padding:22px; }
+  .src { background:#eef4ff; border:2px solid #2563eb; border-radius:8px; padding:10px 16px;
+         text-align:center; font-weight:600; max-width:420px; margin:0 auto; }
+  .src small { display:block; font-weight:400; color:#666; font-size:12.5px; }
+  .outs { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:26px; }
+  .out { border:1px dashed #b6b2aa; border-radius:8px; padding:10px; font-size:13px; text-align:center; background:#fafaf8; }
+  .out b { display:block; font-size:13.5px; margin-bottom:2px; }
+  .out i { color:#888; font-style:normal; font-size:12px; }
+  .reflow { margin-top:14px; text-align:center; font-size:13px; color:#16a34a; }
+
+  /* 屏线框 */
+  .screen { margin-bottom:34px; }
+  .screen-head { font-size:16px; font-weight:600; margin-bottom:8px; }
+  .tag { font-size:12px; background:#fff3e0; color:#c2540a; border-radius:4px; padding:1px 8px; margin-left:8px; font-weight:400; }
+  .tag.blue { background:#e8efff; color:#2563eb; }
+  .browser { background:#fff; border:1px solid #d9d5cd; border-radius:10px; overflow:hidden;
+             box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .bbar { background:#efedea; padding:7px 12px; font-size:11px; color:#b3aca0; letter-spacing:2px; }
+  .bbody { padding:14px; display:grid; gap:10px; }
+  .wf { border:1.5px dashed #c4c0b8; border-radius:6px; padding:10px 12px; font-size:13px;
+        color:#555; background:#fcfcfa; position:relative; }
+  .wf .src-dots { position:absolute; top:7px; right:9px; }
+  .wf b { color:#333; font-size:13px; }
+  .wf .hint { color:#999; font-size:12px; }
+  .cols2 { display:grid; grid-template-columns:1fr 1.6fr; gap:10px; }
+  .cols2r { display:grid; grid-template-columns:1.6fr 1fr; gap:10px; }
+  .colseq { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .meta { font-size:13px; color:#666; background:#f1efe9; border-radius:0 0 10px 10px;
+          padding:8px 14px; border:1px solid #d9d5cd; border-top:none; }
+  .meta b { color:#444; }
+
+  /* 小元素 */
+  .pill { display:inline-block; border-radius:4px; padding:0 7px; font-size:12px; margin:1px 2px; }
+  .p-red { background:#fde8e8; color:#c81e1e; } .p-org { background:#fef0e0; color:#c2540a; }
+  .p-yel { background:#fdf6d8; color:#8a6d00; } .p-grn { background:#e3f5e8; color:#15803d; }
+  .p-blu { background:#e8efff; color:#2563eb; } .p-gry { background:#eeeceb; color:#777; }
+  .gauge { font-size:15px; font-weight:700; color:#2563eb; }
+  .matrix { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+  .cell { border-radius:4px; padding:6px 4px; font-size:11px; text-align:center; color:#555; }
+  .h3c { background:#fbd5d5; } .h2c { background:#fde8d0; } .h1c { background:#fdf3cf; } .h0c { background:#eef2ec; }
+  .lane { display:flex; gap:5px; align-items:center; font-size:12px; margin-top:4px; }
+  .lane .nm { width:74px; color:#777; flex-shrink:0; }
+  .blk { height:16px; border-radius:3px; flex:1; }
+  .b-wait{background:#f3e8ff;} .b-run{background:#bfd7ff;} .b-done{background:#b7e4c3;} .b-over{background:#f5b5b5;}
+  table.map { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden;
+              border:1px solid #e5e2dc; font-size:14px; }
+  table.map th, table.map td { padding:9px 14px; border-bottom:1px solid #eeece7; text-align:left; }
+  table.map th { background:#f1efe9; font-size:13px; }
+  ul.todo { background:#fff; border:1px solid #e5e2dc; border-radius:10px; padding:16px 16px 16px 36px; font-size:14px; }
+  ul.todo li { margin:4px 0; }
+  .note { font-size:13px; color:#888; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>演安智策 · 产品形态 v1</h1>
+<div class="sub">2026-07-31 · 权威源在同目录《产品形态-v1.md》,本页只负责"看得见"</div>
+<div style="background:#fff7ec;border:1.5px solid #ea9a3e;border-radius:8px;padding:10px 16px;font-size:14px;margin-top:10px">
+⚡ 本页已升级并入 <a href="产品蓝图-v2.html" style="color:#c2540a;font-weight:600">产品蓝图 v2(最终蓝图)</a>——战中临场推演台、热度预测、三方对账表在那边;本页的八屏详图仍有效,v2 引用它。</div>
+
+<div class="lead">
+一个<b>懂大型活动安全的知识底座</b>,外面套一条生产线:进去一份活动方案,出来五样能直接用的东西。<br>
+预案在这里不是一份文档,是一个<b>「源」</b>——同一个源,编译出四种给不同人用的形态,执行完回流成第五样。
+</div>
+
+<h2>数据从哪来:三层(注意橙色有多少)</h2>
+<div class="legend">
+  <span class="item"><span class="dot d-base"></span><b>底座</b> 系统自带:法规·阈值算法·任务参照表·案例·范本</span>
+  <span class="item"><span class="dot d-site"></span><b>场地</b> 场地档案:通道/出口/承载力,逐场复用</span>
+  <span class="item"><span class="dot d-event"></span><b>本次</b> 主办方只填这层:时间/人数/类型/特殊安排</span>
+  <div class="note">下面每个界面块右上角标了它的数据来源——<b>橙色点只出现在一两个小块里</b>,主办方不是数据源的主角,系统自己才是。顺序也倒过来:先亮系统知道的,再看用户填的。</div>
+</div>
+
+<h2>三个立面(总图)</h2>
+<div class="facade"><b>立面 1 · 知识底座(产品的真身)</b><p>法规库 · 阈值与通行能力算法 · 应急任务参照表 · 事故案例库 · 范本库 —— 不随活动变,60 页领域库的产品化形态</p></div>
+<div class="arrow-down">↓ 供给每一步 &nbsp;&nbsp;&nbsp;&nbsp; ↑ 案例回流</div>
+<div class="facade"><b>立面 2 · 生产线(一次活动走一遍)</b><p>场地档案 → 活动画像 → 情景展开 → 预案(源) → 两道质检(覆盖度+可执行性) → 编译四出</p></div>
+<div class="arrow-down">↓ 同一份体检报告,两边看</div>
+<div class="facade"><b>立面 3 · 双边闭环</b><p>承办者(生成端·自查) ⇄ 审批方(验收端·同一把尺子);战前编译 → 战中产出物在场执行 → 战后复盘回流</p></div>
+
+<h2>核心概念:一源四出</h2>
+<div class="compile">
+  <div class="src">源 = 结构化预案<small>每条任务四要素齐:触发条件 / 责任主体 / 时限 / 完成标准 —— 写不满就编译不出去</small></div>
+  <div class="arrow-down">↓ 质检通过后,一键编译 ↓</div>
+  <div class="outs">
+    <div class="out"><b>① 安全工作方案</b><i>给公安审批<br>九项法定内容+体检报告</i></div>
+    <div class="out"><b>② 岗位任务卡</b><i>给现场每个人<br>一人一张只含自己的</i></div>
+    <div class="out"><b>③ 监测规则</b><i>给感知系统<b>或</b>观察岗<br>条件→动作→超时升级</i></div>
+    <div class="out"><b>④ 演练脚本</b><i>给演练组织者<br>时间轴+注入事件</i></div>
+  </div>
+  <div class="reflow">⑤ 执行记录与复盘件 ——(结构化案例)——→ 回流知识底座,下一场更聪明</div>
+</div>
+
+<h2>八屏走一遍(承办者老王视角)</h2>
+
+<!-- 屏0 -->
+<div class="screen">
+  <div class="screen-head">屏 0 · 进门:场地即档案<span class="tag blue">系统先亮家底</span></div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="cols2r">
+        <div class="wf" style="min-height:120px"><b>地图 · 选场地</b><div class="hint">📍 复兴岛(已选)</div><div class="src-dots"><span class="dot d-site"></span></div></div>
+        <div class="wf"><b>场地档案卡</b><div class="hint">东侧通道 4m · 出口 ×6 · A区承载 8000<br>办过 10 场 · 历史问题 2 条</div><div class="src-dots"><span class="dot d-site"></span></div></div>
+      </div>
+      <div class="wf"><b>法规日历</b> <span class="pill p-red">距「提前 20 日申请」红线还有 N 天</span> <span class="hint">《条例》第十二条自动倒推</span><div class="src-dots"><span class="dot d-base"></span><span class="dot d-event"></span></div></div>
+    </div>
+  </div>
+  <div class="meta"><b>给谁</b> 承办者安全负责人 ｜ <b>产出</b> 无——这一屏是第一个"它比我懂"时刻</div>
+</div>
+
+<!-- 屏1 -->
+<div class="screen">
+  <div class="screen-head">屏 1 · 活动画像:填三行字,换一张风险图</div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="cols2">
+        <div class="wf"><b>活动表单(就这么薄)</b><div class="hint">时间 ____<br>预计人数 5000<br>类型 [音乐节▾]<br>特殊安排 ____</div><div class="src-dots"><span class="dot d-event"></span></div></div>
+        <div class="wf" style="min-height:130px"><b>风险画像(实时生成)</b><div class="hint">场地图:东侧通道 🔴 瓶颈<br>「宽 4m,最大通行 <b>328 人/分钟</b>;5000 人散场集中 20 分钟将超载」<br>同类案例卡 ×3 推送</div><div class="src-dots"><span class="dot d-base"></span><span class="dot d-site"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> 结构化活动场景档案 ｜ <b>可见</b> 填完人数,通行能力数字逐帧算出 ｜ 输入四行、输出一屏——底座在干活,不是用户在填表</div>
+</div>
+
+<!-- 屏2 -->
+<div class="screen">
+  <div class="screen-head">屏 2 · 情景矩阵:把"一片面"铺开</div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="wf"><b>候选情景矩阵</b> <span class="hint">纵=突发类型 × 横=时段/区域;按国标四判据评分热力着色,勾选入本次范围</span>
+        <div class="matrix" style="margin-top:8px">
+          <div class="cell h3c">拥挤·散场·东通道 ☑</div><div class="cell h2c">拥挤·入场·安检口 ☑</div><div class="cell h1c">火灾·舞台区</div><div class="cell h2c">设施故障·东通道 ☑</div><div class="cell h0c">治安·外围</div>
+          <div class="cell h1c">极端天气·全场 ☑</div><div class="cell h2c">医疗·前排 ☑</div><div class="cell h0c">失联·亲子区</div><div class="cell h1c">停电·灯光塔</div><div class="cell h0c">…</div>
+        </div>
+        <div class="src-dots"><span class="dot d-base"></span><span class="dot d-site"></span><span class="dot d-event"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> 本次活动的情景集 ｜ <b>人机</b> 展开可自动、取舍人确认</div>
+</div>
+
+<!-- 屏3 -->
+<div class="screen">
+  <div class="screen-head">屏 3 · 预案工作台:体检在这里发生<span class="tag">★ 全场核心 · 演示台词所在</span></div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="colseq">
+        <div class="wf" style="min-height:150px"><b>预案正文(生成草案 / 导入 Word 结构化)</b>
+          <div class="hint" style="margin-top:6px">
+          3.1 散场分流…<span class="pill p-grn">四要素齐</span><br>
+          3.2 「人多时加派人手」<span class="pill p-yel">A·无量化触发</span><br>
+          3.3 「保安组疏导」<span class="pill p-org">B·无时限标准</span><br>
+          4.x 恢复与终止 <span class="pill p-red">C·整块缺失</span></div>
+        </div>
+        <div class="wf"><b>体检面板</b>
+          <div style="margin-top:4px" class="gauge">覆盖 14 / 17 类</div>
+          <div class="hint">缺口清单(点开看依据):</div>
+          <span class="pill p-red">恢复与终止</span><span class="pill p-red">信息报告时限</span><span class="pill p-red">医疗转运衔接</span>
+          <div class="hint" style="margin-top:6px">脆弱点排序 1. 东通道 2. …</div>
+          <div class="src-dots"><span class="dot d-base"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> 体检报告(自查版=审批预审版,同一份) ｜ 台词:「你这份预案覆盖了 14 类,<b>漏了 3 类</b>」——评委没见过预案缺口能被算出来</div>
+</div>
+
+<!-- 屏4 -->
+<div class="screen">
+  <div class="screen-head">屏 4 · 编译车间:一键四出<span class="tag blue">C 类缺口清零才许编译</span></div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="wf"><b>岗位任务卡阵列</b> <span class="hint">保安×4 · 引导×3 · 医疗×2,一人一张可打印;从预案正文"抽丝"飞入</span>
+        <div class="colseq" style="margin-top:8px">
+          <div class="wf" style="background:#fff"><b>保安-东通道-张三</b><div class="hint">触发:接组长指令<br>动作:封闭 B 口改道 C 口<br>时限:3 分钟 ｜ 完成标准:B 口无新进入</div></div>
+          <div class="wf" style="background:#fff"><b>医疗-前场-李四</b><div class="hint">触发:医疗呼叫<br>动作:5 分钟内到达网格 D3<br>协同:引导员开辟通道</div></div>
+        </div>
+      </div>
+      <div class="wf"><b>监测规则表(执行器无关)</b>
+        <div class="hint" style="margin-top:4px">B 通道 · 密度>4人/㎡ 持续30s → 推送保安组长 → 5min 未确认升级总监 &nbsp;<span class="pill p-blu">→ 感知系统布防</span><br>
+        安检口 · 排队折返≥2圈 → 开备用口 → … &nbsp;<span class="pill p-grn">→ 观察岗任务卡(无传感器场地降级执行)</span></div>
+        <div class="src-dots"><span class="dot d-base"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> ②任务卡 ③监测规则 ④演练脚本 ｜ 「谁告诉现场 4人/㎡ 到了」在此有答案:规则写死监测点与执行器,机器盯或人盯</div>
+</div>
+
+<!-- 屏5 -->
+<div class="screen">
+  <div class="screen-head">屏 5 · 演练沙盘:让脚本跑一遍</div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="wf"><b>时间轴推演</b> <span class="hint">注入:「T+30min 东侧通道设施故障,20 分钟无法恢复」</span>
+        <div class="lane"><span class="nm">保安组长</span><div class="blk b-done"></div><div class="blk b-run"></div><div class="blk b-wait"></div></div>
+        <div class="lane"><span class="nm">引导员×3</span><div class="blk b-done"></div><div class="blk b-done"></div><div class="blk b-run"></div></div>
+        <div class="lane"><span class="nm">医疗组</span><div class="blk b-wait"></div><div class="blk b-over"></div><div class="blk b-wait"></div></div>
+        <div class="hint" style="margin-top:6px"><span class="pill p-grn">完成</span><span class="pill p-blu">执行中</span><span class="pill p-gry">待触发</span><span class="pill p-red">超时→自动升级</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> 演练执行记录 ｜ <b>可见</b> 状态翻转全套手法用在这 ｜ 对评委的"闭环证明":前面生成的不是纸,是能跑的</div>
+</div>
+
+<!-- 屏6 -->
+<div class="screen">
+  <div class="screen-head">屏 6 · 提交与审批:同一把尺子的两端<span class="tag blue">追问弹药,不进演示主线</span></div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="colseq">
+        <div class="wf"><b>承办侧 · 一键组装</b><div class="hint">九项法定内容自动归位 ✓<br>附:体检报告 + 演练记录<br>[ 导出安全工作方案 ]</div></div>
+        <div class="wf"><b>审批侧 · 预审工作台</b><div class="hint">收件列表 → 每件一页:<br>覆盖率 14/17 · 缺口 3 · 已整改 2<br>高风险情景对应任务 ✓ ｜ 审查留痕</div><div class="src-dots"><span class="dot d-base"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> ① 安全工作方案在此出厂 ｜ 老王提交前看到的分数=审批人打开看到的分数——过审标准与管用标准合一</div>
+</div>
+
+<!-- 屏7 -->
+<div class="screen">
+  <div class="screen-head">屏 7 · 活动日与复盘:我们不在场,产出物在场</div>
+  <div class="browser"><div class="bbar">●●●</div>
+    <div class="bbody">
+      <div class="wf"><b>活动日视图(薄)</b><div class="hint">布防规则状态板:B通道●在防 · 安检口●在防(观察岗)<br>任务卡领用 9/9 ｜ 触发事件流水:19:42 B通道规则触发→组长已确认<br><b>只记执行,不做实时指挥沙盘</b></div></div>
+      <div class="wf"><b>复盘视图</b><div class="hint">时间线回放 → 岗位完成情况 → 问题清单 → 改进建议<br>[ 沉淀为结构化案例 ] → 🎞 案例卡飞入知识底座,案例数 +1</div></div>
+    </div>
+  </div>
+  <div class="meta"><b>产出</b> ⑤ 复盘件+执行记录 → 回流底座 ｜ 下一场同类活动,屏 1 的风险画像里会多出这一场——闭环闭在这里</div>
+</div>
+
+<h2>挑战杯演示主线(六幕 → 屏)</h2>
+<table class="map">
+  <tr><th>幕</th><th>内容</th><th>用哪屏</th></tr>
+  <tr><td>1</td><td>输入真实活动方案</td><td>屏 0 → 屏 1(风险画像亮相)</td></tr>
+  <tr><td>2</td><td>情景批量展开、国标判据排序</td><td>屏 2</td></tr>
+  <tr><td>3</td><td>★ 体检:「漏了 3 类」</td><td>屏 3</td></tr>
+  <tr><td>4</td><td>补齐缺口、编译任务包</td><td>屏 3 → 屏 4</td></tr>
+  <tr><td>5</td><td>「东侧通道设施故障」桌面推演</td><td>屏 5</td></tr>
+  <tr><td>6</td><td>复盘沉淀、案例回流</td><td>屏 7</td></tr>
+</table>
+<div class="note">屏 6 当追问弹药:评委问"审批方凭什么信你的分"→ 切审批工作台,"同一份报告"。配比不变:面在 PPT,点在演示,其余屏留骨架。</div>
+
+<h2>待细化(标记不停钻的产物)</h2>
+<ul class="todo">
+  <li><b>应急任务全集怎么构建</b> —— 最大技术未知。占位:三层参照表(通用/场景/场地),AI 把抽象任务类实例化成本活动具体任务</li>
+  <li>覆盖度具体算法(分类粒度、加权、多少算覆盖)</li>
+  <li>场地档案建档流程与精度</li>
+  <li>情景生成数量上限与去重</li>
+  <li>观察岗目测密度的傻瓜判据</li>
+  <li>屏内字段与交互细节(做 mock 时定)</li>
+</ul>
+
+</div>
+</body>
+</html>

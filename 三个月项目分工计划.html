@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="复兴岛大型活动应急决策与教学实验平台三个月研究生分工计划" />
+  <title>复兴岛应急平台｜三个月项目分工计划</title>
+  <style>
+    :root {
+      --ink: #172326;
+      --muted: #667378;
+      --line: #dce3e1;
+      --paper: #f5f7f4;
+      --white: #ffffff;
+      --green: #176a5b;
+      --green-soft: #e6f1ed;
+      --orange: #b4662c;
+      --orange-soft: #f8eee5;
+      --blue: #45697a;
+      --blue-soft: #eaf0f3;
+      --shadow: 0 18px 48px rgba(31, 48, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 7% 2%, rgba(23, 106, 91, .10), transparent 26rem),
+        linear-gradient(180deg, #f9faf7 0, var(--paper) 35rem);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: inherit; }
+    button { font: inherit; }
+
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(220, 227, 225, .8);
+      background: rgba(249, 250, 247, .88);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 720; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--green);
+      font-family: Georgia, serif;
+    }
+    .brand small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .14em; font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .badge, .print-button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .print-button { cursor: pointer; color: var(--ink); font-weight: 650; }
+    .print-button:hover { border-color: var(--green); color: var(--green); }
+
+    .hero { padding: 72px 0 38px; }
+    .eyebrow { color: var(--green); font-size: 13px; font-weight: 750; letter-spacing: .16em; }
+    h1 {
+      max-width: 900px;
+      margin: 14px 0 18px;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: clamp(36px, 6vw, 68px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+    .lead { max-width: 820px; margin: 0; color: var(--muted); font-size: 18px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .hero-meta span { padding: 8px 12px; background: rgba(255,255,255,.74); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+
+    .section { padding: 34px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 20px; }
+    .section-kicker { color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+    h2 { margin: 6px 0 0; font-size: 28px; line-height: 1.25; }
+    .section-note { max-width: 490px; margin: 0; color: var(--muted); font-size: 14px; }
+
+    .principle {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .principle h3 { margin: 0 0 10px; font-size: 23px; }
+    .principle p { margin: 0; color: var(--muted); }
+    .logic {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .logic-item { padding: 16px 10px; border-radius: 14px; text-align: center; background: var(--paper); }
+    .logic-item strong { display: block; color: var(--green); font-size: 22px; }
+    .logic-item span { color: var(--muted); font-size: 12px; }
+
+    .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .person {
+      position: relative;
+      overflow: hidden;
+      min-height: 460px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: 0 10px 30px rgba(31, 48, 50, .05);
+    }
+    .person::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent); }
+    .person-a { --accent: var(--green); --soft: var(--green-soft); }
+    .person-b { --accent: var(--orange); --soft: var(--orange-soft); }
+    .person-c { --accent: var(--blue); --soft: var(--blue-soft); }
+    .person-tag { display: inline-flex; padding: 5px 9px; border-radius: 7px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 750; }
+    .person h3 { margin: 16px 0 4px; font-size: 23px; }
+    .person .role { color: var(--accent); font-weight: 700; }
+    .question { min-height: 74px; margin: 18px 0; padding: 13px; border-radius: 12px; background: var(--paper); font-size: 14px; }
+    .person h4 { margin: 20px 0 7px; font-size: 14px; }
+    .person ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: 14px; }
+    .output { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .output strong { color: var(--ink); }
+
+    .timeline {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .phase { display: grid; grid-template-columns: 120px 180px 1fr 220px; border-bottom: 1px solid var(--line); }
+    .phase:last-child { border-bottom: 0; }
+    .phase > div { padding: 18px; border-right: 1px solid var(--line); }
+    .phase > div:last-child { border-right: 0; }
+    .phase.head { color: var(--muted); background: #f0f3f0; font-size: 12px; font-weight: 750; letter-spacing: .08em; }
+    .weeks { color: var(--green); font-weight: 800; }
+    .phase-name strong { display: block; }
+    .phase-name span, .tasks, .acceptance { color: var(--muted); font-size: 13px; }
+    .owners { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .owner { padding: 3px 6px; border-radius: 5px; background: var(--paper); color: var(--ink); font-size: 11px; }
+
+    .matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .milestone { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+    .milestone strong { display: block; margin-bottom: 7px; color: var(--green); }
+    .milestone span { color: var(--muted); font-size: 13px; }
+
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .rule-card { padding: 24px; border-radius: 18px; border: 1px solid var(--line); background: var(--white); }
+    .rule-card h3 { margin-top: 0; }
+    .rule-card ol, .rule-card ul { margin-bottom: 0; padding-left: 20px; color: var(--muted); }
+    .week-rhythm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rhythm { padding: 14px; border-radius: 12px; background: var(--paper); }
+    .rhythm strong { display: block; font-size: 13px; }
+    .rhythm span { color: var(--muted); font-size: 12px; }
+
+    .final-box {
+      margin: 34px 0 72px;
+      padding: 30px;
+      border-radius: 22px;
+      color: #f7fbf9;
+      background: #173b35;
+    }
+    .final-box h2 { margin: 0 0 10px; }
+    .final-box p { margin: 0; color: rgba(247,251,249,.74); }
+    .checks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+    .check { padding: 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.05); font-size: 12px; }
+    .check b { display: block; font-size: 18px; }
+
+    footer { padding: 0 0 32px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .principle, .rules { grid-template-columns: 1fr; }
+      .people { grid-template-columns: 1fr; }
+      .person { min-height: auto; }
+      .phase { grid-template-columns: 90px 140px 1fr; }
+      .phase .acceptance { grid-column: 2 / -1; border-top: 1px solid var(--line); }
+      .matrix { grid-template-columns: 1fr 1fr; }
+      .checks { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      .topbar-inner { min-height: 58px; }
+      .badge { display: none; }
+      .hero { padding-top: 48px; }
+      .section-head { display: block; }
+      .section-note { margin-top: 10px; }
+      .logic, .matrix, .week-rhythm, .checks { grid-template-columns: 1fr; }
+      .phase, .phase.head { grid-template-columns: 1fr; }
+      .phase.head { display: none; }
+      .phase > div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .phase > div:last-child { border-bottom: 0; }
+      .phase .acceptance { grid-column: auto; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar { position: static; }
+      .print-button { display: none; }
+      .hero { padding-top: 36px; }
+      .section { break-inside: avoid; padding: 18px 0; }
+      .person, .timeline, .principle { box-shadow: none; }
+      .person { min-height: 0; }
+      .final-box { margin-bottom: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">复</div>
+        <div>复兴岛应急决策与教学实验平台<small>ONTOLOGY + AGENTIC</small></div>
+      </div>
+      <div class="top-actions">
+        <span class="badge">3人 · 12周 · 1套可演示系统</span>
+        <button class="print-button" type="button" onclick="window.print()">打印 / 保存PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="eyebrow">THREE-MONTH DELIVERY PLAN</div>
+      <h3>围绕复兴岛大型演艺活动，以统一业务本体为底座，共同完成应急决策、虚拟推演和教学实验平台。每人负责一个可独立研究的方向，每两周集成一次成果。</h3>
+      <div class="hero-meta">
+        <span>周期：3个月 / 12周</span>
+        <span>团队：3名研究生</span>
+        <span>方法：Ontology + Agentic</span>
+        <span>结果：系统 + 数据 + 实验 + 报告</span>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="principle">
+        <div>
+          <div class="section-kicker">组织原则</div>
+          <h3>一套公共底座，三人各有主责，关键节点共同验收。</h3>
+          <p>业务本体统一对象与规则，Agent工作流负责理解和决策，推演平台验证方案效果。避免三个人分别开发三个不能衔接的原型。</p>
+        </div>
+        <div class="logic" aria-label="项目组织结构">
+          <div class="logic-item"><strong>1</strong><span>统一业务本体</span></div>
+          <div class="logic-item"><strong>2</strong><span>决策与教学主线</span></div>
+          <div class="logic-item"><strong>3</strong><span>研究方向</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div><div class="section-kicker">人员分工</div><h2>三名研究生的责任边界</h2></div>
+        <p class="section-note">每人既有独立论文问题，也有明确的软件交付物。A定义业务语言，B把知识变成决策，C把决策放入推演和教学实验。</p>
+      </div>
+      <div class="people">
+        <article class="person person-a">
+          <span class="person-tag">研究生 A · 知识底座负责人</span>
+          <h3>业务本体与知识工程</h3>
+          <div class="role">负责“系统如何认识现场”</div>
+          <div class="question"><b>研究问题：</b>本体约束能否提高应急知识检索准确率，并减少生成方案中的对象、职责和规则错误？</div>
+          <h4>主要任务</h4>
+          <ul>
+            <li>建立活动、空间、设施、风险、人员、资源、预案和任务本体</li>
+            <li>定义对象关系、岗位权限、资源容量和任务前置规则</li>
+            <li>建设场景库、预案库、案例库和岗位SOP库</li>
+            <li>完成本体实例化、知识标注、语义检索和引用溯源</li>
+          </ul>
+          <div class="output"><strong>核心交付：</strong>本体V1/V2、四库数据、检索接口、知识质量报告。</div>
+        </article>
+
+        <article class="person person-b">
+          <span class="person-tag">研究生 B · 智能决策负责人</span>
+          <h3>Agentic决策与预案生成</h3>
+          <div class="role">负责“系统如何形成可审核决策”</div>
+          <div class="question"><b>研究问题：</b>本体约束、多Agent协作和人工审核结合，能否提升方案完整性、可执行性和可解释性？</div>
+          <h4>主要任务</h4>
+          <ul>
+            <li>开发事件理解、本体映射、知识检索和预案编排Agent</li>
+            <li>实现资源冲突、任务依赖、岗位权限和引用完整性校验</li>
+            <li>实现人工修改、审核退回、版本固化和审批失效机制</li>
+            <li>记录Agent运行轨迹、依据、参数和版本快照</li>
+          </ul>
+          <div class="output"><strong>核心交付：</strong>Agent工作流、决策引擎、预案生成服务、审核与版本模块。</div>
+        </article>
+
+        <article class="person person-c">
+          <span class="person-tag">研究生 C · 平台实验负责人</span>
+          <h3>虚拟推演与教学实验</h3>
+          <div class="role">负责“系统如何验证与教学”</div>
+          <div class="question"><b>研究问题：</b>Agent辅助、人工修改和纯人工设计三种方式，对方案质量、完成效率和学生认知有何影响？</div>
+          <h4>主要任务</h4>
+          <ul>
+            <li>完成展示平台、数据接口、地图和场景状态可视化</li>
+            <li>实现疏散容量分配、路径优化和岗位执行记录</li>
+            <li>支持通道受阻、天气变化和资源不足等扰动实验</li>
+            <li>建设教学评价指标，生成复盘和实验报告</li>
+          </ul>
+          <div class="output"><strong>核心交付：</strong>Web平台、推演模型、教学实验工具、评价与报告模块。</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div><div class="section-kicker">12周安排</div><h2>三个月实施计划</h2></div>
+        <p class="section-note">前4周确定业务和数据，中间4周打通决策主链路，后4周完成推演、实验与交付。</p>
+      </div>
+      <div class="timeline" role="table" aria-label="十二周项目计划">
+        <div class="phase head" role="row"><div>时间</div><div>阶段</div><div>工作内容</div><div>验收结果</div></div>
+        <div class="phase" role="row">
+          <div class="weeks">第1–2周</div>
+          <div class="phase-name"><strong>需求冻结</strong><span>研究设计</span><div class="owners"><span class="owner">三人共同</span></div></div>
+          <div class="tasks">确定6个典型场景、用户流程、系统边界、数据规范、研究问题和评价指标。建立代码、文档和周例会机制。</div>
+          <div class="acceptance">需求规格V1；系统架构图；场景清单；实验评价表。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第3–4周</div>
+          <div class="phase-name"><strong>本体与四库</strong><span>公共底座</span><div class="owners"><span class="owner">A主责</span><span class="owner">B/C评审</span></div></div>
+          <div class="tasks">完成核心类、对象关系和规则；录入首批场景、预案、案例与SOP；定义事件、预案和任务统一数据结构。</div>
+          <div class="acceptance">本体V1；四库各不少于10条；6个场景可被系统读取。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第5–6周</div>
+          <div class="phase-name"><strong>事件到方案</strong><span>决策MVP</span><div class="owners"><span class="owner">B主责</span><span class="owner">A供规则</span><span class="owner">C接页面</span></div></div>
+          <div class="tasks">打通事件理解、本体映射、四库检索、预案编排和引用溯源。页面能够展示对象、依据、任务与责任岗位。</div>
+          <div class="acceptance">至少3个场景端到端生成方案；所有任务带依据和目标对象。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第7–8周</div>
+          <div class="phase-name"><strong>审核与版本</strong><span>业务闭环</span><div class="owners"><span class="owner">B主责</span><span class="owner">C联调</span></div></div>
+          <div class="tasks">实现人工修订、审核退回、版本对比、资源冲突检测、权限校验、修改后旧审批失效及结果导出。</div>
+          <div class="acceptance">决策主链路完整；错误条件可拦截；方案可导出HTML/JSON。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第9–10周</div>
+          <div class="phase-name"><strong>推演与扰动</strong><span>教学实验MVP</span><div class="owners"><span class="owner">C主责</span><span class="owner">A/B支持</span></div></div>
+          <div class="tasks">实现疏散参数、路径分配、岗位执行记录和红队扰动；条件变化后触发重新研判、重新规划和重新审核。</div>
+          <div class="acceptance">批准方案可推演；至少3类扰动；可比较基线与优化结果。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第11周</div>
+          <div class="phase-name"><strong>实验与评测</strong><span>小规模试用</span><div class="owners"><span class="owner">三人共同</span></div></div>
+          <div class="tasks">开展完整性、正确性、效率和可解释性测试；邀请少量学生完成Agent辅助与人工方案对照实验。</div>
+          <div class="acceptance">测试报告；实验数据；问题清单；本体、Agent和页面V2。</div>
+        </div>
+        <div class="phase" role="row">
+          <div class="weeks">第12周</div>
+          <div class="phase-name"><strong>集成交付</strong><span>演示与总结</span><div class="owners"><span class="owner">三人共同</span></div></div>
+          <div class="tasks">修复关键问题，整理完整演示脚本、研究数据、部署说明、使用手册、汇报材料和后续论文框架。</div>
+          <div class="acceptance">1套稳定系统；1个完整演示；3份研究总结；全部资料归档。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head"><div><div class="section-kicker">里程碑</div><h2>四次必须通过的阶段检查</h2></div></div>
+      <div class="matrix">
+        <div class="milestone"><strong>M1 · 第2周</strong><span>需求、场景、数据结构和评价指标冻结，三人使用同一术语与对象编号。</span></div>
+        <div class="milestone"><strong>M2 · 第6周</strong><span>完成第一个“事件—知识—方案”闭环，现场演示生成依据与岗位任务。</span></div>
+        <div class="milestone"><strong>M3 · 第10周</strong><span>批准方案进入推演，扰动能够改变本体状态并触发重新决策。</span></div>
+        <div class="milestone"><strong>M4 · 第12周</strong><span>完成六场景演示、实验数据、报告导出和三条研究线的成果总结。</span></div>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="rules">
+        <article class="rule-card">
+          <div class="section-kicker">协作节奏</div>
+          <h3>每周固定三个同步点</h3>
+          <div class="week-rhythm">
+            <div class="rhythm"><strong>周一 · 计划</strong><span>确定本周场景、接口和验收条件</span></div>
+            <div class="rhythm"><strong>周三 · 联调</strong><span>对齐本体、Agent输出与页面状态</span></div>
+            <div class="rhythm"><strong>周五 · 演示</strong><span>用真实页面完成一次端到端验证</span></div>
+          </div>
+        </article>
+        <article class="rule-card">
+          <div class="section-kicker">接口纪律</div>
+          <h3>保证三条研究线能够拼成一个系统</h3>
+          <ul>
+            <li>A维护本体词表、对象ID和业务规则的唯一版本。</li>
+            <li>B的每个Agent输出必须引用本体对象和知识证据。</li>
+            <li>C的推演状态变化必须回写为本体对象状态。</li>
+            <li>任何方案修改都产生新版本，并使旧审批失效。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="final-box shell">
+      <h2>三个月完成的最低交付标准</h2>
+      <p>以“完整闭环、可操作、可验证、可形成研究数据”为验收原则，控制场景数量，优先保证链路质量。</p>
+      <div class="checks">
+        <div class="check"><b>6类</b>典型应急场景</div>
+        <div class="check"><b>4库</b>场景/预案/案例/SOP</div>
+        <div class="check"><b>7步</b>完整决策流程</div>
+        <div class="check"><b>3类</b>虚拟扰动实验</div>
+        <div class="check"><b>3份</b>独立研究成果</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>复兴岛大型活动应急决策与教学实验平台 · 三个月研究生实施计划</footer>
+</body>
+</html>

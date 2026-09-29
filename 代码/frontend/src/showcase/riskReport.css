@@ -1,0 +1,56 @@
+.showcase .risk-intro{display:flex;align-items:center;gap:16px;padding:17px 20px;background:#edf4f1;border:1px solid #dce8e1;border-radius:8px;color:#547466;font-size:13px;margin-bottom:20px;flex-wrap:wrap}
+.showcase .decision-phases{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:25px}
+.showcase .decision-phases button{display:flex;gap:15px;align-items:center;text-align:left;background:#fff;border:1px solid #dfe7ec;border-radius:9px;padding:20px;color:#6b828e}
+.showcase .decision-phases button.active{border-color:#c38e66;background:#fff8f0;color:#a97045}
+.showcase .decision-phases b{display:block;font-size:16px;margin-bottom:5px}
+.showcase .decision-phases small{font-size:12px;color:#84949f}
+.showcase .preparation-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:20px 0}
+.showcase .preparation-heading h2{font-size:19px;margin-bottom:8px}
+.showcase .preparation-heading p{font-size:13px;color:#82929c}
+.showcase .risk-output-tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.showcase .risk-document-meta{font-size:12px;color:#82929c;border-bottom:1px solid #e6ebee;padding-bottom:12px;margin-bottom:20px}
+.showcase .risk-document .plan-document{padding:0;max-height:none;overflow:visible}
+.showcase .risk-document .plan-document h4{margin:20px 0 10px;font-size:15px}
+@media(max-width:720px){.showcase .decision-phases{grid-template-columns:1fr}.showcase .preparation-heading{flex-wrap:wrap}}
+@media print{.showcase .decision-phases,.showcase .decision-center-heading{display:none!important}}
+.showcase .risk-intro small{margin-left:auto;color:#87978c}
+.showcase .risk-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.showcase .risk-edit-scope{border:0;min-width:0;padding:0;margin:0}
+.showcase .risk-source-summary{padding:0 24px 24px}
+.showcase .risk-source-summary h3{font-size:17px;margin-bottom:10px}
+.showcase .risk-source-summary>p,.showcase .risk-agent-result p{font-size:13px;line-height:1.8;color:#718590;margin:8px 0}
+.showcase .risk-source-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;max-height:380px;overflow:auto}
+.showcase .risk-source-list details{border:1px solid #e1e9ed;border-radius:6px;padding:12px;font-size:13px;overflow-wrap:anywhere}
+.showcase .risk-source-list summary,.showcase .risk-agent-result summary{cursor:pointer}
+.showcase .risk-source-list small{display:block;color:#92a1ab;margin-top:5px}
+.showcase .risk-source-list details p{white-space:pre-wrap;margin-top:12px;line-height:1.8;color:#748893}
+.showcase .risk-agent-result{padding:20px 24px;margin-bottom:20px}
+.showcase .risk-agent-result>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.showcase .risk-agent-result details{margin-top:12px;font-size:13px;line-height:1.9}
+.showcase .risk-agent-result ul{padding-left:20px;margin-top:10px}
+@media(max-width:720px){.showcase .risk-source-list{grid-template-columns:1fr}}
+.showcase .risk-tabs button{display:flex;align-items:center;gap:12px;padding:15px 18px;border:1px solid #e2e8ec;border-radius:8px;background:white;color:#758994;font-size:14px}
+.showcase .risk-tabs button span{font-size:12px;color:#9aabb4}
+.showcase .risk-tabs button.active{border-color:#d5a37a;background:#fff8f1;color:#ab7047}
+.showcase .risk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:24px}
+.showcase .risk-fields label{display:flex;flex-direction:column;gap:8px;color:#627984;font-size:13px;min-width:0}
+.showcase .risk-fields .wide{grid-column:1/-1}
+.showcase .risk-fields select{width:100%;min-height:40px}
+.showcase .risk-hint{margin:20px 24px;font-size:13px;line-height:1.8;color:#81939f}
+.showcase .risk-card{border:1px solid #e4eaed;border-radius:8px;margin:20px 24px;overflow:hidden}
+.showcase .risk-card-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:15px 20px;background:#f6f8fa}
+.showcase .risk-card-heading h3{font-size:14px;font-weight:600}
+.showcase .risk-report-tools,.showcase .risk-report-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+.showcase .risk-report-tools label{display:flex;gap:12px;align-items:center;font-size:13px;min-width:0}
+.showcase .risk-report-tools select{max-width:450px;min-width:0}
+.showcase .risk-editor{margin-bottom:20px;padding:18px 24px}
+.showcase .risk-editor summary{cursor:pointer;font-size:14px}
+.showcase .risk-editor textarea{margin-top:12px;font-family:inherit}
+.showcase .risk-editor label{display:block;margin-top:14px}
+.showcase .risk-document{max-width:960px;margin:auto;padding:50px 64px;color:#344d5c;overflow-wrap:anywhere}
+.showcase .risk-document h1{font-size:25px;line-height:1.6;text-align:center;margin-bottom:30px}
+.showcase .risk-document h2{font-size:19px;line-height:1.6;margin:32px 0 16px;border-bottom:1px solid #e6ecef;padding-bottom:10px}
+.showcase .risk-document h3{font-size:16px;margin:24px 0 12px}
+.showcase .risk-document p{font-size:14px;line-height:1.95;white-space:pre-wrap;margin:10px 0}
+@media(max-width:720px){.showcase .risk-tabs{grid-template-columns:1fr 1fr}.showcase .risk-fields{grid-template-columns:1fr;padding:18px;gap:16px}.showcase .risk-card{margin:16px}.showcase .risk-document{padding:25px 20px}.showcase .risk-report-tools select{max-width:65vw}.showcase .risk-intro small{margin-left:0}}
+@media print{.showcase .risk-intro,.showcase .risk-tabs,.showcase .risk-form,.showcase .risk-no-print{display:none!important}.showcase .risk-report-workbench{display:block!important}.showcase .risk-document{border:0!important;padding:0!important;max-width:none!important}.showcase .risk-document h1,.showcase .risk-document h2,.showcase .risk-document h3{break-after:avoid}.showcase .risk-document p{orphans:3;widows:3}.showcase .risk-document h2{font-size:17px}.showcase .risk-document p{font-size:12px}@page{size:A4;margin:20mm}}

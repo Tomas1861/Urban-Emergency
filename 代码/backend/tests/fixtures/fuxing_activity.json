@@ -1,0 +1,21 @@
+{
+  "source_activity_id": "ACT-a6a3c6126a03",
+  "notice": "只读抽取活动资料，用于隔离验收；不是新现场核验。",
+  "activity": {
+    "id": "ACT-a6a3c6126a03",
+    "name": "复兴岛船台公园重大演绎活动",
+    "type": "演出",
+    "location": "复兴岛船台公园",
+    "start_time": "2026-07-22 19:00:00.000000",
+    "end_time": "2026-07-22 22:00:00.000000",
+    "expected_attendance": null,
+    "description": ""
+  },
+  "scenes": [
+    {
+      "name": "复兴岛船台公园重大演绎活动场景",
+      "description": "",
+      "metadata_json": "{\"key_channels\": [\"\\u4e1c\\u4fa7\\u4e3b\\u8981\\u901a\\u9053\", \"\\u897f\\u4fa7\\u4fbf\\u6865\"], \"entrances\": [\"A\\u53e3\\u00b7\\u5b9a\\u6d77\\u8def\\u6865\", \"B\\u53e3\\u00b7\\u4e1c\\u4e3b\\u901a\\u9053\"], \"key_facilities\": [], \"available_roles\": [], \"base_resources\": \"\"}"
+    }
+  ]
+}

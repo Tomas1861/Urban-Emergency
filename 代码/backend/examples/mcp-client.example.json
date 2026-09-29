@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "fuxing-xiaozhi": {
+      "command": "/Users/zhou/Desktop/量子城市平台/代码/backend/.venv-local/bin/python",
+      "args": ["/Users/zhou/Desktop/量子城市平台/代码/backend/app/mcp/server.py"],
+      "env": {
+        "FUXING_API_URL": "http://127.0.0.1:8000",
+        "FUXING_MCP_USERNAME": "填写已有岗位账号",
+        "FUXING_MCP_PASSWORD": "仅在本机客户端安全配置中填写"
+      }
+    }
+  }
+}

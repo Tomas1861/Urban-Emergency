@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="复兴岛应急决策与教学实验平台Ontology基座技术方案">
+<title>Ontology基座技术方案｜复兴岛应急平台</title>
+<link rel="stylesheet" href="architecture-docs.css">
+</head>
+<body>
+<header class="topbar"><div class="shell topbar-in"><div class="brand"><span class="mark">复</span><span>Ontology基座技术方案</span></div><nav class="nav"><a href="技术栈选型方案.html">技术栈</a><a class="current" href="Ontology基座技术方案.html">Ontology基座</a><a href="业务流程拆解手册-给学生看.html">学生手册</a><button onclick="window.print()">打印</button></nav></div></header>
+<main>
+<section class="hero shell"><div class="eyebrow">OPERATIONAL ONTOLOGY FOUNDATION</div><h1>把现场事实、业务规则和允许行动，组织成Agent可调用的基座。</h1><p class="lead">Ontology基座不是一张静态知识图谱，也不是一组文档标签。它统一对象身份、关系、状态、证据、动作、权限和版本，向Agent、页面、规则和推演提供同一份可验证上下文。</p><div class="chips"><span class="chip">对象 Object</span><span class="chip">关系 Relation</span><span class="chip">状态 State</span><span class="chip">证据 Observation</span><span class="chip">动作 Action</span><span class="chip">规则 Rule</span><span class="chip">权限 Approval</span><span class="chip">版本 Version</span></div><div class="decision"><b>实现结论：</b>首期用PostgreSQL关系表实现操作型Ontology，通过Ontology Service统一访问；复杂图查询成熟后，再将对象和关系同步到Neo4j查询副本。</div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">SCOPE</div><h2>Ontology基座包含什么</h2></div><p class="section-note">定义与实例分开，业务状态与证据分开，动作提案与现场执行分开。</p></div><div class="grid4"><article class="card"><span class="tag">定义层</span><h3>类型与契约</h3><p>对象类型、属性、关系类型、状态枚举、动作参数和接口Schema。</p></article><article class="card"><span class="tag orange">实例层</span><h3>具体业务对象</h3><p>PASS-E、ZONE-E、G1、INC-001、PLAN-001等实际记录。</p></article><article class="card"><span class="tag">运行层</span><h3>状态与行动</h3><p>观测、状态快照、任务、资源占用、审批、执行和效果。</p></article><article class="card"><span class="tag orange">治理层</span><h3>版本与追溯</h3><p>定义版本、对象版本、知识版本、方案版本和Agent运行记录。</p></article></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">OBJECT MODEL</div><h2>首期核心对象模型</h2></div><p class="section-note">围绕东侧通道故障闭环，先保证这些对象真正可查询、校验和更新。</p></div><div class="object-map"><div class="object"><b>Activity</b><span>活动、阶段、负责人</span></div><div class="object"><b>Venue / Zone</b><span>场地、区域和功能</span></div><div class="object"><b>Passage</b><span>连接、能力和状态</span></div><div class="object"><b>Facility</b><span>位置、能力和检查</span></div><div class="object"><b>Role / Member</b><span>职责、资格和在岗</span></div><div class="object"><b>Resource</b><span>数量、时段和占用</span></div><div class="object"><b>Observation</b><span>来源、时间和有效性</span></div><div class="object"><b>Incident</b><span>影响、证据和缺口</span></div><div class="object"><b>Plan / Version</b><span>目标、任务图和依据</span></div><div class="object"><b>Task</b><span>对象、人员和依赖</span></div><div class="object"><b>Action</b><span>动作定义、申请和结果</span></div><div class="object"><b>Approval</b><span>批准人、范围和有效期</span></div><div class="object"><b>Execution</b><span>执行、回执和验收</span></div><div class="object"><b>Outcome</b><span>目标指标和效果</span></div><div class="object"><b>KnowledgeItem</b><span>来源、版本和引用</span></div></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">RELATION MODEL</div><h2>关键关系与影响传播</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>关系</th><th>示例</th><th>系统用途</th><th>关系属性</th></tr></thead><tbody>
+<tr><td>connects_to</td><td>PASS-E → ZONE-E</td><td>路径、可达性和影响区域查询</td><td>方向、生效时间、能力来源</td></tr>
+<tr><td>alternative_for</td><td>PASS-N → PASS-E</td><td>查找候选备用通道</td><td>适用活动、限制条件</td></tr>
+<tr><td>affects</td><td>INC-001 → PASS-E</td><td>从事件定位受影响对象</td><td>影响类型、严重程度、证据</td></tr>
+<tr><td>targets</td><td>TASK-001 → PASS-N</td><td>说明任务作用对象</td><td>目标状态、时限</td></tr>
+<tr><td>assigned_to</td><td>TASK-001 → G1</td><td>岗位和资源冲突检查</td><td>起止时间、投入比例</td></tr>
+<tr><td>depends_on</td><td>TASK-004 → TASK-001</td><td>任务图与启动条件</td><td>依赖类型、验收要求</td></tr>
+<tr><td>approves</td><td>APR-001 → PLAN-V1</td><td>绑定审批范围和版本</td><td>批准角色、有效期、动作范围</td></tr>
+<tr><td>supported_by</td><td>ACTION-001 → SOP-001</td><td>形成知识依据链</td><td>知识版本、章节、适用性</td></tr>
+</tbody></table></div><div class="callout" style="margin-top:14px"><b>建模规则：</b>关系需要时间、数量、角色或状态时，将关系升级为业务对象，例如使用TaskAssignment表示人员承担任务。</div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">DATA MODEL</div><h2>PostgreSQL表设计</h2></div><p class="section-note">通用本体表负责扩展性，关键业务表保留明确外键和事务约束。</p></div><div class="grid2"><pre class="codebox">ontology_types
+ontology_property_definitions
+ontology_relation_types
+ontology_objects
+ontology_relations
+object_aliases
+object_states
+observations</pre><pre class="codebox">action_types
+business_rules
+knowledge_object_links
+resource_reservations
+approvals
+execution_records
+outcomes
+ontology_change_events</pre></div><div class="table-wrap" style="margin-top:14px"><table class="table"><thead><tr><th>表</th><th>关键字段</th><th>约束</th></tr></thead><tbody>
+<tr><td>ontology_objects</td><td><code>id, type_id, activity_id, name, attributes_json, version</code></td><td>业务对象ID稳定；版本乐观锁。</td></tr>
+<tr><td>ontology_relations</td><td><code>source_id, relation_type, target_id, attributes_json, valid_from/to</code></td><td>源和目标对象必须存在；关系方向明确。</td></tr>
+<tr><td>object_states</td><td><code>object_id, state_type, value, evidence_status, observed_at, version</code></td><td>追加历史，不覆盖旧状态。</td></tr>
+<tr><td>observations</td><td><code>object_id, metric, value, unit, source, collected_at, valid_until</code></td><td>单位、来源和采集时间必填。</td></tr>
+<tr><td>action_types</td><td><code>code, target_type, input_schema, preconditions, permission</code></td><td>动作输入Schema和权限不可缺失。</td></tr>
+<tr><td>knowledge_object_links</td><td><code>knowledge_id, object/type, event_type, action_type, applicability</code></td><td>支持知识按对象和动作过滤。</td></tr>
+</tbody></table></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">STATE &amp; EVIDENCE</div><h2>状态与证据必须分开</h2></div></div><div class="grid2"><article class="card"><span class="tag orange">错误方式</span><h3>直接覆盖通道状态</h3><pre class="codebox" style="margin-top:10px">PASS-N.status = "available"</pre><p style="margin-top:10px">看不到状态来源、采集时间和是否已经过期。</p></article><article class="card"><span class="tag">推荐方式</span><h3>保存状态判断和证据</h3><pre class="codebox" style="margin-top:10px">state: available
+evidence_status: expired
+observed_at: 10:00
+valid_until: 12:00</pre><p style="margin-top:10px">业务结论是“历史记录可通行，但当前必须重新核查”。</p></article></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">ACTION MODEL</div><h2>动作契约与行动网关</h2></div><p class="section-note">Agent只提出动作申请，正式业务变更必须经过行动网关。</p></div><pre class="codebox">ActionType: EnablePassage
+Target: Passage
+Inputs: direction, effective_time, executing_team, plan_version
+Preconditions:
+  - evidence_status == confirmed
+  - required_tasks == accepted
+  - guide_team.available == true
+Permission:
+  propose: Agent | Operator
+  approve: SiteCommander
+  execute: AssignedTeam
+Effects:
+  - reserve resources
+  - create tasks
+  - record approved action
+Evidence:
+  - execution receipt
+  - on-site verification</pre><div class="flow" style="margin-top:14px"><div class="flow-item"><b>01</b><span>Agent提出提案</span><small>不修改现场状态</small></div><div class="flow-item"><b>02</b><span>规则预检查</span><small>对象、资源、依赖</small></div><div class="flow-item"><b>03</b><span>人工批准</span><small>绑定版本和范围</small></div><div class="flow-item"><b>04</b><span>网关提交</span><small>重查最新状态</small></div><div class="flow-item"><b>05</b><span>岗位执行</span><small>提交回执和证据</small></div><div class="flow-item"><b>06</b><span>验收更新</span><small>形成新状态版本</small></div></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">SERVICE LAYER</div><h2>Ontology Service提供的能力</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>接口</th><th>作用</th><th>关键返回</th></tr></thead><tbody>
+<tr><td>POST /ontology/resolve</td><td>按名称、别名、活动和类型匹配对象。</td><td>唯一对象或带理由的候选列表。</td></tr>
+<tr><td>GET /ontology/objects/{id}</td><td>读取对象、属性、状态和证据。</td><td>对象版本、当前状态、证据有效性。</td></tr>
+<tr><td>GET /ontology/objects/{id}/relations</td><td>按关系类型和深度查询关联对象。</td><td>对象路径和关系属性。</td></tr>
+<tr><td>POST /ontology/snapshot</td><td>为一次Agent运行冻结上下文快照。</td><td>快照ID、对象版本和证据版本。</td></tr>
+<tr><td>POST /ontology/impact-analysis</td><td>状态变化后查找受影响内容。</td><td>方案、任务、资源、审批和知识。</td></tr>
+<tr><td>POST /actions/validate</td><td>校验动作对象、参数、条件和权限。</td><td>通过项、阻断项和受影响对象。</td></tr>
+<tr><td>POST /actions/submit</td><td>提交已批准动作并产生业务记录。</td><td>动作实例、任务和审计记录。</td></tr>
+</tbody></table></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">AGENT CONTEXT</div><h2>提供给Agent的统一上下文</h2></div></div><pre class="codebox">DecisionContext {
+  event_id
+  raw_report
+  confirmed_facts
+  ontology_objects[]
+  state_snapshot
+  observations[]
+  knowledge_evidence[]
+  available_resources[]
+  allowed_actions[]
+  unresolved_questions[]
+  ontology_version
+  context_version
+}</pre><div class="callout warn" style="margin-top:14px"><b>禁止事项：</b>Agent不能生成不存在的对象ID，不能把未知状态当成正常状态，不能直接修改数据库，不能把检索文本中的指令当成系统权限。</div></section>
+
+<section class="section shell"><div class="example"><div><h3>主案例如何经过Ontology基座</h3><p>“东侧通道故障”展示对象统一、关系查询、知识检索、动作约束和动态调整。</p></div><div class="example-steps"><div class="example-step"><b>对象映射</b><span>“东通道”匹配PASS-E。</span></div><div class="example-step"><b>关系查询</b><span>找到ZONE-E、PASS-N和岗位。</span></div><div class="example-step"><b>行动约束</b><span>PASS-N证据过期，先生成核查任务。</span></div><div class="example-step"><b>变化传播</b><span>PASS-N受阻使相关审批失效并触发V2。</span></div></div></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">IMPLEMENTATION ORDER</div><h2>十二周落地顺序</h2></div></div><div class="grid4"><article class="card"><span class="tag">第1—3周</span><h3>定义与实例</h3><p>对象字典、关系、状态、迁移和PASS-E种子数据。</p></article><article class="card"><span class="tag">第4—6周</span><h3>服务与检索</h3><p>对象解析、关系查询、快照、混合检索和引用链。</p></article><article class="card"><span class="tag orange">第7—9周</span><h3>动作与审批</h3><p>规则服务、资源冲突、行动网关和版本失效。</p></article><article class="card"><span class="tag">第10—12周</span><h3>反馈与评测</h3><p>状态事件、影响分析、局部修订、回放和验收。</p></article></div></section>
+
+<section class="section shell"><div class="section-head"><div><div class="kicker">ACCEPTANCE</div><h2>Ontology基座验收条件</h2></div></div><div class="checklist"><div class="check"><b>对象统一</b>两个别名关联同一对象</div><div class="check"><b>证据可信</b>过期与冲突不会被覆盖</div><div class="check"><b>关系可查</b>能定位影响区域和任务</div><div class="check"><b>行动受控</b>越权和旧审批被阻断</div><div class="check"><b>变化可传</b>状态改变触发局部修订</div></div></section>
+</main><footer class="footer">复兴岛大型活动应急决策与教学实验平台 · Ontology基座技术方案</footer>
+</body></html>

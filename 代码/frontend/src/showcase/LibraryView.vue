@@ -1,0 +1,33 @@
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import Icon from './Icon.vue'
+import ExternalData from '../workbench/ExternalData.vue'
+import http from '../api/client.js'
+import { libraryTypes as teachingTypes, libraryItems } from './data.js'
+import { publicSources } from './publicSources.js'
+const libraryTypes=[{id:'public',label:'真实公开资料',english:'PUBLIC SOURCES',icon:'Document',color:'teal'},...teachingTypes.filter(t=>t.id!=='sop'),{id:'records',label:'活动资料与检索',english:'ACTIVITY KNOWLEDGE',icon:'Search',color:'blue'},...teachingTypes.filter(t=>t.id==='sop')]
+import { state, notify, selectScenario, download } from './store.js'
+const route=useRoute(),activities=ref([]),loadError=ref('')
+const activityId=computed(()=>activities.value.some(a=>a.id===route.query.activity)?route.query.activity:'')
+onMounted(async()=>{try{activities.value=await http.get('/api/activities');if(!route.query.activity&&activities.value.length)router.replace({query:{...route.query,activity:activities.value[0].id}})}catch(e){loadError.value=e.message}})
+function selectActivity(e){router.replace({query:{...route.query,activity:e.target.value}})}
+const router=useRouter(), tab=ref('records'), search=ref(''),category=ref('all'),selected=ref(null), fileInput=ref(null)
+const all=computed(()=>[...publicSources,...libraryItems,...state.customKnowledge])
+const filtered=computed(()=>all.value.filter(k=>k.type===tab.value&&(category.value==='all'||k.category===category.value)&&(!search.value||`${k.title}${k.summary}${k.source}`.includes(search.value))))
+const categories=computed(()=>[...new Set(all.value.filter(k=>k.type===tab.value).map(k=>k.category))])
+function changeTab(id){tab.value=id;category.value='all';search.value=''}
+function useItem(item){if(item.type==='public')return;selectScenario(item.scenario==='all'?'east':item.scenario);router.push({path:'/showcase/decision',query:{activity:activityId.value||undefined}});notify('已载入场景，可开始事件理解。')}
+async function importFile(e){const file=e.target.files[0];if(!file)return;try{if(file.size>300000)throw new Error('演示资料请控制在300KB以内。');const text=await file.text();if(!text.trim())throw new Error('文件没有文本内容。');state.customKnowledge.push({id:'custom-'+Date.now(),type:tab.value==='public'?'case':tab.value,scenario:'all',title:file.name.replace(/\.[^.]+$/,''),category:'自定义资料',phase:'本地导入',version:'1.0',icon:'Document',color:'blue',source:'本浏览器导入 · 待专业审核',summary:text.slice(0,110),body:[['导入内容',text],['资料说明','本地教学资料，专业适用性需人工审核。']]});notify('已导入当前知识库，仅保存在本浏览器。')}catch(err){notify(err.message,'error')}finally{e.target.value=''}}
+function exportItem(){const k=selected.value;download(k.title+'.md',`# ${k.title}\n\n来源：${k.source}\n版本：${k.version}\n原文：${k.sourceUrl||'无公开链接'}\n\n`+k.body.map(([h,b])=>`## ${h}\n${b}`).join('\n\n'))}
+</script>
+<template>
+<div class="sc-page-heading"><div><div class="eyebrow">SCENARIOS & KNOWLEDGE</div><h1>让专业知识，成为决策依据。</h1><p>官方公开资料与教学场景分开呈现，按来源、日期和适用边界核对使用</p></div><button v-if="tab!=='records'" class="btn primary" @click="fileInput.click()"><Icon name="Upload" :size="17"/>导入教学资料</button><input ref="fileInput" type="file" accept=".md,.txt" hidden @change="importFile"/></div>
+<div class="knowledge-tabs"><button v-for="t in libraryTypes" :key="t.id" :class="{active:tab===t.id}" @click="changeTab(t.id)"><span class="knowledge-type-icon" :class="t.color"><Icon :name="t.icon" :size="24"/></span><div><b>{{t.label}}<span v-if="t.id!=='records'">{{all.filter(k=>k.type===t.id).length}}</span></b><small>{{t.english}}</small></div><Icon name="ArrowRight" :size="13"/></button></div>
+<section v-if="tab==='records'" class="panel" style="padding:24px"><h2>活动资料与知识检索</h2><p>统一检索公开预案与本活动已审核资料，管理导入、版本和独立审核。</p><label>关联活动 <select :value="activityId" @change="selectActivity"><option value="" disabled>选择已授权活动</option><option v-for="a in activities" :key="a.id" :value="a.id">{{a.name}}</option></select></label><p v-if="loadError" role="alert">{{loadError}}</p><ExternalData v-if="activityId" :key="activityId" :activity-id="activityId"/><p v-else>暂无选中的授权活动。</p></section><template v-else><section class="library-tools"><div class="search-field"><Icon name="Search" :size="18"/><input v-model="search" :placeholder="`搜索${libraryTypes.find(t=>t.id===tab).label}中的标题与内容`" aria-label="搜索知识库"/><button v-if="search" @click="search=''" class="icon-btn" aria-label="清空搜索"><Icon name="Close" :size="14"/></button></div><select v-model="category" aria-label="筛选知识分类"><option value="all">全部事件类型</option><option v-for="c in categories" :key="c">{{c}}</option></select><span class="library-count">共 {{filtered.length}} 项资料</span></section>
+<div class="knowledge-grid"><button v-for="k in filtered" :key="k.id" class="knowledge-card" @click="selected=k"><div class="knowledge-card-top"><span class="knowledge-type-icon" :class="k.color"><Icon :name="k.icon" :size="22"/></span><span class="tag gray">{{k.phase}}</span></div><h3>{{k.title}}</h3><p>{{k.summary}}</p><div class="object-tags"><span>{{k.category}}</span><span>{{k.type==='public'?'原文可追溯':'教学示例'}}</span><span v-if="k.publishedAt">{{k.publishedAt}}</span></div><div class="knowledge-card-bottom"><span>{{k.version}} · {{k.type==='scenario'?'场景模板':'可追溯来源'}}</span><span>查看详情 <Icon name="ArrowRight" :size="12"/></span></div></button></div>
+<div v-if="!filtered.length" class="panel empty-state"><Icon name="Search" :size="35"/><h3>没有匹配的资料</h3><p>尝试其他关键词，或清除筛选条件。</p><button class="btn" @click="search='';category='all'">清除筛选</button></div>
+<div class="note-strip"><Icon name="InfoFilled" :size="17"/><span>公开资料是背景参考，不等同于已批准预案或实时现场数据。其余场景、预案、案例和 SOP 保留教学示例标识；导入文本仅用于本浏览器实验。</span></div>
+<div v-if="selected" class="drawer-backdrop" @click.self="selected=null"><aside class="detail-drawer" role="dialog" aria-modal="true" aria-label="知识详情"><div class="drawer-header"><span class="tag" :class="selected.color">{{libraryTypes.find(t=>t.id===selected.type)?.label}}</span><button class="icon-btn" @click="selected=null" aria-label="关闭详情"><Icon name="Close"/></button></div><h2>{{selected.title}}</h2><div class="drawer-meta">{{selected.source}}<br/>{{selected.version}} · {{selected.type==='public'?'公开资料摘要':'教学资料'}}</div><section v-for="[h,b] in selected.body" :key="h" class="knowledge-section"><h3>{{h}}</h3><p>{{b}}</p></section><div class="drawer-actions"><button class="btn" @click="exportItem"><Icon name="Download" :size="16"/>导出资料</button><a v-if="selected.sourceUrl" class="btn primary" :href="selected.sourceUrl" target="_blank" rel="noopener noreferrer">查看官方原文 ↗</a><button v-else class="btn primary" @click="useItem(selected)">用于决策实验<Icon name="ArrowRight" :size="15"/></button></div></aside></div>
+</template>
+</template>

@@ -1,0 +1,43 @@
+import { createRouter, createWebHistory } from "vue-router";
+
+import {auth,loadIdentity,defaultSection} from "../workbench/auth.js";
+
+const routes = [
+  {path:"/login",component:()=>import("../workbench/LoginView.vue"),meta:{workspace:true,public:true}},
+  {path:"/workbench/:section?",component:()=>import("../workbench/WorkbenchView.vue"),meta:{workspace:true}},
+  { path: "/", redirect: "/workbench" },
+  { path: "/showcase/tour", redirect: to=>({path:"/showcase/overview",query:to.query}) },
+  { path: "/showcase/risk-report", redirect: to=>({path:'/showcase/decision',query:{...to.query,phase:'preparation'}}) },
+  { path: "/showcase/ontology-about", redirect: to=>({path:"/showcase/ontology",query:{...to.query,view:"about"}}) },
+  { path: "/showcase/:section?", name: "showcase", component: () => import("../showcase/ShowcaseView.vue"), meta: { showcase: true } },
+  { path: "/activities", name: "activities", redirect: "/showcase/activities" },
+  { path: "/activities/:id", name: "activity-detail", redirect: to=>({path:"/showcase/activities",query:{activity:to.params.id}}) },
+  ...[
+    ['new','event-new'],[':id','event-editor'],[':id/knowledge','knowledge-selection'],
+    [':id/plan','plan-editor'],[':id/tasks','task-board'],[':id/execution','execution-panel'],[':id/report','report-editor'],
+  ].map(([suffix,name])=>({path:'/showcase/incidents/'+suffix,alias:'/events/'+suffix,name,
+    component:()=>import('../showcase/ShowcaseView.vue'),meta:{showcase:true,incident:true}})),
+  { path: "/knowledge", name: "knowledge-admin", component: () => import("../views/KnowledgeAdminView.vue") },
+  { path: "/dashboard", name: "dashboard", component: () => import("../views/DashboardView.vue") },
+];
+
+const router=createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+router.beforeEach(async to=>{
+  if(to.path==='/showcase/decision'&&to.query.phase==='perception'){const {phase,...query}=to.query;return {path:'/showcase/perception',query}}
+  if(to.meta.public)return true;
+  let user;
+  try{user=await loadIdentity()}catch{return '/login'}
+  if(!user)return '/login';
+  if(to.path==='/workbench')return {path:'/workbench/'+defaultSection(user),query:to.query};
+  if(to.path.startsWith('/workbench/'))return true;
+  if(user.admin)return true;
+  if(['/showcase/perception','/showcase/library'].includes(to.path)&&user.activities.some(a=>!to.query.activity||a.id===to.query.activity))return true;
+  if(['/showcase/activities','/showcase/ontology','/showcase/ontology-about'].includes(to.path)&&user.activities.some(a=>(!to.query.activity||a.id===to.query.activity)&&a.duties.some(d=>['coordinator','reviewer'].includes(d))))return true;
+  if(to.path==='/showcase/decision'&&user.activities.some(a=>a.id===to.query.activity&&(a.duties.includes('coordinator')||(to.query.phase==='experience'&&a.duties.includes('reviewer')))))return true;
+  return '/workbench/'+defaultSection(user);
+});
+export default router;
