@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./yingji_mvp.db"
     secret_key: str = "change-me"
     storage_dir: str = "./storage"
+    classroom_origins: str = ""  # Comma-separated explicit classroom frontend origins; never wildcard.
 
     # 大模型服务：支持 deepseek / kimi 两个 OpenAI 兼容 provider，用 llm_provider 切换。
     llm_provider: str = "deepseek"

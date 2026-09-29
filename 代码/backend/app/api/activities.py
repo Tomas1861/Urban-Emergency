@@ -26,7 +26,8 @@ def list_activities(db: Session = Depends(get_db), user=Depends(current_user)):
     query = db.query(Activity)
     if user.role != "admin":
         query = query.filter(Activity.id.in_(db.query(ActivityMember.activity_id).filter_by(user_id=user.id)))
-    activities = query.order_by(Activity.created_at.desc()).all()
+    from app.services.teaching import visible_activities
+    activities = visible_activities(db,user,query.order_by(Activity.created_at.desc()).all())
     return ok([ActivityOut.model_validate(a).model_dump(mode="json") for a in activities])
 
 

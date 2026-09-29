@@ -24,11 +24,17 @@ class Credentials(BaseModel):
     password: str = Field(min_length=5,max_length=128)
 
 def identity(db,user):
-    members=db.query(ActivityMember).filter_by(user_id=user.id).all()
-    activities=db.query(Activity).all() if user.role=='admin' else db.query(Activity).filter(Activity.id.in_({m.activity_id for m in members})).all()
-    return dict(id=user.id,username=user.username,admin=user.role=='admin',activities=[dict(id=a.id,name=a.name,
-        duties=list(DUTIES) if user.role=='admin' else sorted({m.duty for m in members if m.activity_id==a.id}),
-        job_titles=sorted({m.job_title for m in members if m.activity_id==a.id and m.job_title})) for a in activities])
+    from app.core.auth import duties
+    from app.services.teaching import session_for, visible_activities
+    activities=visible_activities(db,user,db.query(Activity).all())
+    def item(a):
+        lesson=session_for(db,a.id)
+        from app.models.teaching import TeachingSeat
+        seat=db.query(TeachingSeat).filter_by(session_id=lesson.id,user_id=user.id).first() if lesson else None
+        members=db.query(ActivityMember).filter_by(user_id=user.id,activity_id=a.id).all()
+        return dict(id=a.id,name=a.name,duties=sorted(duties(db,user,a.id)),job_titles=sorted({m.job_title for m in members if m.job_title}),
+            teaching_seat=seat.seat if seat else None,mode='teaching' if lesson else 'business',class_id=lesson.id if lesson else None,class_status=lesson.status if lesson else None)
+    return dict(id=user.id,username=user.username,admin=user.role=='admin',role=user.role,activities=[item(a) for a in activities])
 
 def login_response(db,user,response):
     token=secrets.token_urlsafe(40)
@@ -58,16 +64,19 @@ def setup(payload:Credentials,request:Request,response:Response,db:Session=Depen
 
 @router.post('/login')
 def login(payload:Credentials,request:Request,response:Response,db:Session=Depends(get_db)):
-    key=request.client.host
+    host=request.client.host
     with _attempt_lock:
         now=time.monotonic()
         # Bound the in-process limiter; deployment should also rate-limit at the proxy.
         for old in list(_attempts):
             if not _attempts[old] or _attempts[old][-1] < now-300: del _attempts[old]
-        attempts=_attempts[key]
-        while attempts and attempts[0]<now-300: attempts.popleft()
-        if len(attempts)>=15: raise BusinessError('TOO_MANY_ATTEMPTS','尝试过于频繁，请稍后重试',status_code=429)
-        attempts.append(now)
+        # A classroom shares the Vite proxy IP. Keep per-account throttling and
+        # a separate aggregate ceiling so one group does not exhaust all logins.
+        buckets=[(_attempts[('account',host,payload.username)],15),(_attempts[('source',host)],120)]
+        for attempts,limit in buckets:
+            while attempts and attempts[0]<now-300: attempts.popleft()
+            if len(attempts)>=limit:raise BusinessError('TOO_MANY_ATTEMPTS','尝试过于频繁，请稍后重试',status_code=429)
+        for attempts,_ in buckets:attempts.append(now)
     user=db.query(User).filter_by(username=payload.username,status='active').first()
     if not user or not verify_password(payload.password,user.password_hash):
         raise BusinessError('LOGIN_FAILED','账号或密码不正确',status_code=401)

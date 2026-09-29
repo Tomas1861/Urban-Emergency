@@ -81,7 +81,7 @@ def save_version(activity_id: str, payload: PreparationSave, db: Session = Depen
                         date=datetime.now(timezone.utc).isoformat(),
                         signature=json.dumps([payload.source, payload.body, payload.planBody], ensure_ascii=False, separators=(",", ":")))
     version = PreparationVersion(activity_id=activity_id, number=latest.number + 1 if latest else 1,
-        snapshot=dict(title=payload.draft.get("name", "活动方案"), body=payload.body, planBody=payload.planBody,
+        snapshot=dict(author_id=db.info.get("actor_id"), title=payload.draft.get("name", "活动方案"), body=payload.body, planBody=payload.planBody,
                       source=payload.source, workingDraft=payload.draft, generation=payload.generation, approval=approval))
     db.add(version)
     try:

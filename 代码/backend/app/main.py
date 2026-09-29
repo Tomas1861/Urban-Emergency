@@ -15,12 +15,26 @@ from app.api.workspace import router as workspace_router
 from app.core.exceptions import BusinessError
 from app.core.response import fail
 
+from app.core.config import get_settings
+from urllib.parse import urlsplit
+
+def allowed_origins():
+    defaults={"http://127.0.0.1:5173","http://localhost:5173","http://127.0.0.1:8000","http://localhost:8000","http://127.0.0.1","http://localhost"}
+    for value in get_settings().classroom_origins.split(','):
+        value=value.strip().rstrip('/')
+        if not value:continue
+        parsed=urlsplit(value)
+        if parsed.scheme not in ('http','https') or not parsed.hostname or '*' in value or parsed.path or parsed.query or parsed.fragment or parsed.username:
+            raise ValueError('CLASSROOM_ORIGINS must contain exact http(s) origins')
+        defaults.add(value)
+    return sorted(defaults)
+
 app = FastAPI(title="复兴小智 · 复兴岛应急管理协同平台", version="0.1.0")
 
 # 前端为独立 Vite 开发服务器（默认 5173），本地演示环境下放开跨域。
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1", "http://localhost"],
+    allow_origins=allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,7 +86,7 @@ app.include_router(activity_center_router)
 async def check_request_origin(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         origin=request.headers.get("origin")
-        if origin and origin not in ("http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:8000", "http://localhost:8000", "http://127.0.0.1", "http://localhost"):
+        if origin and origin not in allowed_origins():
             logging.getLogger("uvicorn.error").warning("Rejected request origin=%r path=%s", origin, request.url.path)
             return JSONResponse(status_code=403,content={"success":False,"code":"INVALID_ORIGIN","message":"请求来源未授权"})
     return await call_next(request)
@@ -91,3 +105,6 @@ app.include_router(assistance_router)
 
 from app.api.risk_validation import router as risk_validation_router
 app.include_router(risk_validation_router)
+
+from app.api.teaching import router as teaching_router
+app.include_router(teaching_router)

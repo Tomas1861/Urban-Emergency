@@ -123,7 +123,19 @@ def inbox(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db),
             can_handle='knowledge' in ds and (e.status=='generation_failed' or e.status=='candidate' and e.author_id!=user.id))
     # Keep pending actions complete; cap only non-action history after scope filtering.
     scoped_items=[];history_count=0
+    from app.services.teaching import session_for
+    from app.models.teaching import TeachingSeat
+    classroom=session_for(db,activity_id)
+    seat=db.query(TeachingSeat).filter_by(session_id=classroom.id,user_id=user.id).first() if classroom else None
     for item in items:
+        if classroom:
+            permitted=classroom.status=='published' and user.role!='teacher'
+            if user.role!='admin':
+                prefix=item['id'].split(':')[0]
+                allowed={'accept':{'acceptance'},'exception':{'dispatch'},'prep':{'plan_review'},'check':{'dispatch','plan_review','security','cleaning'},'missing':{'dispatch'}}.get(prefix)
+                if allowed is not None:permitted=permitted and bool(seat and seat.seat in allowed)
+            if item['can_handle'] and not permitted:item.update(can_handle=False,bucket='history')
+            if item['id'].startswith('accept:'):item['owner']='独立验收岗'
         related=events.get(item['event_id'])
         if related and (related.status=='EVENT_CLOSED' or related.status.startswith('REPORT_')) and item['id'].startswith(('accept:','exception:')):
             item.update(can_handle=False,bucket='history',summary='事件已结束，保留任务记录；如需更改请联系活动调度核查。')

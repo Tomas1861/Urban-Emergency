@@ -39,7 +39,8 @@ def authorized(db,user,id,write=False):
 def list_center(db:Session=Depends(get_db),user=Depends(current_user)):
     q=db.query(Activity)
     if user.role!='admin':q=q.filter(Activity.id.in_(db.query(ActivityMember.activity_id).filter(ActivityMember.user_id==user.id,ActivityMember.duty.in_(['coordinator','reviewer']))))
-    return ok([summary(db,a) for a in q.order_by(Activity.created_at.desc()).all()])
+    from app.services.teaching import visible_activities
+    return ok([summary(db,a) for a in visible_activities(db,user,q.order_by(Activity.created_at.desc()).all())])
 
 @router.get('/{id}')
 def detail(id:str,db:Session=Depends(get_db),user=Depends(current_user)):

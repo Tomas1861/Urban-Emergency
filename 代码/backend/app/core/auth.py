@@ -32,13 +32,19 @@ def current_user(request: Request, db: Session = Depends(get_db)):
     user = db.get(User, session.user_id)
     if not user or user.status != 'active':
         raise BusinessError('LOGIN_REQUIRED', '账号已停用，请联系管理员', status_code=401)
+    db.info["request_method"]=request.method
+    db.info["actor_id"]=user.id
     return user
 
 def duties(db, user, activity_id):
     if user.role == 'admin': return set(DUTIES)
-    return {m.duty for m in db.query(ActivityMember).filter_by(user_id=user.id, activity_id=activity_id).all()}
+    from app.services.teaching import scope_duties
+    normal={m.duty for m in db.query(ActivityMember).filter_by(user_id=user.id, activity_id=activity_id).all()}
+    return scope_duties(db,user,activity_id,normal)
 
 def require_duty(db, user, activity_id, *allowed):
+    from app.services.teaching import writable
+    writable(db,user,activity_id)
     if not duties(db,user,activity_id).intersection(allowed):
         raise BusinessError('FORBIDDEN', '无权操作该活动或事项', status_code=403)
 
@@ -51,7 +57,11 @@ async def legacy_access(request: Request, user=Depends(current_user), db: Sessio
     path=request.url.path
     if '/preparations' in path and request.method=='POST' and (await request.json()).get('confirmed'):
         raise BusinessError('REVIEW_REQUIRED','请提交到审核台，由另一名审核人确认方案',status_code=403)
-    if user.role=='admin': return
+    if user.role=='admin':
+        if request.path_params.get('activity_id'):
+            from app.services.teaching import writable
+            writable(db,user,request.path_params['activity_id'])
+        return
     if path=='/api/activities' and request.method=='GET': return
     if path.startswith('/api/activities/') and '/preparations' not in path and request.method in ('GET','PUT'):
         require_duty(db,user,request.path_params.get('activity_id'),'coordinator')

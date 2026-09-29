@@ -46,7 +46,9 @@ def collect_context(db: Session, payload):
     query = " ".join(s["content"] for s in sources)
     terms = {query[i:i+2] for i in range(len(query)-1) if all('\u4e00' <= c <= '\u9fff' for c in query[i:i+2])}
     ranked = []
-    for document in db.query(KnowledgeDocument).filter(KnowledgeDocument.status == "enabled").all():
+    from app.services.teaching import session_for
+    documents=[] if session_for(db,activity.id) else db.query(KnowledgeDocument).filter(KnowledgeDocument.status == "enabled").all()
+    for document in documents:
         text = document.title + " " + (document.parsed_text or "")
         score = sum(term in text for term in terms)
         if score:

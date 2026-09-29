@@ -10,7 +10,7 @@ function openAdjust(r){edit.value=r||{id:null};adjustment.value={title:r?.title|
 async function saveAdjustment(){await act('/requirements'+(edit.value.id?'/'+edit.value.id:''),{...adjustment.value,revision:edit.value.revision});if(!error.value)edit.value=null}
 const issue=ref({title:'',cause:'',evidence:''})
 const ds=computed(()=>new Set(auth.user?.admin?['coordinator','reviewer','knowledge']:auth.user?.activities.find(a=>a.id===props.activityId)?.duties||[]))
-const coord=computed(()=>ds.value.has('coordinator')),reviewer=computed(()=>ds.value.has('reviewer'))
+const coord=computed(()=>ds.value.has('coordinator')),reviewer=computed(()=>ds.value.has('reviewer')&&(auth.user?.admin||auth.user?.activities.find(a=>a.id===props.activityId)?.mode!=='teaching'||auth.user?.activities.find(a=>a.id===props.activityId)?.teaching_seat==='plan_review'))
 const people=computed(()=>data.value.members.filter((m,i,a)=>a.findIndex(x=>x.user_id===m.user_id)===i))
 const executors=computed(()=>data.value.members.filter(m=>m.duty==='executor'))
 const labels={pending:'待核实',submitted:'待独立核验',verified:'已核实',expired:'依据已过期',returned:'退回补证',open:'待整改',rectifying:'整改中',closed:'已复验关闭'}

@@ -148,6 +148,7 @@ const activityFields=[['name','活动名称 *','text'],['recipient','报送单�
 </script>
 
 <template>
+<div v-if="auth.user?.activities.find(a=>a.id===activityId)?.mode==='teaching'" class="note-strip">教学模拟预案 · 不代表真实业务批准 <router-link :to="{path:'/teaching',query:{class:auth.user.activities.find(a=>a.id===activityId)?.class_id}}">返回教学课堂</router-link></div>
 <router-link class="btn" :to="{path:'/showcase/library',query:{activity:workspace.contextKey}}">查看活动资料与知识库 →</router-link>
 <RiskValidationPanel v-if="realActivity" :activity-id="workspace.contextKey" :refresh-key="workspace.generation?.generated_at"/>
 <ActivityQuality v-if="realActivity" :activity-id="workspace.contextKey"/>

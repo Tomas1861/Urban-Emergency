@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import {auth,loadIdentity,defaultSection} from "../workbench/auth.js";
 
 const routes = [
+  {path:"/teaching",component:()=>import("../workbench/TeachingClassroomView.vue"),meta:{workspace:true}},
   {path:"/login",component:()=>import("../workbench/LoginView.vue"),meta:{workspace:true,public:true}},
   {path:"/workbench/:section?",component:()=>import("../workbench/WorkbenchView.vue"),meta:{workspace:true}},
   { path: "/", redirect: "/workbench" },
@@ -32,6 +33,8 @@ router.beforeEach(async to=>{
   let user;
   try{user=await loadIdentity()}catch{return '/login'}
   if(!user)return '/login';
+  if(to.path==='/teaching')return true;
+  if(['student','teacher'].includes(user.role)&&to.path.startsWith('/workbench')&&!to.query.activity)return '/teaching';
   if(to.path==='/workbench')return {path:'/workbench/'+defaultSection(user),query:to.query};
   if(to.path.startsWith('/workbench/'))return true;
   if(user.admin)return true;

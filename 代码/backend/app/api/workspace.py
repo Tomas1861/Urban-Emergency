@@ -13,6 +13,7 @@ from app.core.database import get_db
 from app.core.config import get_settings
 from app.core.response import ok
 from app.core.exceptions import BusinessError, NotFoundError
+from app.services.teaching import seat_action, session_for
 from app.models.user import User
 from app.models.activity import Activity
 from app.models.audit_log import AuditLog
@@ -102,6 +103,8 @@ def members(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db
 def grant_member(payload:MemberInput,user=Depends(current_user),db:Session=Depends(get_db)):
     require_admin(user);get_or_404(db,Activity,payload.activity_id);account=get_or_404(db,User,payload.user_id)
     if account.status!='active': raise BusinessError('DISABLED','账号已停用')
+    if session_for(db,payload.activity_id) or account.role in ('student','teacher'):
+        raise BusinessError('TEACHING_MEMBERSHIP','教学授权请通过教学控制台管理，不能混入真实业务',status_code=403)
     member=db.query(ActivityMember).filter_by(activity_id=payload.activity_id,user_id=payload.user_id,duty=payload.duty).first()
     if not member:
         member=ActivityMember(**payload.model_dump());db.add(member)
@@ -111,6 +114,7 @@ def grant_member(payload:MemberInput,user=Depends(current_user),db:Session=Depen
 @router.delete('/members/{id}')
 def revoke_member(id:str,user=Depends(current_user),db:Session=Depends(get_db)):
     require_admin(user);member=get_or_404(db,ActivityMember,id)
+    if session_for(db,member.activity_id):raise BusinessError('TEACHING_MEMBERSHIP','教学岗位发布后固定，不从业务授权入口撤销',status_code=403)
     audit(db,user,'membership.revoke',member);db.delete(member);db.commit();return ok({'revoked':True})
 
 class WorkInput(BaseModel):
@@ -138,6 +142,9 @@ def unassigned(activity_id:str,user=Depends(current_user),db:Session=Depends(get
 @router.post('/tasks')
 def create_work(payload:WorkInput,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,payload.activity_id,'coordinator')
+    seat_action(db,user,payload.activity_id,{'dispatch'})
+    if session_for(db,payload.activity_id) and not payload.preparation_version_id:
+        raise BusinessError('PREPARATION_REQUIRED','教学任务必须关联本课堂最新已审核预案')
     account=get_or_404(db,User,payload.assignee_id)
     if account.status!='active' or 'executor' not in duties(db,account,payload.activity_id):
         raise BusinessError('INVALID_ASSIGNEE','请选择该活动已授权的现场执行人员')
@@ -189,6 +196,7 @@ def work_action(id:str,payload:ActionInput,background_tasks:BackgroundTasks,user
     w=check_work(db,user,id)
     if w.revision!=payload.revision:raise BusinessError('VERSION_CONFLICT','任务已更新，请刷新后重试',status_code=409)
     action=payload.action
+    seat_action(db,user,w.activity_id,{'security','cleaning'} if action in ('start','submit','exception') else {'acceptance'} if action in ('accept','return') else {'dispatch'})
     if action in ('start','submit','exception'):
         require_duty(db,user,w.activity_id,'executor')
         if w.assignee_id!=user.id: raise BusinessError('FORBIDDEN','只能执行自己的任务',status_code=403)
@@ -308,7 +316,7 @@ def retry_experience(id:str,background_tasks:BackgroundTasks,user=Depends(curren
     exp=get_or_404(db,Experience,id);require_duty(db,user,exp.activity_id,'knowledge')
     count=db.query(Experience).filter_by(id=id,status='generation_failed').update({'status':'queued'},synchronize_session=False)
     if not count:raise BusinessError('INVALID_STATE','仅可重试提炼失败的记录')
-    exp.history=[*exp.history,{'action':'agent_retry','by':user.username,'at':now()}]
+    exp.history=[*exp.history,{'action':'agent_retry','by':user.username,'user_id':user.id,'at':now()}]
     audit(db,user,'experience.retry',exp);db.commit()
     background_tasks.add_task(extract_experience,db.get_bind(),id);return ok({'id':id})
 
@@ -338,7 +346,7 @@ def experience_decision(id:str,payload:ExperienceDecision,user=Depends(current_u
 
 @router.post('/preparations/{version_id}/submit')
 def submit_preparation(version_id:str,user=Depends(current_user),db:Session=Depends(get_db)):
-    version=get_or_404(db,PreparationVersion,version_id);require_duty(db,user,version.activity_id,'coordinator')
+    version=get_or_404(db,PreparationVersion,version_id);seat_action(db,user,version.activity_id,{'dispatch'});require_duty(db,user,version.activity_id,'coordinator')
     latest=db.query(PreparationVersion).filter_by(activity_id=version.activity_id).order_by(PreparationVersion.number.desc()).first()
     if latest.id!=version.id or version.snapshot.get('approval'):raise BusinessError('INVALID_VERSION','请提交最新的未确认方案版本')
     snapshot=version.snapshot
@@ -369,7 +377,7 @@ class ReviewDecision(BaseModel):
 
 @router.post('/reviews/{id}/decision')
 def decide_review(id:str,payload:ReviewDecision,user=Depends(current_user),db:Session=Depends(get_db)):
-    record=get_or_404(db,PreparationReview,id);require_duty(db,user,record.activity_id,'reviewer')
+    record=get_or_404(db,PreparationReview,id);seat_action(db,user,record.activity_id,{'plan_review'});require_duty(db,user,record.activity_id,'reviewer')
     if record.submitted_by==user.id:raise BusinessError('SELF_REVIEW','方案须由另一名审核人员核对',status_code=403)
     if record.status!='pending':raise BusinessError('INVALID_STATE','此审核已处理')
     quality=None

@@ -37,3 +37,4 @@ from app.models.external_data import WeatherSite, WeatherSnapshot, ExternalDocum
 from app.services.reference_library import ReferenceDocument, ReferenceChunk
 from app.models.assistance import AssistanceRecord
 from app.models.risk_evaluation import RiskEvaluation
+from app.models.teaching import TeachingSession, TeachingSeat, TeachingGrade, TeachingReflection

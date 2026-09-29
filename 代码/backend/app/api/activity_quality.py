@@ -13,6 +13,7 @@ from app.models.workspace import ActivityCheck, ActivityFinding, WorkItem, Activ
 from app.models.user import User
 from app.api.workspace import check_activity, get_or_404, names, now, work_out
 from app.services.activity_checks import REQUIRED, effective, synchronize, detail, RULE_VERSION
+from app.services.teaching import session_for, seat_action
 
 router=APIRouter(prefix='/api/activities/{activity_id}/quality',tags=['activity-quality'])
 
@@ -32,7 +33,8 @@ def update(db,r,revision,values):
 @router.get('')
 def get_quality(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id)
-    synchronize(db,activity_id)
+    classroom=session_for(db,activity_id)
+    if not classroom or classroom.status=='published':synchronize(db,activity_id)
     ds=duties(db,user,activity_id)
     checks=db.query(ActivityCheck).filter_by(activity_id=activity_id).all()
     management=bool(ds.intersection({'coordinator','reviewer','knowledge'}))
@@ -61,6 +63,8 @@ class CheckAction(BaseModel):
 @router.post('/checks/{id}')
 def check_action(activity_id:str,id:str,p:CheckAction,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id)
+    from app.services.teaching import seat_action
+    if p.action in ('verify','return'):seat_action(db,user,activity_id,{'plan_review'})
     synchronize(db,activity_id)
     r=scoped(db,ActivityCheck,id,activity_id);v={}
     if p.action=='assign':
@@ -110,6 +114,15 @@ class CorrectiveInput(BaseModel):
 @router.post('/findings/{id}/dispatch')
 def dispatch_finding(activity_id:str,id:str,p:CorrectiveInput,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id,'coordinator')
+    seat_action(db,user,activity_id,{'dispatch'})
+    preparation=[]
+    if session_for(db,activity_id):
+        from app.models.preparation import PreparationVersion
+        from app.services.activity_checks import approval_checks
+        version=db.query(PreparationVersion).filter_by(activity_id=activity_id).order_by(PreparationVersion.number.desc()).first()
+        if not version or not version.snapshot.get('approval'):raise BusinessError('PREPARATION_REQUIRED','教学整改任务也须先完成当前预案审核')
+        approval_checks(db,activity_id)
+        preparation=[{**event(user,'preparation_linked','教学整改沿用当前已审核预案'),'version_id':version.id,'number':version.number,'snapshot':version.snapshot}]
     r=scoped(db,ActivityFinding,id,activity_id)
     if r.status!='open':raise BusinessError('INVALID_STATE','该问题已有整改任务或已关闭')
     u=get_or_404(db,User,p.assignee_id)
@@ -117,6 +130,7 @@ def dispatch_finding(activity_id:str,id:str,p:CorrectiveInput,user=Depends(curre
     if not p.completion_criteria.strip() or any(not x.strip() or len(x)>3000 for x in p.sop):raise BusinessError('INVALID_SOP','步骤和验收标准不得为空')
     if not p.due_at.tzinfo or p.due_at<=datetime.now(timezone.utc):raise BusinessError('INVALID_DUE','请选择未来的整改期限')
     w=WorkItem(activity_id=activity_id,created_by=user.id,assignee_id=u.id,title='整改：'+r.title[:295],sop=p.sop,completion_criteria=p.completion_criteria,require_photo=True,due_at=p.due_at.isoformat(),history=[{**event(user,'assigned','来自活动复盘整改'),'finding_id':r.id,'cause':r.cause,'evidence':r.evidence}])
+    w.history=[*w.history,*preparation]
     db.add(w);db.flush()
     update(db,r,p.revision,dict(work_id=w.id,status='rectifying',history=[*r.history,{**event(user,'dispatched',p.completion_criteria),'work_id':w.id}]))
     return ok(finding_out(db,r))
@@ -134,6 +148,7 @@ class FindingDecision(BaseModel):
 @router.post('/findings/{id}/decision')
 def decide_finding(activity_id:str,id:str,p:FindingDecision,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id,'reviewer')
+    seat_action(db,user,activity_id,{'acceptance'})
     r=scoped(db,ActivityFinding,id,activity_id)
     if p.action=='close':
         w=db.get(WorkItem,r.work_id) if r.work_id else None
