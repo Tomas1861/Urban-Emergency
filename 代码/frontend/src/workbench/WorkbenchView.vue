@@ -1,4 +1,5 @@
 <script setup>
+import {logoutSession} from "./auth.js"
 import TeachingLearningPanel from "./TeachingLearningPanel.vue"
 import XiaozhiMark from '../components/XiaozhiMark.vue'
 import ActivityQuality from './ActivityQuality.vue'
@@ -81,12 +82,12 @@ function experienceDecision(e,type){run(()=>http.post(`/api/workbench/experience
 function reviewDecision(r,type){run(()=>http.post(`/api/workbench/reviews/${r.id}/decision`,{action:type,note:decisionNotes.value[r.id]||'',content_checked:!!contentChecks.value[r.id]}),'方案审核结果已记录。')}
 function documentDecision(d,action){run(()=>http.post(`/api/workbench/document-reviews/${d.kind}/${d.id}/decision`,{version_id:d.version_id,action,note:decisionNotes.value[d.version_id]||''}),'文档审核结果已记录。')}
 function submitPlan(v){run(()=>http.post(`/api/workbench/preparations/${v.id}/submit`),'方案已送至审核台。')}
-async function logout(){await http.post('/api/auth/logout');sessionStorage.removeItem('fuxing-user');window.location.assign('/login')}
+async function logout(){await logoutSession()}
 const classroomTimer=setInterval(()=>{if(teaching.value&&!document.hidden&&!busy.value&&!loading.value&&!focused.value)reload()},15000)
 onUnmounted(()=>{clearInterval(classroomTimer);sequence++})
 </script>
 <template>
-<div class="fx fx-shell">
+<div v-if="auth.user" class="fx fx-shell">
   <aside class="fx-sidebar"><router-link to="/workbench" class="fx-wordmark"><XiaozhiMark :size="40"/><b>复兴小智<small>复兴岛应急管理协同平台</small></b></router-link><div class="fx-side-label">岗位协同工作台</div><router-link v-if="isAdmin||['teacher','student'].includes(auth.user.role)" :to="{path:'/teaching',query:{class:activity?.class_id}}" class="fx-button">教学活动与个人评价 →</router-link><nav><router-link v-for="item in nav" :key="item.id" :to="{path:'/workbench/'+item.id,query:{activity:activityId}}" :class="{active:section===item.id}"><span>{{item.icon}}</span>{{item.label}}</router-link></nav><router-link v-if="isAdmin||ds.has('coordinator')||ds.has('reviewer')" :to="{path:'/showcase/activities',query:{activity:activityId}}" class="fx-button">活动准备中心 →</router-link><router-link v-if="activityId" :to="{path:'/showcase/perception',query:{activity:activityId}}" class="fx-button">多元感知 →</router-link><div class="fx-side-bottom"><span class="fx-online"></span>小智与你，一起守护<br/><small>感知现场 · 协同处置 · 积累经验</small><router-link v-if="isAdmin" to="/showcase/overview">教学与实践中心 →</router-link></div></aside>
   <main class="fx-main"><header class="fx-topbar"><label>当前活动<select v-model="activityId" aria-label="当前活动"><option v-if="!auth.user.activities.length" value="">尚未分配活动</option><option v-for="a in auth.user.activities" :value="a.id" :key="a.id">{{a.name}}</option></select></label><div><span>{{auth.user.username}}</span><span class="fx-pill">{{isAdmin?'管理员':activity?.job_titles.join(' / ')||'活动成员'}}</span><button @click="logout">退出</button></div></header>
   <div class="fx-content"><div class="fx-heading"><div><span class="fx-eyebrow">FUXING · MY WORKSPACE</span><h1>{{title}}</h1><p>{{subtitles[section]}}</p></div><button :disabled="loading||busy" @click="reload">刷新待办</button></div>

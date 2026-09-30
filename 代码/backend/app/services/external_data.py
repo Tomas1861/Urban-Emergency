@@ -29,7 +29,25 @@ def weather(db,activity_id,refresh=False):
         row=WeatherSnapshot(activity_id=activity_id,latitude=site.latitude,longitude=site.longitude,payload=data);db.add(row);db.commit();db.refresh(row)
     return weather_out(row,site)
 
-def doc_valid(row):return datetime.fromisoformat(row.valid_until)>datetime.now(timezone.utc)
+def doc_valid(row):
+    try:
+        value=datetime.fromisoformat(row.valid_until.replace('Z','+00:00'))
+        return value.tzinfo is not None and value>datetime.now(timezone.utc)
+    except (ValueError,TypeError,AttributeError):return False
+
+def forecast_covers(activity,times,zone):
+    if not activity or not times or activity.time_basis!='utc':return False
+    try:
+        from zoneinfo import ZoneInfo
+        local=ZoneInfo(zone)
+        def forecast(t):
+            value=datetime.fromisoformat(t)
+            return (value if value.tzinfo else value.replace(tzinfo=local)).astimezone(timezone.utc)
+        start=activity.start_time;end=activity.end_time
+        start=start if start.tzinfo else start.replace(tzinfo=timezone.utc)
+        end=end if end.tzinfo else end.replace(tzinfo=timezone.utc)
+        return forecast(times[0])<=start and forecast(times[-1])>=end
+    except (ValueError,TypeError,KeyError):return False
 def published(db,activity_id):return [d for d in db.query(ExternalDocument).filter_by(activity_id=activity_id,status='published').all() if doc_valid(d)]
 def external_sources(db,activity_id):
     result=[]
@@ -37,7 +55,7 @@ def external_sources(db,activity_id):
     from app.models.activity import Activity
     activity=db.get(Activity,activity_id)
     times=((w.get('snapshot') or {}).get('data',{}).get('hourly') or {}).get('time',[])
-    covers=bool(times and activity and times[0]<=activity.start_time.isoformat(timespec='minutes')[:16] and times[-1]>=activity.end_time.isoformat(timespec='minutes')[:16])
+    covers=forecast_covers(activity,times,(w.get('snapshot') or {}).get('data',{}).get('timezone','Asia/Shanghai'))
     if w['status']=='fresh' and covers:
         import json
         result.append({'id':w['snapshot']['id'],'kind':'weather','title':'气象参考（须核对时间覆盖）','content':json.dumps(w,ensure_ascii=False)[:20000]})

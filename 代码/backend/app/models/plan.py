@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import UniqueConstraint, JSON, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -14,6 +14,8 @@ class Plan(Base):
     """应急预案（流程四）。"""
 
     __tablename__ = "plans"
+    revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __mapper_args__ = {"version_id_col": revision}
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("PLAN"))
     event_id: Mapped[str] = mapped_column(String(40), ForeignKey("events.id"))
@@ -31,6 +33,7 @@ class PlanVersion(Base):
     """预案版本（第四节·版本规则）。structured_content_json 遵循预案九部分Schema。"""
 
     __tablename__ = "plan_versions"
+    __table_args__ = (UniqueConstraint("plan_id", "version_number"),)
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("PLANV"))
     plan_id: Mapped[str] = mapped_column(String(40), ForeignKey("plans.id"))

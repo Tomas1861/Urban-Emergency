@@ -22,6 +22,8 @@ class Event(Base):
     """
 
     __tablename__ = "events"
+    revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __mapper_args__ = {"version_id_col": revision}
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("EVT"))
     activity_id: Mapped[str] = mapped_column(String(40), ForeignKey("activities.id"))

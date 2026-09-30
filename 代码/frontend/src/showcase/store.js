@@ -1,17 +1,19 @@
 import { reactive, watch } from 'vue'
+import {safeShowcaseSnapshot,cleanLegacyCaches} from './cachePolicy.js'
+cleanLegacyCaches(localStorage)
 import { scenarios, defaultWorkflow } from './data.js'
 import { interpretEvent, retrieve, buildPlan, compileReport,resourceIssues } from './engine.js'
 import {preparationKnowledge} from './preparation.js'
 const KEY='fuxing-showcase-v1'+(globalThis.sessionStorage?.getItem('fuxing-user')?':'+globalThis.sessionStorage.getItem('fuxing-user'):'')
 const fresh=()=>({scenarioId:'east',eventText:scenarios[0].description,analysis:null,knowledgeIds:[],knowledgeTypes:['scenario','plan','case','sop'],versions:[],activeVersionId:null,customKnowledge:[],objectEvidence:{},workflow:JSON.parse(JSON.stringify(defaultWorkflow)),run:null,runHistory:[],reports:[],activityLog:[]})
 let saved
-try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+try{saved=safeShowcaseSnapshot(JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch{}
 export const state=reactive({...fresh(),...(saved&&Array.isArray(saved.versions)&&Array.isArray(saved.workflow)?saved:{})})
 if(state.run?.status==='running')state.run.status='paused'
 export const ui=reactive({toast:'',toastType:'success'})
 let toastTimer
 export function notify(text,type='success'){ui.toast=text;ui.toastType=type;clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast='',4200)}
-watch(state,()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{notify('本地存储空间不足，请导出报告后清理实验。','error')}},{deep:true})
+watch(state,()=>{try{localStorage.setItem(KEY,JSON.stringify(safeShowcaseSnapshot(state)))}catch{notify('本地存储空间不足，请导出报告后清理实验。','error')}},{deep:true})
 watch(()=>state.eventText,(text)=>{if(state.analysis&&state.analysis.description!==text){archiveCurrentRun();state.analysis=null;state.knowledgeIds=[];state.activeVersionId=null;state.run=null}},{flush:'sync'})
 export function archiveCurrentRun(){if(!state.run)return;if(!state.runHistory.some(r=>r.startedAt===state.run.startedAt&&r.planId===state.run.planId)){state.runHistory.unshift(JSON.parse(JSON.stringify(state.run)));state.runHistory=state.runHistory.slice(0,20)}}
 export function activeVersion(){return state.versions.find(v=>v.id===state.activeVersionId)||null}

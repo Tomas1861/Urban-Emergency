@@ -67,14 +67,6 @@ def generate_plan(event_id: str, payload: PlanGenerateRequest, user=Depends(curr
     role_json = str([{"role_name": r.role_name, "responsibility": r.responsibility_text} for r in roles])
 
     plan = db.query(Plan).filter(Plan.event_id == event_id).first()
-    if not plan:
-        plan = Plan(event_id=event_id, status="generating")
-        db.add(plan)
-        db.flush()
-
-    event.status = "PLAN_GENERATING"
-    db.flush()
-
     agent = PlanGeneratorAgent(db)
     structured_plan = agent.generate(
         event_id=event_id,
@@ -84,6 +76,9 @@ def generate_plan(event_id: str, payload: PlanGenerateRequest, user=Depends(curr
         supplementary_requirements=payload.supplementary_requirements or "",
     )
 
+    if not plan:
+        plan=Plan(event_id=event_id,status='generating');db.add(plan);db.flush()
+    validate_citations(db,event_id,structured_plan)
     version = PlanVersion(
         created_by=user.id,
         plan_id=plan.id,
@@ -128,10 +123,12 @@ def list_versions(plan_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/{plan_id}/versions", response_model=ApiResponse)
-def save_manual_version(plan_id: str, content: PlanStructuredContent, change_summary: str = "", user=Depends(current_user), db: Session = Depends(get_db)):
+def save_manual_version(plan_id: str, content: PlanStructuredContent, change_summary: str = "", expected_version_id: str | None = None, user=Depends(current_user), db: Session = Depends(get_db)):
     """人工编辑后保存新版本（第四节·7）。"""
     plan = _get_or_404(db, plan_id)
     _require_open_event(db, plan)
+    require_head(plan,expected_version_id)
+    validate_citations(db,plan.event_id,content)
     version = PlanVersion(
         created_by=user.id,
         plan_id=plan_id,
@@ -158,13 +155,15 @@ def save_manual_version(plan_id: str, content: PlanStructuredContent, change_sum
 def regenerate_section(plan_id: str, payload: PlanSectionRegenerateRequest, user=Depends(current_user), db: Session = Depends(get_db)):
     """第四节·6 局部重新生成：仅重写指定章节，其余保留。"""
     plan = _get_or_404(db, plan_id)
-    _require_open_event(db, plan)
+    _require_open_event(db, plan, defer=True)
+    require_head(plan,payload.expected_version_id)
     current_version = db.get(PlanVersion, plan.current_version_id) if plan.current_version_id else None
     if not current_version:
         raise BusinessError("NO_CURRENT_VERSION", "预案尚无当前版本，无法局部重新生成")
 
     current_content = PlanStructuredContent.model_validate(current_version.structured_content_json)
 
+    validate_citations(db,plan.event_id,current_content)
     agent = PlanGeneratorAgent(db)
     new_content = agent.regenerate_section(
         plan_id=plan_id,
@@ -173,6 +172,8 @@ def regenerate_section(plan_id: str, payload: PlanSectionRegenerateRequest, user
         supplementary_requirements=payload.supplementary_requirements or "",
     )
 
+    _require_open_event(db,plan)
+    validate_citations(db,plan.event_id,new_content)
     version = PlanVersion(
         created_by=user.id,
         plan_id=plan_id,
@@ -222,10 +223,11 @@ def _get_or_404(db: Session, plan_id: str) -> Plan:
     return plan
 
 
-def _require_open_event(db: Session, plan: Plan):
+def _require_open_event(db: Session, plan: Plan, defer=False):
     event = db.get(Event, plan.event_id)
     if event and (event.status == "EVENT_CLOSED" or event.status.startswith("REPORT_")):
         raise BusinessError("EVENT_CLOSED", "事件已结束，不能修改或重新确认处置方案")
+    if event and not defer:event.revision += 1
 
 
 def _version_out(version: PlanVersion) -> dict:
@@ -240,3 +242,12 @@ def _version_out(version: PlanVersion) -> dict:
         "change_summary": version.change_summary,
         "created_by": version.created_by,
     }
+
+
+def require_head(parent,expected):
+    if not expected or expected!=parent.current_version_id:
+        raise BusinessError('VERSION_CONFLICT','请载入最新版本后核对合并再保存',status_code=409)
+
+def validate_citations(db,event_id,content):
+    from app.services.citations import allowed_citations,check_citations
+    check_citations(content,allowed_citations(db,event_id))

@@ -1,4 +1,5 @@
 <script setup>
+import {logoutSession} from "./auth.js"
 import {ref,computed,onMounted,watch,onUnmounted} from 'vue'
 import {useRouter,useRoute} from 'vue-router'
 import http from '../api/client.js'
@@ -35,14 +36,14 @@ function control(action){act(()=>http.post(`/api/teaching/${selected.value}/cont
 function enter(){const seat=ownSeat.value?.seat;const section={dispatch:'dispatch',plan_review:'reviews',security:'tasks',cleaning:'tasks',acceptance:'reviews',knowledge:'experience'}[seat]||'dispatch';router.push({path:'/workbench/'+section,query:{activity:lesson.value.activity_id}})}
 function grade(){act(()=>http.put(`/api/teaching/${selected.value}/grades/${learner.value}`,{revision:lesson.value.grades.find(x=>x.student_id===learner.value)?.revision||0,scores:scores.value,feedback:feedback.value,evidence_ids:references.value}))}
 async function exportReview(){await loadLearning();const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({...lesson.value,learning:learning.value},null,2)],{type:'application/json'}));a.href=url;a.download='教学课堂记录.json';a.click();URL.revokeObjectURL(url)}
-async function logout(){await http.post('/api/auth/logout');location.assign('/login')}
+async function logout(){await logoutSession()}
 watch(()=>route.query.class,value=>{const id=String(value||'');if(selected.value!==id)selected.value=id})
 onMounted(refresh)
 const timer=setInterval(()=>{if(!busy.value&&!document.hidden)refresh()},15000)
 onUnmounted(()=>{clearInterval(timer);seq++})
 </script>
 <template>
-<div class="fx classroom"><header v-if="!embedded" class="class-head"><div class="fx-wordmark"><XiaozhiMark :size="40"/><b>复兴小智<small>多人教学活动</small></b></div><div>{{auth.user.username}} · {{auth.user.admin?'管理员':creator?'教师':'学生'}} <button @click="logout">退出</button></div></header>
+<div v-if="auth.user" class="fx classroom"><header v-if="!embedded" class="class-head"><div class="fx-wordmark"><XiaozhiMark :size="40"/><b>复兴小智<small>多人教学活动</small></b></div><div>{{auth.user.username}} · {{auth.user.admin?'管理员':creator?'教师':'学生'}} <button @click="logout">退出</button></div></header>
 <main class="class-main" :class="{embedded}"><div class="fx-heading"><div><h1>{{creator?'教学活动控制台':'我的岗位实践'}}</h1><p>发布情境 → 分岗编制与审核 → 执行与反馈 → 验收 → 经验审核 → 教师带领复盘</p></div><button :disabled="busy" @click="refresh">刷新课堂</button></div>
 <p class="fx-message">教学专用账号与活动数据隔离；所有审批、任务、照片和经验仅用于课堂模拟，不代表真实业务批准。课堂数据每15秒刷新。</p><p v-if="error" class="fx-message fx-error" role="alert">{{error}}</p>
 <details v-if="auth.user.admin" class="fx-panel"><summary>创建独立教师账号</summary><label>教师账号<input v-model="teacher.username"/></label><label>教师初始密码<input v-model="teacher.password" type="password" autocomplete="new-password"/></label><button :disabled="busy" @click="act(async()=>{await http.post('/api/teaching/teachers',teacher);teacher={username:'',password:''}})">创建教师</button></details>

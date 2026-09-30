@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router";
+import {ElMessage} from "element-plus";
 
 import {auth,loadIdentity,defaultSection} from "../workbench/auth.js";
 
 const routes = [
+  {path:"/connection-error",component:()=>import("../workbench/ConnectionErrorView.vue"),meta:{workspace:true,public:true}},
   {path:"/teaching",component:()=>import("../workbench/TeachingClassroomView.vue"),meta:{workspace:true}},
   {path:"/login",component:()=>import("../workbench/LoginView.vue"),meta:{workspace:true,public:true}},
   {path:"/workbench/:section?",component:()=>import("../workbench/WorkbenchView.vue"),meta:{workspace:true}},
@@ -27,11 +29,11 @@ const router=createRouter({
   routes,
 });
 
-router.beforeEach(async to=>{
+router.beforeEach(async (to,from)=>{
   if(to.path==='/showcase/decision'&&to.query.phase==='perception'){const {phase,...query}=to.query;return {path:'/showcase/perception',query}}
   if(to.meta.public)return true;
   let user;
-  try{user=await loadIdentity()}catch{return '/login'}
+  try{user=await loadIdentity()}catch{ElMessage.error('服务暂不可用，登录状态未判定失效；请稍后重试');return from.matched.length?false:{path:'/connection-error',query:{returnTo:to.fullPath}}}
   if(!user)return '/login';
   if(to.path==='/teaching')return true;
   if(['student','teacher'].includes(user.role)&&to.path.startsWith('/workbench')&&!to.query.activity)return '/teaching';

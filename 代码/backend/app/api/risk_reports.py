@@ -37,6 +37,7 @@ def generate(payload: RiskGenerateRequest, db: Session = Depends(get_db), user=D
     output = agent.run(business_object_type="activity", business_object_id=context["activity_id"],
                        prompt=agent.build_prompt(context=context, instructions=payload.instructions, current_draft=payload.current_draft),
                        prompt_version=CONTRACT["prompt_version"], max_retries=1)
+    db.commit()
     return ok(dict(draft=assemble_draft(context, output, payload.current_draft),
                    generation=dict(run_ids=agent.run_ids, contract_version=CONTRACT["version"], context_digest=digest(context),
                                    duration_ms=int((time.monotonic()-started)*1000), checks=checks(output.model_dump(),context["sources"]), model=agent.llm_service.model_name, activity_id=context["activity_id"], mode=context["mode"],

@@ -123,7 +123,7 @@ class WorkbenchTests(unittest.TestCase):
   b=self.clients['admin'].put(base+'/B/site',json=payload).json()['data']['id']
   self.assertEqual(c.put(base+'/A/site',json={**payload,'scene_id':b}).status_code,403)
   data={'name':'新标题','type':'演出','location':'场地','start_time':'2026-10-01T10:00:00','end_time':'2026-10-01T12:00:00','expected_attendance':120,'description':'更新说明'}
-  self.assertEqual(c.put('/api/activities/A',json=data).status_code,200)
+  self.assertEqual(c.put('/api/activities/A',json={**data,'revision':c.get('/api/activities/A').json()['data']['revision']}).status_code,200)
   self.assertEqual(c.put('/api/activities/B',json=data).status_code,403)
   self.assertEqual(self.clients['reviewer'].put('/api/activities/A',json=data).status_code,403)
   self.assertEqual(c.put('/api/activities/A',json={**data,'end_time':data['start_time']}).status_code,422)

@@ -18,10 +18,13 @@ router = APIRouter(tags=["tasks"])
 plan_router = APIRouter(prefix="/api/plans", tags=["tasks"])
 
 
-def require_open_plan(db, plan):
+def require_open_plan(db, plan, defer=False):
     event = db.get(Event, plan.event_id)
     if event and (event.status == "EVENT_CLOSED" or event.status.startswith("REPORT_")):
         raise BusinessError("EVENT_CLOSED", "事件已结束，任务清单已冻结")
+    if not defer:
+        if event:event.revision += 1
+        plan.revision += 1
 
 
 @plan_router.post("/{plan_id}/generate-tasks", response_model=ApiResponse)
@@ -29,7 +32,7 @@ def generate_tasks(plan_id: str, payload: TaskGenerateRequest, db: Session = Dep
     plan = db.get(Plan, plan_id)
     if not plan:
         raise NotFoundError(f"预案不存在: {plan_id}")
-    require_open_plan(db, plan)
+    require_open_plan(db, plan, defer=True)
     if plan.status != "confirmed":
         raise BusinessError("INVALID_STATE", "只有状态为已确认的预案才能生成岗位任务清单")
     if db.query(Task).filter(Task.plan_id == plan_id, Task.plan_version_id == plan.current_version_id,
@@ -53,6 +56,8 @@ def generate_tasks(plan_id: str, payload: TaskGenerateRequest, db: Session = Dep
         supplementary_requirements=payload.supplementary_requirements or "",
     )
 
+    require_open_plan(db,plan)
+    db.flush()
     # 清空旧的待确认任务，写入新一轮生成结果（MVP 简化：不保留历史任务版本）
     db.query(Task).filter(Task.plan_id == plan_id, Task.plan_version_id == plan.current_version_id,
                           Task.status == "pending_confirm").delete()
@@ -115,6 +120,8 @@ def confirm_tasks(plan_id: str, db: Session = Depends(get_db)):
     if issues:
         raise ValidationFailedError("任务清单存在严重问题，无法确认", [f"{i.task_id}: {i.message}" for i in issues])
 
+    plan.revision += 1
+    db.flush()
     changed = 0
     for task in tasks:
         if task.status == "pending_confirm":

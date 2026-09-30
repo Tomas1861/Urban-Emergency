@@ -1,7 +1,8 @@
 """活动与场景相关 Schema（流程一）。"""
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, field_validator, field_serializer
 
 
 class ActivityCreate(BaseModel):
@@ -14,13 +15,23 @@ class ActivityCreate(BaseModel):
     description: str | None = None
 
 
+    @field_validator('start_time','end_time')
+    @classmethod
+    def utc_time(cls,value):
+        return (value if value.tzinfo else value.replace(tzinfo=ZoneInfo('Asia/Shanghai'))).astimezone(timezone.utc)
+
     @model_validator(mode="after")
     def validate_dates(self):
         if self.end_time <= self.start_time:raise ValueError("结束时间须晚于开始时间")
         if not self.name.strip():raise ValueError("请填写活动名称")
         return self
 
+class ActivityUpdate(ActivityCreate):
+    revision: int = Field(ge=1)
+
 class ActivityOut(BaseModel):
+    revision: int
+    time_basis: str
     id: str
     name: str
     type: str
@@ -30,6 +41,11 @@ class ActivityOut(BaseModel):
     status: str
     expected_attendance: int | None = None
     description: str | None = None
+
+    @field_serializer('start_time','end_time')
+    def serialize_time(self,value):
+        if self.time_basis=='utc' and not value.tzinfo:value=value.replace(tzinfo=timezone.utc)
+        return value.isoformat()
 
     model_config = {"from_attributes": True}
 

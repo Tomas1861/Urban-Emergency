@@ -84,7 +84,7 @@ def decide(kind: Literal['plan', 'report'], id: str, payload: Decision,
         raise BusinessError('INVALID_STATE', '事件结束并生成复盘报告后方可审核')
     target = 'confirmed' if payload.action == 'approve' else 'rejected'
     changed = db.query(model).filter(model.id == id, model.current_version_id == payload.version_id,
-        model.status.in_(['draft', 'revising'])).update(dict(status=target,
+        model.status.in_(['draft', 'revising'])).update(dict(status=target,revision=model.revision+1,
         confirmed_by=user.id if target == 'confirmed' else None,
         confirmed_at=datetime.now(timezone.utc) if target == 'confirmed' else None), synchronize_session=False)
     if changed != 1:

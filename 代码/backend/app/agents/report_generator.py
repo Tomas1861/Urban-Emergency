@@ -118,4 +118,9 @@ class ReportGeneratorAgent(BaseAgent[ReportStructuredContent]):
         )
         # 防御性校验：即便模型篡改了统计数字，也强制以系统计算结果为准。
         result.task_statistics = task_statistics
+        import json,ast
+        from app.schemas.report import RoleStatistics
+        try:roles=json.loads(role_statistics_json)
+        except ValueError:roles=ast.literal_eval(role_statistics_json)
+        result.role_statistics=[RoleStatistics.model_validate(x) for x in roles]
         return result

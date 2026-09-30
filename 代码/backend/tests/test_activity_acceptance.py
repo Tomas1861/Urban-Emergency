@@ -154,7 +154,7 @@ console.log(JSON.stringify({body:buildRiskReport(g.draft,{generation:g.generatio
         with Session(self.engine) as db:
             content=db.get(PlanVersion,'V').structured_content_json
             db.get(Plan,'P').confirmed_by='reviewer';db.commit()
-        v=self.data(self.clients['admin'].post('/api/plans/P/versions',json=content))
+        v=self.data(self.clients['admin'].post('/api/plans/P/versions?expected_version_id=V',json=content))
         self.assertEqual(v['created_by'],'admin')
         with Session(self.engine) as db:
             self.assertIsNone(db.get(Plan,'P').confirmed_by)
@@ -165,7 +165,7 @@ console.log(JSON.stringify({body:buildRiskReport(g.draft,{generation:g.generatio
         with Session(self.engine) as db:
             content=db.get(ReportVersion,'RV').structured_content_json
             db.get(Event,'E').status='REPORT_DRAFTED';db.commit()
-        v=self.data(self.clients['admin'].post('/api/reports/R/versions',json=content))
+        v=self.data(self.clients['admin'].post('/api/reports/R/versions?expected_version_id=RV',json=content))
         with Session(self.engine) as db:self.assertEqual(db.get(ReportVersion,v['id']).created_by,'admin')
         self.data(self.clients['reviewer'].post('/api/workbench/document-reviews/report/R/decision',json={**payload,'version_id':v['id']}))
 

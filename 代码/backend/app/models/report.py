@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import UniqueConstraint, JSON, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -14,6 +14,8 @@ class Report(Base):
     """复盘报告（流程七）。"""
 
     __tablename__ = "reports"
+    revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __mapper_args__ = {"version_id_col": revision}
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("RPT"))
     event_id: Mapped[str] = mapped_column(String(40), ForeignKey("events.id"))
@@ -31,6 +33,7 @@ class ReportVersion(Base):
     statistics_json 存放第七节·3 中由代码计算（非大模型编造）的统计指标。"""
 
     __tablename__ = "report_versions"
+    __table_args__ = (UniqueConstraint("report_id", "version_number"),)
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("RPTV"))
     report_id: Mapped[str] = mapped_column(String(40), ForeignKey("reports.id"))

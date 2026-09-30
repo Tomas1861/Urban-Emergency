@@ -1,4 +1,6 @@
 <script setup>
+import {cleanLegacyCaches} from "../showcase/cachePolicy.js"
+cleanLegacyCaches(localStorage)
 import {ref,onMounted} from 'vue'
 import http from '../api/client.js'
 import './workbench.css'

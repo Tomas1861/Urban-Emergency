@@ -113,6 +113,8 @@ def update_event(event_id: str, payload: EventConfirmUpdate, db: Session = Depen
 @router.post("/{event_id}/analyze", response_model=ApiResponse)
 def analyze_event(event_id: str, db: Session = Depends(get_db)):
     event = _get_or_404(db, event_id)
+    if event.status not in ('EVENT_CREATED','EVENT_ANALYZING'):
+        raise BusinessError('INVALID_STATE','已确认或关闭的事件不能重新分析',status_code=409)
     raw_text = (event.structured_data_json or {}).get("raw_text")
     if not raw_text:
         raise BusinessError("NO_RAW_TEXT", "该事件不是自然语言录入，无需调用事件分析Agent")
@@ -127,7 +129,7 @@ def analyze_event(event_id: str, db: Session = Depends(get_db)):
     event.risk_level = structured.risk_level
     event.current_impact = structured.current_impact
     event.estimated_duration = structured.estimated_duration_minutes
-    event.structured_data_json = structured.model_dump(mode="json")
+    event.structured_data_json = {**structured.model_dump(mode="json"),"raw_text":raw_text}
     event.status = "EVENT_ANALYZING"
     db.commit()
     db.refresh(event)

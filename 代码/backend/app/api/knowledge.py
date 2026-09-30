@@ -39,7 +39,9 @@ def upload_document(
     except Exception as exc:  # noqa: BLE001
         document.status = "pending"
         db.commit()
-        raise BusinessError("DOCUMENT_PARSE_FAILED", f"文档解析失败: {exc}") from exc
+        import logging
+        logging.getLogger(__name__).exception("文档解析失败，document_id=%s",document.id)
+        raise BusinessError("DOCUMENT_PARSE_FAILED", "文档解析失败，请检查格式后重试；详细原因已记录到服务日志") from exc
 
     db.commit()
     db.refresh(document)

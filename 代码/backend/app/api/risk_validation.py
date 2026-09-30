@@ -70,6 +70,7 @@ def generate_case(activity_id:str,case_id:str,user=Depends(current_user),db:Sess
     agent.trace_metadata=dict(contract=CONTRACT,context=ctx,context_digest=digest(ctx),case_id=case_id,case_digest=case['digest'],
         invocation_id=str(uuid4()),requested_by=user.id,collection={'method':'固定合成测试材料；不读取实际活动资料'})
     agent.run(business_object_type='activity',business_object_id=activity_id,prompt=agent.build_prompt(context=ctx),prompt_version=CONTRACT['prompt_version'])
+    db.commit()
     return ok({'run_id':agent.run_ids[-1]})
 
 class Submission(BaseModel):

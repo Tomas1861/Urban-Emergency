@@ -1,3 +1,4 @@
+from app.services.activity_time import local_time
 import json
 
 from sqlalchemy.orm import Session
@@ -30,7 +31,7 @@ def collect_context(db: Session, payload):
     if activity is None:
         raise NotFoundError("所选活动不存在，请刷新活动列表")
     facts.update(name=activity.name, location=activity.location, description=activity.description or "",
-                 start=activity.start_time.isoformat(timespec="minutes"), end=activity.end_time.isoformat(timespec="minutes"), audience=activity.expected_attendance)
+                 start=local_time(activity,activity.start_time)[:16], end=local_time(activity,activity.end_time)[:16], time_zone='Asia/Shanghai' if activity.time_basis=='utc' else '历史时区待核对', audience=activity.expected_attendance)
     sources.append(dict(id=activity.id, kind="activity", title=activity.name, content=json.dumps({"type": activity.type, **{k: facts[k] for k in ("name", "location", "description", "start", "end", "audience")}}, ensure_ascii=False)))
     for scene in activity.scenes:
         sources.append(dict(id=scene.id, kind="scene", title=scene.name, content=json.dumps({"description": scene.description, "metadata": scene.metadata_json,

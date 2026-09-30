@@ -45,6 +45,8 @@ app.add_middleware(
 def on_startup():
     # MVP 阶段直接建表；正式迭代请改用 alembic upgrade head（见 migrations/）。
     Base.metadata.create_all(engine)
+    from app.core.hardening_migration import migrate
+    migrate(engine)
     from app.services.experience_service import recover_interrupted
     recover_interrupted(engine)
 
@@ -108,3 +110,21 @@ app.include_router(risk_validation_router)
 
 from app.api.teaching import router as teaching_router
 app.include_router(teaching_router)
+
+
+from sqlalchemy.orm.exc import StaleDataError
+from sqlalchemy.exc import IntegrityError,OperationalError
+
+@app.exception_handler(StaleDataError)
+def stale_write(request,exc):
+    return JSONResponse(status_code=409,content={'success':False,'code':'VERSION_CONFLICT','message':'记录已由其他操作更新，请刷新后核对合并'})
+
+@app.exception_handler(IntegrityError)
+def integrity_conflict(request,exc):
+    return JSONResponse(status_code=409,content={'success':False,'code':'DATA_CONFLICT','message':'记录或版本发生冲突，请刷新后重试'})
+
+@app.exception_handler(OperationalError)
+def database_conflict(request,exc):
+    if 'locked' in str(exc).lower():
+        return JSONResponse(status_code=409,content={'success':False,'code':'VERSION_CONFLICT','message':'数据正在更新，请稍后刷新再试'})
+    return JSONResponse(status_code=503,content={'success':False,'code':'DATABASE_UNAVAILABLE','message':'数据服务暂不可用，请稍后重试'})

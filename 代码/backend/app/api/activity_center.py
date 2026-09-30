@@ -23,7 +23,8 @@ def summary(db,a):
     approval=(version.snapshot or {}).get('approval') if version else None
     from app.services.teaching import session_for
     teaching=session_for(db,a.id)
-    return dict(class_id=teaching.id if teaching else None,id=a.id,name=a.name,type=a.type,location=a.location,start_time=a.start_time.isoformat(),end_time=a.end_time.isoformat(),
+    from app.services.activity_time import local_time
+    return dict(time_basis=a.time_basis,revision=a.revision,class_id=teaching.id if teaching else None,id=a.id,name=a.name,type=a.type,location=a.location,start_time=local_time(a,a.start_time),end_time=local_time(a,a.end_time),
         description=a.description or '',expected_attendance=a.expected_attendance,status=a.status,
         people=len({m.user_id for m in members}),coordinators=[db.get(User,m.user_id).username for m in members if m.duty=='coordinator'],
         scene_count=len(scenes),plan_status='approved' if approval else review.status if review else 'draft' if version else 'missing',

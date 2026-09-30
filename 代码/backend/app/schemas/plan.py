@@ -77,6 +77,7 @@ class PlanGenerateRequest(BaseModel):
 class PlanSectionRegenerateRequest(BaseModel):
     """局部重新生成（第四节·6），仅重写指定字段，其余章节保留。"""
 
+    expected_version_id: str | None = None
     section: str  # 如 objectives / role_requirements / recovery_conditions
     supplementary_requirements: str | None = None
 

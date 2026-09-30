@@ -64,7 +64,7 @@ async function saveManual() {
   savingManual.value = true;
   try {
     const content = JSON.parse(jsonDraft.value);
-    await saveManualPlanVersion(plan.value.id, content, "人工编辑");
+    await saveManualPlanVersion(plan.value.id, content, "人工编辑", plan.value.current_version_id);
     ElMessage.success("已保存新版本");
     showJsonEditor.value = false;
     await load();
@@ -79,7 +79,7 @@ async function doRegenerateSection() {
   if (!plan.value) return;
   regenerating.value = true;
   try {
-    await regeneratePlanSection(plan.value.id, { section: regenSection.value, supplementary_requirements: regenNote.value });
+    await regeneratePlanSection(plan.value.id, { expected_version_id: plan.value.current_version_id, section: regenSection.value, supplementary_requirements: regenNote.value });
     ElMessage.success("局部重新生成完成");
     await load();
   } catch (e) {

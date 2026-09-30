@@ -101,14 +101,6 @@ def generate_report(event_id: str, payload: ReportGenerateRequest, user=Depends(
     role_statistics = _compute_role_statistics(tasks, executions_by_task)
 
     report = db.query(Report).filter(Report.event_id == event_id).first()
-    if not report:
-        report = Report(event_id=event_id, status="generating")
-        db.add(report)
-        db.flush()
-
-    event.status = "REPORT_GENERATING"
-    db.flush()
-
     agent = ReportGeneratorAgent(db)
     structured_report = agent.generate(
         event_id=event_id,
@@ -123,6 +115,8 @@ def generate_report(event_id: str, payload: ReportGenerateRequest, user=Depends(
     )
     structured_report.role_statistics = role_statistics
 
+    if not report:
+        report=Report(event_id=event_id,status='generating');db.add(report);db.flush()
     version = ReportVersion(
         created_by=user.id,
         report_id=report.id,
@@ -165,8 +159,16 @@ def list_versions(report_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/{report_id}/versions", response_model=ApiResponse)
-def save_manual_version(report_id: str, content: ReportStructuredContent, change_summary: str = "", user=Depends(current_user), db: Session = Depends(get_db)):
+def save_manual_version(report_id: str, content: ReportStructuredContent, change_summary: str = "", expected_version_id: str | None = None, user=Depends(current_user), db: Session = Depends(get_db)):
     report = _get_or_404(db, report_id)
+    from app.api.plans import require_head
+    require_head(report,expected_version_id)
+    # Statistics are facts, not editable prose, including manual versions.
+    plan=db.query(Plan).filter_by(event_id=report.event_id).first()
+    tasks=db.query(Task).filter_by(plan_id=plan.id).all() if plan else []
+    executions={x.task_id:x for x in db.query(TaskExecution).filter(TaskExecution.task_id.in_([t.id for t in tasks]))}
+    content.task_statistics=_compute_task_statistics(tasks,executions)
+    content.role_statistics=_compute_role_statistics(tasks,executions)
     version = ReportVersion(
         created_by=user.id,
         report_id=report_id,

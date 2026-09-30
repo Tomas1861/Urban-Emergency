@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, BusinessError
 from app.core.response import ApiResponse, ok
 from app.models.activity import Activity
 from app.core.auth import current_user
 from app.models.workspace import ActivityMember
-from app.schemas.activity import ActivityCreate, ActivityOut
+from app.schemas.activity import ActivityCreate, ActivityOut, ActivityUpdate
 
 router = APIRouter(prefix="/api/activities", tags=["activities"])
 
@@ -40,14 +40,16 @@ def get_activity(activity_id: str, db: Session = Depends(get_db)):
 
 
 @router.put("/{activity_id}", response_model=ApiResponse)
-def update_activity(activity_id: str, payload: ActivityCreate, db: Session = Depends(get_db)):
+def update_activity(activity_id: str, payload: ActivityUpdate, db: Session = Depends(get_db)):
     activity = db.get(Activity, activity_id)
     if not activity:
         raise NotFoundError(f"活动不存在: {activity_id}")
+    if payload.revision!=activity.revision:raise BusinessError('VERSION_CONFLICT','活动已更新，请刷新后合并修改',status_code=409)
     from app.services.assistance import record_change
     before=ActivityOut.model_validate(activity).model_dump(mode="json")
-    for field, value in payload.model_dump().items():
+    for field, value in payload.model_dump(exclude={'revision'}).items():
         setattr(activity, field, value)
+    activity.time_basis='utc'
     after=ActivityOut.model_validate(activity).model_dump(mode="json")
     record_change(db,activity_id,"activity_change",activity_id,before,after)
     db.commit()

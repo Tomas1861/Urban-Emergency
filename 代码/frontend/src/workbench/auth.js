@@ -1,4 +1,6 @@
 import {reactive} from 'vue'
+import {ElMessage} from 'element-plus'
+import {cleanLegacyCaches} from '../showcase/cachePolicy.js'
 import http from '../api/client.js'
 export const auth=reactive({user:null})
 export async function loadIdentity(){
@@ -11,4 +13,16 @@ export function defaultSection(user){
   if(user.admin)return 'dispatch'
   const ds=new Set(user.activities.flatMap(a=>a.duties))
   return ds.has('executor')?'tasks':ds.has('coordinator')?'dispatch':ds.has('reviewer')?'reviews':ds.has('knowledge')?'experience':'tasks'
+}
+
+export async function logoutSession(){
+ try{
+  await http.post('/api/auth/logout',{},{silent:true})
+  cleanLegacyCaches(localStorage)
+  sessionStorage.removeItem('fuxing-user')
+  auth.user=null
+  window.location.assign('/login')
+ }catch{
+  ElMessage.error('退出未完成：暂时无法连接服务器，请恢复连接后重试。当前会话尚未确认撤销。')
+ }
 }

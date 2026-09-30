@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import AgentGenerationError
 from app.models.agent_run import AgentRun
+from app.models._common import new_id, utcnow
+from copy import deepcopy
 from app.services.llm_service import LLMService
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
@@ -57,6 +59,7 @@ class BaseAgent(Generic[SchemaT]):
 
         for attempt in range(max_retries + 1):
             run_record = AgentRun(
+                id=new_id("RUN"), created_at=utcnow(),
                 run_type=self.run_type,
                 business_object_type=business_object_type,
                 business_object_id=business_object_id,
@@ -65,8 +68,6 @@ class BaseAgent(Generic[SchemaT]):
                 input_json={"prompt": prompt, "attempt": attempt, **getattr(self, "trace_metadata", {})},
                 status="pending",
             )
-            self.db.add(run_record)
-            self.db.flush()
             self.run_ids.append(run_record.id)
 
             started = time.monotonic()
@@ -76,9 +77,8 @@ class BaseAgent(Generic[SchemaT]):
                 run_record.status = "failed"
                 run_record.error_message = str(exc)
                 run_record.duration_ms = int((time.monotonic() - started) * 1000)
-                # 调用记录必须独立于外层业务事务落库（第十二节·1 可追溯性），
-                # 否则调用方后续异常回滚时会连带丢失这条失败记录。
-                self.db.commit()
+                # 业务事务由调用方决定；失败审计快照由请求清理阶段补写。
+                self._record(run_record)
                 last_error_code, last_error_message = "MODEL_CALL_FAILED", str(exc)
                 continue
 
@@ -89,12 +89,12 @@ class BaseAgent(Generic[SchemaT]):
             if parsed is not None:
                 run_record.status = "success"
                 run_record.parsed_output_json = parsed.model_dump(mode="json")
-                self.db.commit()
+                self._record(run_record)
                 return parsed
 
             run_record.status = "failed"
             run_record.error_message = error_message
-            self.db.commit()
+            self._record(run_record)
             last_error_code, last_error_message, last_raw_output = error_code, error_message, raw_output
 
         raise AgentGenerationError(
@@ -103,6 +103,14 @@ class BaseAgent(Generic[SchemaT]):
             agent_run_id=run_record.id,
             retryable=True,
         )
+
+    def _record(self, record):
+        # Never commit the caller's business transaction. Request cleanup persists
+        # these snapshots after rollback if the business operation later fails.
+        snapshot={c.name:deepcopy(getattr(record,c.name)) for c in AgentRun.__table__.columns}
+        self.db.info.setdefault('agent_audit',[]).append(snapshot)
+        self.db.add(record)
+        self.db.flush()
 
     def _parse_and_validate(self, raw_output: str) -> tuple[SchemaT | None, str, str]:
         try:

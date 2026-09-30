@@ -14,6 +14,9 @@ class Activity(Base):
     """活动项目（模块2）。"""
 
     __tablename__ = "activities"
+    time_basis: Mapped[str] = mapped_column(String(20), default="utc", nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __mapper_args__ = {"version_id_col": revision}
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("ACT"))
     name: Mapped[str] = mapped_column(String(200))

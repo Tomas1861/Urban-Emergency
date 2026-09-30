@@ -91,6 +91,7 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
         role_json: str,
         supplementary_requirements: str = "",
     ) -> PlanStructuredContent:
+        self.allowed={**{p.document_id:p.document_title for p in knowledge.related_plans},**{p.document_id:p.case_name for p in knowledge.similar_cases}}
         prompt = self.build_prompt(
             event_json=event_json,
             knowledge_json=knowledge.model_dump_json(),
@@ -113,6 +114,11 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
         supplementary_requirements: str = "",
     ) -> PlanStructuredContent:
         """第四节·6 局部重新生成：仅重写指定字段，其余章节保留。"""
+        self.allowed={c.document_id:c.document_title for c in current_plan.citations}
+        if section not in PlanStructuredContent.model_fields or section=='citations':
+            from app.core.exceptions import BusinessError
+            raise BusinessError('INVALID_SECTION','不能重新生成该字段')
+        self.section=section;self.original=current_plan
         prompt = _SECTION_PROMPT_TEMPLATE.format(
             section=section,
             current_plan_json=current_plan.model_dump_json(),
@@ -125,3 +131,13 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
             prompt=prompt,
             prompt_version=f"{PROMPT_VERSION}.section",
         )
+
+    def _parse_and_validate(self,raw):
+        result,code,message=super()._parse_and_validate(raw)
+        if result:
+            if any(c.document_id not in getattr(self,'allowed',{}) or c.document_title!=self.allowed[c.document_id] for c in result.citations):
+                return None,'INVALID_SOURCE','模型引用了未提供的来源或错误标题'
+            if hasattr(self,'original'):
+                data=self.original.model_dump();data[self.section]=result.model_dump()[self.section]
+                result=PlanStructuredContent.model_validate(data)
+        return result,code,message
