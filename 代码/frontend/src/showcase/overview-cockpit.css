@@ -1,0 +1,15 @@
+/* Light overview treatment. Scoped so other business/classroom pages stay unchanged. */
+.overview-pro .sc-content{background:radial-gradient(ellipse at 90% 0, #e6f5f1 0,transparent 40%),#f5f7fa}
+.overview-pro .sc-page-heading{padding:8px 0 14px}
+.overview-pro .sc-page-heading h1{letter-spacing:-.6px}
+.overview-pro .panel,.overview-pro .metric{border:1px solid #e0e9e8;box-shadow:0 6px 25px #164f4b08;border-radius:16px}
+.overview-pro .metric{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.overview-pro .metric:hover{transform:translateY(-3px);box-shadow:0 12px 28px #164f4b12}
+.overview-pro .metric:after{content:'';position:absolute;width:85px;height:85px;border-radius:50%;background:#e6f5f188;right:-35px;bottom:-45px;pointer-events:none}
+.overview-pro .map-panel{position:relative;isolation:isolate;background:linear-gradient(#ffffffed,#ffffffed),repeating-linear-gradient(0deg,transparent 0 23px,#bad8d5 24px),repeating-linear-gradient(90deg,transparent 0 23px,#bad8d5 24px)}
+.overview-pro .event-symbol{box-shadow:0 0 0 9px #fbefe77a,0 0 0 18px #fbefe733}
+.overview-pro .event-panel{border-top:3px solid #d99756}
+.overview-pro .process-panel{border-top:3px solid #409586}
+.overview-pro .process-icon{box-shadow:0 4px 12px #1a685111}
+.overview-pro .teaching-banner{box-shadow:0 8px 25px #174f4312;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.overview-pro .metric{transition:none}.overview-pro .metric:hover{transform:none}}

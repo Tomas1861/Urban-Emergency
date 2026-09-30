@@ -27,7 +27,7 @@ async function load() {
   event.value = await getEvent(props.id);
   const plan = await findPlanByEvent(props.id);
   if (plan) tasks.value = await listPlanTasks(plan.id);
-  roles.value = await listRoles();
+  roles.value = await listRoles({event_id:props.id});
   report.value = await findReportByEvent(props.id);
   if (report.value) {
     versions.value = await listReportVersions(report.value.id);

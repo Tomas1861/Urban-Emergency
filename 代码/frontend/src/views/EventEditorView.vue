@@ -145,7 +145,7 @@ async function doConfirm() {
 }
 
 onMounted(async () => {
-  roles.value = await listRoles();
+  roles.value = await listRoles(props.id && props.id !== 'new' ? {event_id:props.id} : {activity_id:props.activityId});
   await load();
 });
 watch(() => props.id, load);

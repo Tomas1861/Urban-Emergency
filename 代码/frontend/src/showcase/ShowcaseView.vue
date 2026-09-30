@@ -18,8 +18,11 @@ import {libraryItems,objects} from './data.js'
 import {registerShowcaseTools} from './webmcp.js'
 import './showcase.css'
 import './workspace.css'
+import './overview-cockpit.css'
 const route=useRoute(), router=useRouter()
 const section=computed(()=>route.meta.incident ? 'decision' : route.params.section || 'overview')
+const businessSections=new Set(['overview','activities','ontology','ontology-about','perception','decision','library'])
+const wsLabel=computed(()=>businessSections.has(section.value)?'业务指挥中心':'教学与实践中心')
 const fullNav=[{group:'业务工作台',items:[['workbench','User','我的工作台'],['overview','Odometer','运行总览'],['activities','Flag','活动中心'],['ontology','Connection','业务本体'],['perception','View','多元感知'],['decision','MagicStick','应急决策中心'],['library','Collection','场景与知识库']]},{group:'教学实践与评价',items:[['simulation','Position','实践与推演'],['reports','DataAnalysis','学习评价与复盘'],['workflow','Share','Agent 实验室']]}]
 const nav=computed(()=>auth.user?.admin?fullNav:[{group:'岗位工作台',items:fullNav[0].items.filter(item=>['workbench','activities','ontology','perception','library'].includes(item[0])||(item[0]==='decision'&&auth.user?.activities.some(a=>a.id===route.query.activity&&a.duties.some(d=>['coordinator','reviewer'].includes(d)))))}])
 const decisionEntryPhase=computed(()=>auth.user?.admin||auth.user?.activities.some(a=>a.id===route.query.activity&&a.duties.includes('coordinator'))?'preparation':'experience')
@@ -34,15 +37,15 @@ onMounted(()=>{cleanupTools=registerShowcaseTools(router)})
 onUnmounted(()=>cleanupTools?.())
 </script>
 <template>
-<div class="showcase" :class="{'mobile-nav':mobileNav}">
+<div class="showcase" :class="{'mobile-nav':mobileNav,'overview-pro':section==='overview'}">
   <aside class="sc-sidebar">
     <a class="sc-brand" href="/workbench"><XiaozhiMark :size="44"/><span><b>复兴小智<span class="brand-dot">.</span></b><small>FUXING ISLAND</small></span></a>
-    <div class="workspace-label"><span class="workspace-mark">复</span><div>教学与实践中心<small>复兴小智 · 共用身份与职责</small></div></div>
+    <div class="workspace-label"><span class="workspace-mark">复</span><div>{{wsLabel}}<small>复兴小智 · 共用身份与职责</small></div></div>
     <nav v-for="group in nav" :key="group.group"><div class="nav-label">{{group.group}}</div><router-link v-for="[id,icon,label] in group.items" :key="id" :to="id==='workbench'?{path:'/workbench',query:{activity:route.query.activity}}:['activities','ontology','perception','library'].includes(id)?{path:'/showcase/'+id,query:{activity:route.query.activity}}:id==='decision'?{path:'/showcase/decision',query:{phase:decisionEntryPhase,activity:route.query.activity}}:'/showcase/'+id" :class="{active:section===id}" @click="mobileNav=false"><Icon :name="icon" :size="19"/><span>{{label}}</span><span v-if="id==='decision'" class="nav-number">1</span><span v-if="id==='workflow'" class="nav-new">LAB</span></router-link></nav>
     <router-link v-if="auth.user?.admin||['teacher','student'].includes(auth.user?.role)" :to="{path:'/teaching',query:{class:auth.user?.activities.find(a=>a.id===route.query.activity)?.class_id}}" class="btn">多人教学课堂 →</router-link><div class="sidebar-bottom"><div class="ontology-status"><span class="green-dot"></span>Ontology + Agentic<small>同一业务本体 · 贯通决策与行动</small></div><button @click="info=true"><Icon name="QuestionFilled" :size="17"/>演示说明与使用指引<Icon name="ArrowRight" :size="12"/></button><div class="sidebar-user"><span class="user-avatar">智</span><div>{{auth.user?.username}}<small>{{section==='ontology-about'?'业务理念 · 设计说明':section==='ontology'?'业务本体 · 理念与事实':section==='activities'?'活动管理 · 与工作台协同':realActivity?'活动方案 · 与工作台协同':'教学示例 · 演练记录'}}</small></div><span class="user-indicator"></span></div></div>
   </aside>
   <div class="sc-body">
-    <header class="sc-topbar"><div class="breadcrumb"><button class="mobile-menu" @click="mobileNav=!mobileNav" aria-label="展开导航"><Icon name="Fold"/></button><span>复兴小智 · 教学与实践中心</span><Icon name="ArrowRight" :size="12"/><strong>{{current}}</strong></div><div class="topbar-right"><span class="demo-chip"><i></i>{{section==='ontology-about'?'设计思路':section==='ontology'?(route.query.view==='records'?'实际业务记录':'设计思路'):section==='activities'?'活动管理':realActivity?'活动业务编制':'教学演练'}}</span><button class="icon-btn" aria-label="查看演示说明" @click="info=true"><Icon name="Bell"/><span class="notification-dot"></span></button><span class="top-avatar">智</span></div></header>
+    <header class="sc-topbar"><div class="breadcrumb"><button class="mobile-menu" @click="mobileNav=!mobileNav" aria-label="展开导航"><Icon name="Fold"/></button><span>复兴小智 · {{wsLabel}}</span><Icon name="ArrowRight" :size="12"/><strong>{{current}}</strong></div><div class="topbar-right"><span class="demo-chip"><i></i>{{section==='overview'?'运行总览 · 演示数据':section==='ontology-about'?'设计思路':section==='ontology'?(route.query.view==='records'?'实际业务记录':'设计思路'):section==='activities'?'活动管理':realActivity?'活动业务编制':'教学演练'}}</span><button class="icon-btn" aria-label="查看演示说明" @click="info=true"><Icon name="Bell"/><span class="notification-dot"></span></button><span class="top-avatar">智</span></div></header>
     <main class="sc-content">
       <IncidentWorkspace v-if="route.meta.incident"/>
       <template v-else-if="section==='overview'">

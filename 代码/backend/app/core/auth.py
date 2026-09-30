@@ -52,6 +52,33 @@ def require_admin(user):
     if user.role != 'admin':
         raise BusinessError('FORBIDDEN', '仅管理员可管理账号与授权', status_code=403)
 
+def _event_activity(db, event_id):
+    from app.models.event import Event
+    event = db.get(Event, event_id) if event_id else None
+    return event.activity_id if event else None
+
+def _plan_activity(db, plan_id):
+    from app.models.plan import Plan
+    plan = db.get(Plan, plan_id) if plan_id else None
+    return _event_activity(db, plan.event_id) if plan else None
+
+def _task_activity(db, task_id):
+    from app.models.task import Task
+    task = db.get(Task, task_id) if task_id else None
+    return _plan_activity(db, task.plan_id) if task else None
+
+def _report_activity(db, report_id):
+    from app.models.report import Report
+    report = db.get(Report, report_id) if report_id else None
+    return _event_activity(db, report.event_id) if report else None
+
+def _require_incident_duty(db, user, activity_id, *allowed):
+    from app.services.teaching import session_for
+    # The legacy incident workflow is not part of the six-seat classroom.
+    if user.role in ('teacher', 'student') or session_for(db, activity_id):
+        raise BusinessError('FORBIDDEN', '教学活动请使用课堂岗位流程', status_code=403)
+    require_duty(db, user, activity_id, *allowed)
+
 async def legacy_access(request: Request, user=Depends(current_user), db: Session=Depends(get_db)):
     """Protect older business routes as well as the new workbench; never trust hidden menus."""
     path=request.url.path
@@ -62,6 +89,41 @@ async def legacy_access(request: Request, user=Depends(current_user), db: Sessio
             from app.services.teaching import writable
             writable(db,user,request.path_params['activity_id'])
         return
+    params = request.path_params
+    read = request.method in ('GET', 'HEAD')
+    activity_id = None
+    incident = path.split('/')[2] in ('events', 'plans', 'tasks', 'reports') if path.startswith('/api/') else False
+    if incident:
+        # Disabled execution routes stay administrator-only, including their PUT route.
+        if path.startswith('/api/tasks/') and path.rsplit('/', 1)[-1] in ('start', 'complete', 'fail', 'cancel', 'execution'):
+            require_admin(user)
+        if params.get('event_id'):
+            activity_id = _event_activity(db, params['event_id'])
+        elif params.get('plan_id'):
+            activity_id = _plan_activity(db, params['plan_id'])
+        elif params.get('task_id'):
+            activity_id = _task_activity(db, params['task_id'])
+        elif params.get('report_id'):
+            activity_id = _report_activity(db, params['report_id'])
+        elif path == '/api/events':
+            activity_id = request.query_params.get('activity_id') if read else (await request.json()).get('activity_id')
+        elif path in ('/api/plans', '/api/reports'):
+            activity_id = _event_activity(db, request.query_params.get('event_id'))
+        elif path == '/api/tasks':
+            activity_id = _plan_activity(db, request.query_params.get('plan_id'))
+        # No unscoped listing and no caller-supplied scope overriding an object's owner.
+        if not activity_id:
+            raise BusinessError('FORBIDDEN', '请指定已授权的活动或业务对象', status_code=403)
+        allowed = ('coordinator', 'reviewer') if read else (('reviewer',) if path.endswith(('/confirm', '/confirm-tasks')) else ('coordinator',))
+        _require_incident_duty(db, user, activity_id, *allowed)
+        return
+    # Forms need the shared professional role catalog; mutations remain admin-only.
+    if path == '/api/roles' and read:
+        event_id = request.query_params.get('event_id')
+        activity_id = _event_activity(db, event_id) if event_id else request.query_params.get('activity_id')
+        if activity_id:
+            _require_incident_duty(db, user, activity_id, 'coordinator', 'reviewer')
+            return
     if path=='/api/activities' and request.method=='GET': return
     if path.startswith('/api/activities/') and '/preparations' not in path and request.method in ('GET','PUT'):
         require_duty(db,user,request.path_params.get('activity_id'),'coordinator')

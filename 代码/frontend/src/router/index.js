@@ -35,9 +35,16 @@ router.beforeEach(async to=>{
   if(!user)return '/login';
   if(to.path==='/teaching')return true;
   if(['student','teacher'].includes(user.role)&&to.path.startsWith('/workbench')&&!to.query.activity)return '/teaching';
-  if(to.path==='/workbench')return {path:'/workbench/'+defaultSection(user),query:to.query};
+  if(to.path==='/workbench')return {path:user.admin?'/showcase/overview':'/workbench/'+defaultSection(user),query:to.query};
   if(to.path.startsWith('/workbench/'))return true;
   if(user.admin)return true;
+  if(to.meta.incident && !['teacher','student'].includes(user.role)){
+    let activity=to.query.activityId||to.query.activity;
+    if(to.name!=='event-new'){
+      try{const {getEvent}=await import('../api/events.js');activity=(await getEvent(to.params.id)).activity_id}catch{return '/workbench/'+defaultSection(user)}
+    }
+    if(user.activities.some(a=>a.id===activity&&a.duties.some(d=>(to.name==='event-new'?['coordinator']:['coordinator','reviewer']).includes(d))))return true;
+  }
   if(['/showcase/perception','/showcase/library'].includes(to.path)&&user.activities.some(a=>!to.query.activity||a.id===to.query.activity))return true;
   if(['/showcase/activities','/showcase/ontology','/showcase/ontology-about'].includes(to.path)&&user.activities.some(a=>(!to.query.activity||a.id===to.query.activity)&&a.duties.some(d=>['coordinator','reviewer'].includes(d))))return true;
   if(to.path==='/showcase/decision'&&user.activities.some(a=>a.id===to.query.activity&&(a.duties.includes('coordinator')||(to.query.phase==='experience'&&a.duties.includes('reviewer')))))return true;
