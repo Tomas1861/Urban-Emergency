@@ -24,6 +24,8 @@ def context(payload: RiskContextRequest, db: Session = Depends(get_db)):
 
 @router.post("/generate")
 def generate(payload: RiskGenerateRequest, db: Session = Depends(get_db), user=Depends(current_user)):
+    from app.services.teaching import require_initial
+    require_initial(db,user,payload.activity_id)
     started = time.monotonic()
     context = collect_context(db, payload)
     agent = RiskReportGenerator(db, [s["id"] for s in context["sources"]])

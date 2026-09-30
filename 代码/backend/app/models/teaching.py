@@ -47,3 +47,17 @@ class TeachingReflection(Base):
     user_id:Mapped[str]=mapped_column(ForeignKey('users.id'))
     content:Mapped[str]=mapped_column(Text)
     created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=utcnow)
+
+class TeachingLearning(Base):
+    """Immutable first judgment, model snapshot, and versioned student revisions."""
+    __tablename__='teaching_learning'
+    __table_args__=(UniqueConstraint('session_id','user_id'),)
+    id:Mapped[str]=mapped_column(String(40),primary_key=True,default=lambda:new_id('LEARN'))
+    session_id:Mapped[str]=mapped_column(ForeignKey('teaching_sessions.id'),index=True)
+    user_id:Mapped[str]=mapped_column(ForeignKey('users.id'))
+    revision:Mapped[int]=mapped_column(Integer,default=1)
+    initial:Mapped[str]=mapped_column(Text)
+    advice:Mapped[dict]=mapped_column(JSON,default=dict)
+    final:Mapped[str]=mapped_column(Text,default='')
+    reason:Mapped[str]=mapped_column(Text,default='')
+    history:Mapped[list]=mapped_column(JSON,default=list)

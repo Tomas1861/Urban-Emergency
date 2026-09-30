@@ -1,4 +1,5 @@
 <script setup>
+import TeachingLearningPanel from "./TeachingLearningPanel.vue"
 import XiaozhiMark from '../components/XiaozhiMark.vue'
 import ActivityQuality from './ActivityQuality.vue'
 import RiskValidationPanel from '../showcase/RiskValidationPanel.vue'
@@ -91,7 +92,7 @@ onUnmounted(()=>{clearInterval(classroomTimer);sequence++})
   <div class="fx-content"><div class="fx-heading"><div><span class="fx-eyebrow">FUXING · MY WORKSPACE</span><h1>{{title}}</h1><p>{{subtitles[section]}}</p></div><button :disabled="loading||busy" @click="reload">刷新待办</button></div>
     <div v-if="error" class="fx-message fx-error" role="alert">{{error}}</div><div v-if="notice" class="fx-message" role="status">{{notice}}</div><p v-if="loading" role="status">正在读取工作台…</p>
     <div v-if="!activity" class="fx-empty"><h2>{{isAdmin?'先建立一场活动':'等待活动职责分配'}}</h2><p>{{isAdmin?'创建活动后，为人员授权并分派岗位任务。':'账号已就绪，请联系管理员为你分配活动与岗位职责。'}}</p><router-link v-if="isAdmin" class="fx-button fx-primary" to="/activities">创建或管理活动</router-link></div>
-    <template v-if="activity"><div v-if="teaching" class="fx-message"><b>教学模拟 · {{activity.job_titles.join(' / ')}}</b><p>所有操作仅用于课堂。方案审核与任务验收由不同岗位承担；复盘阶段成果只读。</p><router-link :to="{path:'/teaching',query:{class:activity.class_id}}">返回课堂／查看个人记录与教师评价 →</router-link></div>
+    <template v-if="activity"><TeachingLearningPanel v-if="teaching&&auth.user.role==='student'" :key="activity.class_id" :class-id="activity.class_id"/><div v-if="teaching" class="fx-message"><b>教学模拟 · {{activity.job_titles.join(' / ')}}</b><p>所有操作仅用于课堂。方案审核与任务验收由不同岗位承担；复盘阶段成果只读。</p><router-link :to="{path:'/teaching',query:{class:activity.class_id}}">返回课堂／查看个人记录与教师评价 →</router-link></div>
     <div v-if="section!=='accounts'" class="fx-metrics"><article><span>待处理 / 执行中</span><b>{{counts.active}}</b></article><article><span>异常待协同</span><b class="fx-orange">{{counts.exception}}</b></article><article><span>待人工验收</span><b>{{counts.review}}</b></article><article><span>已验收完成</span><b class="fx-teal">{{counts.done}}</b></article></div>
     <router-link class="btn" :to="{path:'/showcase/library',query:{activity:activityId}}">查看活动资料与知识库 →</router-link>
 <RiskValidationPanel v-if="activityId&&section==='reviews'" :activity-id="activityId"/>

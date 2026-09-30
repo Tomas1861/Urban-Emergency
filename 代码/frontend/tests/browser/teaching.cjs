@@ -9,7 +9,7 @@ async function main(){
  const backend=path.resolve(__dirname,'../../../backend')
  const server=spawn(path.join(backend,'.venv-local/bin/python'),['-c',`import json, uvicorn
 from app.services.llm_service import LLMService
-LLMService.complete=lambda self,prompt: json.dumps(dict(title='模拟巡查的证据覆盖',content='先取得全景，再核查细节。',scope='仅用于课堂模拟，不代表现场结论。'))
+LLMService.complete=lambda self,prompt: json.dumps(dict(observations=['排水条件待核实'],questions=['证据是否覆盖通道？'],suggestions=['补充证据，保留未知'],source_ids=['scenario','initial']) if '教学辅导Agent' in prompt else dict(title='模拟巡查的证据覆盖',content='先取得全景，再核查细节。',scope='仅用于课堂模拟，不代表现场结论。'))
 uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{...process.env,DATABASE_URL:'sqlite:///'+path.join(dir,'test.db'),STORAGE_DIR:path.join(dir,'storage')},stdio:'ignore'})
  let browser
  try{
@@ -21,16 +21,18 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   async function call(x,method,url,data){const r=await x.c.request.fetch(api+url,{method,data});assert.ok(r.ok(),await r.text());return (await r.json()).data}
   async function login(name,mobile=false){const x=await context(mobile);await x.p.goto(ui+'/login');await x.p.getByLabel('账号',{exact:true}).fill(name);await x.p.getByLabel('密码',{exact:true}).fill(password);await x.p.getByRole('button',{name:'登录工作台 →'}).click();await x.p.waitForURL('**/teaching');return x}
   const admin=await context();await call(admin,'POST','/api/auth/setup',{username:'admin',password});await call(admin,'POST','/api/teaching/teachers',{username:'teacher',password})
-  const t=await login('teacher');await t.p.getByLabel('课堂／小组名称').fill('第一组 · 多人教学浏览器验收');await t.p.getByRole('button',{name:'创建教学活动',exact:true}).click()
+  const t=await login('teacher');await t.p.goto(ui+'/showcase/activities?view=teaching');await t.p.getByLabel('课堂／小组名称').fill('第一组 · 多人教学浏览器验收');await t.p.getByRole('button',{name:'创建教学活动',exact:true}).click()
   await t.p.getByRole('heading',{name:'岗位与学生账号',exact:true}).waitFor();const id=new URL(t.p.url()).searchParams.get('class'),base='/api/teaching/'+id
   const seats=['dispatch','plan_review','security','cleaning','acceptance','knowledge']
   for(const [i,seat] of seats.entries()){
    await t.p.getByLabel('岗位',{exact:true}).selectOption(seat);await t.p.getByLabel('学生姓名／学号').fill('学生'+(i+1));await t.p.getByLabel('登录账号',{exact:true}).fill('student_'+seat);await t.p.getByLabel('初始密码',{exact:true}).fill(password);await t.p.getByRole('button',{name:'创建并关联学生'}).click();await t.p.getByText('学生'+(i+1)+' · student_'+seat,{exact:true}).waitFor()
   }
+  await t.p.getByLabel('学习目标（每行一项）').fill('核查模拟证据与未知\n分析小智建议的适用边界\n说明岗位行动和修改理由');await t.p.getByRole('button',{name:'保存教学设置',exact:true}).click();await t.p.waitForTimeout(500);assert.equal((await call(t,'GET',base)).scenario.teaching.objectives.length,3);
   await t.p.getByRole('button',{name:'发布模拟情境',exact:true}).click();await t.p.getByText('分岗实践中',{exact:true}).waitFor()
   const detail=await call(t,'GET',base),a=detail.activity_id,students={}
   await t.p.screenshot({path:'/tmp/fuxing-teaching-published.png',fullPage:true})
-  for(const seat of seats){const x=await login('student_'+seat,seat==='security');students[seat]=x;await x.p.getByLabel('选择课堂',{exact:true}).selectOption(id);await x.p.getByRole('button',{name:'进入我的岗位'}).click();await x.p.waitForURL('**/workbench/**');await x.p.getByRole('link',{name:'返回课堂'}).waitFor()}
+  for(const seat of seats){const x=await login('student_'+seat,seat==='security');students[seat]=x;await x.p.getByLabel('选择课堂',{exact:true}).selectOption(id);await x.p.getByLabel('01 独立判断',{exact:true}).fill('本岗位先区分模拟事实与未知，再核对证据，明确升级报告条件。');await x.p.getByRole('button',{name:'提交并锁定独立初稿',exact:true}).click();await x.p.getByRole('button',{name:'获取本岗位的小智建议',exact:true}).click();await x.p.getByText('模型建议，待学生核查；不代表审核、验收或教师评分。',{exact:true}).waitFor();await x.p.getByLabel('最终判断与岗位成果',{exact:true}).fill('根据模拟资料补充核查通道，形成有依据的岗位行动和交接要求。');await x.p.getByLabel('修改、采纳或否决理由',{exact:true}).fill('采纳补充证据建议，尚不能确定安全，等待独立核验。');await x.p.getByRole('button',{name:'保存修订成果与理由',exact:true}).click();await x.p.getByText('查看已提交成果 · 版本 3',{exact:true}).waitFor();await x.p.getByRole('button',{name:'进入我的岗位'}).click();await x.p.waitForURL('**/workbench/**');await x.p.getByRole('link',{name:'返回课堂'}).waitFor()}
+  await students.security.p.screenshot({path:'/tmp/fuxing-learning-mobile.png',fullPage:true});assert.ok(await students.security.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const d=students.dispatch,r=students.plan_review,accept=students.acceptance,k=students.knowledge
   // API fixtures for material verification and draft; approvals and all task work below use UI.
   const dispatchId=(await call(d,'GET','/api/auth/me')).id,q='/api/activities/'+a+'/quality'
@@ -57,7 +59,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   for(const student of detail.roster){await t.p.getByLabel('选择学生',{exact:true}).selectOption(student.user_id);const record=t.p.locator('details').filter({hasText:'个人复盘'}).first();await record.locator('summary').click();await record.getByLabel('作为该学生评价依据').check();for(const label of ['事实与证据','判断与岗位履职','协作与交接','反思与改进'])await t.p.getByLabel(label,{exact:true}).fill('20');await t.p.getByLabel('评价意见',{exact:true}).fill('依据个人复盘与课堂行为核对评分，建议进一步补充交接理由。');await t.p.getByRole('button',{name:'保存学生评价'}).click();await t.p.getByText(student.student_name+' · 80 / 100',{exact:true}).waitFor()}
   await t.p.getByLabel('教师课堂总结').fill('本组完成六岗协作。下一轮细化证据覆盖、人工核查和交接说明。');await t.p.getByRole('button',{name:'完成复盘并发布个人评价'}).click();await t.p.getByText('已完成 · 成绩已发布',{exact:true}).waitFor();await t.p.screenshot({path:'/tmp/fuxing-teaching-completed.png',fullPage:true})
   const student=students.security;await student.p.getByRole('button',{name:'刷新课堂'}).click();await student.p.getByRole('heading',{name:'我的教师评价',exact:true}).waitFor();assert.equal((await call(student,'GET',base)).grades.length,1);assert.deepEqual(errors,[])
-  console.log('PASS teaching: teacher + six independent student browser sessions, account association, scenario release, preparation approval, two mobile/photo execution roles, independent acceptance, experience publication, personal reflection, evidence-linked teacher grades and private grade release. Draft/check setup used API fixtures; model substitute; no production writes.')
+  console.log('PASS teaching: activity-center classroom settings + immutable initial judgment + model advice snapshot + reasoned revision + teacher evidence; teacher + six independent student browser sessions, account association, scenario release, preparation approval, two mobile/photo execution roles, independent acceptance, experience publication, personal reflection, evidence-linked teacher grades and private grade release. Draft/check setup used API fixtures; model substitute; no production writes.')
  }catch(e){if(browser)for(const c of browser.contexts())for(const p of c.pages())console.error('PAGE',p.url(),(await p.locator('body').innerText()).slice(-1500));throw e}
  finally{if(browser)await browser.close();server.kill('SIGTERM');if(server.exitCode===null)await new Promise(r=>server.once('exit',r));rmSync(dir,{recursive:true,force:true})}
 }

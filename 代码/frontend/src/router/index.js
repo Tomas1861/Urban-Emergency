@@ -47,6 +47,7 @@ router.beforeEach(async to=>{
   }
   if(['/showcase/perception','/showcase/library'].includes(to.path)&&user.activities.some(a=>!to.query.activity||a.id===to.query.activity))return true;
   if(['/showcase/activities','/showcase/ontology','/showcase/ontology-about'].includes(to.path)&&user.activities.some(a=>(!to.query.activity||a.id===to.query.activity)&&a.duties.some(d=>['coordinator','reviewer'].includes(d))))return true;
+  if(to.path==='/showcase/activities'&&user.role==='teacher')return true;
   if(to.path==='/showcase/decision'&&user.activities.some(a=>a.id===to.query.activity&&(a.duties.includes('coordinator')||(to.query.phase==='experience'&&a.duties.includes('reviewer')))))return true;
   return '/workbench/'+defaultSection(user);
 });

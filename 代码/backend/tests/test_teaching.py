@@ -85,8 +85,31 @@ class TeachingTests(unittest.TestCase):
   self.call(self.clients['guard'],'POST','/api/auth/login',dict(username='guard',password=wb.PASSWORD))
  def test_full_classroom_and_isolation(self):
   t,s,students=self.classroom();a=s['activity_id'];base=self.base;d=students['dispatch'];review=students['plan_review'];accept=students['acceptance'];know=students['knowledge']
+  config=dict(course='风险评估与预案编制',class_name='本科应急管理班',group_name='第一组',duration_minutes=90,independent_first=True,objectives=['核对依据','独立判断'])
+  rev=self.call(t,'GET',base)['revision']
+  self.call(t,'PUT',base+'/configuration',{**config,'revision':rev})
+  self.assertEqual(t.put(base+'/configuration',json={**config,'revision':rev}).status_code,409)
+
   self.assertEqual(d.get('/api/workbench/tasks',params={'activity_id':a}).status_code,403)
   detail=self.call(t,'GET',base);self.call(t,'POST',base+'/control',dict(action='publish',revision=detail['revision']))
+  self.assertEqual(t.put(base+'/configuration',json={**config,'revision':999}).status_code,409)
+  self.assertEqual(d.post('/api/risk-reports/generate',json=dict(activity_id=a)).json()['code'],'INITIAL_JUDGMENT_REQUIRED')
+  coaching=dict(observations=['场地排水能力待核实'],questions=['如何核实通道条件？'],suggestions=['补充现场证据再决定措施'],source_ids=['scenario','initial'])
+  llm=FakeLLM();llm.complete=lambda prompt:json.dumps(coaching)
+  for seat,c in students.items():
+   self.assertEqual(c.post(base+'/learning/advice',json=dict(revision=1)).status_code,409)
+   r=self.call(c,'POST',base+'/learning/initial',dict(content='先核对模拟证据，区分未知与事实，按岗位职责提出行动。'))
+   self.assertEqual(c.post(base+'/learning/initial',json=dict(content='试图覆盖原始独立判断，不应允许覆盖。')).status_code,409)
+   self.assertEqual(c.put(base+'/learning/final',json=dict(revision=1,content='先核对模拟证据，再作岗位决定。',reason='不能跳过小智建议直接提交成果。')).json()['code'],'ADVICE_REQUIRED')
+   with patch('app.agents.base.LLMService',return_value=llm):
+    r=self.call(c,'POST',base+'/learning/advice',dict(revision=r['revision']))
+   payload=dict(revision=r['revision'],content='修订：保留待核实事项，补齐证据并交由有权人员确认。',reason='采纳补证建议，否决无依据的安全结论，按职责升级报告。')
+   self.call(c,'PUT',base+'/learning/final',payload)
+   self.assertEqual(c.put(base+'/learning/final',json=payload).status_code,409)
+   own=self.call(c,'GET',base+'/learning');self.assertEqual(len(own),1)
+   self.assertTrue(own[0]['advice']['run_ids'])
+  self.assertEqual(len(self.call(t,'GET',base+'/learning')),6)
+  self.assertEqual(t.post(base+'/learning/initial',json=dict(content='教师不能代替学生提交个人判断。')).status_code,403)
   # Forged real activity membership cannot escape dedicated student identity.
   uid=self.call(d,'GET','/api/auth/me')['id']
   with Session(self.engine) as db:db.add(ActivityMember(activity_id='A',user_id=uid,duty='coordinator'));db.commit()
@@ -128,6 +151,7 @@ class TeachingTests(unittest.TestCase):
    me=self.call(c,'GET','/api/auth/me')['id'];detail=self.call(t,'GET',base)
    evidence=[x['id'] for x in detail['actions'] if x['user_id']==me]
    self.assertTrue(evidence)
+   self.assertTrue(any(x.startswith('learning:') for x in evidence))
    invalid=dict(scores=dict(evidence=20,judgment=19,collaboration=21,reflection=20),feedback='不能引用其他学生或不存在的记录作为依据。',evidence_ids=['work:another-student:0'])
    self.assertEqual(t.put(base+'/grades/'+me,json=invalid).json()['code'],'INVALID_EVIDENCE')
    self.assertEqual(c.put(base+'/grades/'+me,json=invalid).status_code,403)
@@ -137,5 +161,21 @@ class TeachingTests(unittest.TestCase):
   detail=self.call(t,'GET',base)
   self.call(t,'POST',base+'/control',dict(action='complete',revision=detail['revision'],summary='课堂总结：证据先行、职责分离；改进风险依据和交接说明。'))
   for c in students.values():
+   self.assertEqual(c.post(base+'/learning/advice',json=dict(revision=3)).status_code,403)
    result=self.call(c,'GET',base);self.assertEqual(len(result['grades']),1);me=self.call(c,'GET','/api/auth/me')['id'];self.assertTrue(all(x['user_id']==me for x in result['actions']))
   with Session(self.engine) as db:self.assertEqual(db.query(WorkItem).filter_by(activity_id='A').count(),0)
+
+ def test_coach_failure_and_foreign_class(self):
+  t,s,students=self.classroom();base=self.base;d=students['dispatch']
+  detail=self.call(t,'GET',base);self.call(t,'POST',base+'/control',dict(action='publish',revision=detail['revision']))
+  other=self.call(t,'POST','/api/teaching',dict(title='另一个班组',scenario='power'))
+  self.assertEqual(d.get('/api/teaching/'+other['id']+'/learning').status_code,403)
+  self.call(d,'POST',base+'/learning/initial',dict(content='先查证据是否充分，再选择适合本岗位的行动。'))
+  llm=FakeLLM();llm.complete=lambda prompt:json.dumps(dict(observations=['待核实'],questions=['证据在哪里'],suggestions=['补证'],source_ids=['invented']))
+  with patch('app.agents.base.LLMService',return_value=llm):
+   response=d.post(base+'/learning/advice',json=dict(revision=1))
+  self.assertNotEqual(response.status_code,200)
+  record=self.call(d,'GET',base+'/learning')[0]
+  self.assertEqual(record['revision'],1);self.assertEqual(record['advice'],{})
+  # Optional-assistance classes can proceed with human reasoning after a model failure.
+  self.call(d,'PUT',base+'/learning/final',dict(revision=1,content='模型失败后按课堂资料自行补充核查，保留事实与未知。',reason='没有采用不可验证的模型建议，依据本课材料独立修订。'))
