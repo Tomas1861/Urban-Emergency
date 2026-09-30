@@ -25,6 +25,36 @@ for el in body:
     elif el.tag.endswith('}tbl'):
         rows=[[text(c) for c in r.findall('w:tc',ns)] for r in el.findall('w:tr',ns)]
         sections[-1]['blocks'].append(('table',rows))
+# HTML is maintained against the current code; the source Word retains its dated baseline.
+replacements = {
+ '旧事件接口仍为管理员后台路径。': '真实业务事件链路已按活动授权开放：调度负责录入、分析、检索与编制，审核人员确认事件信息；学生、教师及教学活动仍不开放该旧链路。',
+ '有权业务人员核对、补证后确认事件。': '调度人员整理、补证后，由本活动审核人员确认事件信息。',
+ '人员选择参考依据后交处置方案Agent。': '本活动调度人员选择参考依据后交处置方案Agent；审核人员可读取已授权的事件资料。',
+ '人员核对任务合理性及资源约束，确认后由调度分派给具体账号，生成工作台任务及SOP。': '调度人员核对任务合理性及资源约束，由本活动审核人员确认任务清单，再由调度分派给具体账号，生成工作台任务及SOP。',
+ '后台事件自然语言录入后': '本活动调度人员通过事件入口进行自然语言录入后',
+ '如进入后台事件流程': '真实业务中调度进入事件处置流程',
+ '当前仍有独立 /teaching 页面。': '真实业务事件页面现按活动与调度／审核职责开放；普通执行岗不能访问完整事件编制链路。当前仍有独立 /teaching 页面。',
+}
+def update_text(t):
+ for old,new in replacements.items(): t=t.replace(old,new)
+ return t
+for section in sections:
+ section['blocks']=[(kind, [[update_text(v) for v in row] for row in data] if kind=='table' else update_text(data)) for kind,data in section['blocks']]
+sections[0]['blocks'].insert(0, ('p','本次更新依据代码版本27a8231：真实业务事件链路已向本活动调度与审核人员开放，独立审核和教学隔离保持。本文HTML已更新；原Word仍保留9d712d8基线，涉及最新权限时以本阅读版为准。'))
+sections[2]['blocks'].extend([
+ ('h','当前事件链路权限与接力'),
+ ('table',[
+ ['操作','责任与权限','输出及边界'],
+ ['读取事件、方案、任务与报告','本活动调度或审核人员','按对象实际所属活动鉴权；不能通过修改链接参数跨活动读取。'],
+ ['录入／分析／检索／生成与修订','本活动调度人员','形成事实整理、引用或草稿；生成不等于批准。'],
+ ['确认事件信息／确认任务清单','本活动审核人员','事件可进入后续研判，清单可交调度分派；不代表实际任务完成。'],
+ ['正式批准方案与报告','工作台独立版本审核','旧confirm入口仍停用，不能自审或绕过当前版本审核。'],
+ ['执行、照片反馈与验收','已授权工作台执行人与独立验收人','旧start、complete等执行入口保持停用。'],
+ ['岗位目录','已授权活动／事件范围内可只读','目录维护、全局场景和知识文档管理仍限管理员。'],
+ ['学生与教师','沿用六岗课堂流程','不因真实业务权限开放而获得旧事件链路访问权。']]),
+ ('p','事件接力：调度录入与分析 → 审核人员确认事件信息 → 调度选择知识并生成方案 → 工作台独立审核 → 调度生成任务草稿 → 审核人员确认清单 → 调度到人 → 统一工作台执行验收 → 调度生成复盘报告 → 工作台独立审核。'),
+ ('p','界面边界：部分事件编辑器的写入按钮仍可能对只读审核人员显示，后端会拒绝越权操作；逐角色按钮展示仍待优化。总览仍有演示数据，不应理解为实时监控。')
+])
 sections.extend([{'title': '八 教学实践目的与完整课堂流程',
   'blocks': [('h', '学生练什么，小智承担什么'),
              ('p',
@@ -188,6 +218,6 @@ css='''
 @media print{body{background:white;font-size:10pt}.sidebar,.metrics,.print-btn,.toplink,.skip{display:none}.layout{margin:0;padding:0;max-width:none}.hero{color:black;background:white;padding:0;border-radius:0}.hero p,.meta,.eyebrow{color:#444}.hero h1{font-size:24pt}section{border:0;border-top:1px solid #bbb;padding:16px 0;break-before:page;border-radius:0}section:first-of-type{break-before:auto}.role-card,.agent-card,tr{break-inside:avoid}.role-grid{display:block}.role-card{margin-bottom:15px}.agent-card{background:white}table{font-size:9pt}thead{display:table-header-group}h2,h3{break-after:avoid}a{color:inherit;text-decoration:none}@page{size:A4;margin:17mm}}
 '''
 js='''const links=[...document.querySelectorAll('nav a')];const sections=[...document.querySelectorAll('main section')];function mark(){let current=sections[0];for(const s of sections){if(s.getBoundingClientRect().top<160)current=s;}for(const a of links){const active=a.hash==='#'+current.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}window.addEventListener('scroll',mark,{passive:true});mark();document.querySelector('.print-btn').addEventListener('click',()=>window.print());'''
-html='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="复兴小智应急决策岗位与Agent职责、输入输出和人工交接说明"><title>复兴小智 · 岗位与 Agent 职责说明</title><style>'''+css+'''</style></head><body><a class="skip" href="#main">跳转到正文</a><aside class="sidebar"><div class="brand">复兴小智<small>岗位与 AGENT 协同手册</small></div><nav aria-label="文档目录">'''+nav+'''</nav><div class="side-note">事前筹备 · 事中处置 · 事后复盘<br>人承担责任，小智提供辅助。<br>依据、版本与交接可追溯。</div></aside><main id="main" class="layout"><header class="hero" id="top"><div class="eyebrow">应急决策流程 / 阅读版</div><h1>谁负责，谁辅助，<br>成果交给谁。</h1><p>岗位与 Agent 职责及输入输出说明。以当前系统代码为依据，串起资料核实、方案编制、岗位执行、独立验收与经验复用。</p><div class="hero-bottom"><div class="meta">整理日期 2026.09.30 · 代码依据 9d712d8 · 支持离线阅读</div><button class="print-btn" type="button">打印 / 保存 PDF</button></div></header><div class="metrics"><div class="metric"><strong>6</strong><span>核心协同岗位</span><small>业务分工与权限分别说明</small></div><div class="metric"><strong>7</strong><span>Agent / 检索能力</span><small>模型生成与规则工具有区别</small></div><div class="metric"><strong>3</strong><span>业务阶段</span><small>感知与协作贯穿全过程</small></div></div><div class="phase-line"><b>事前筹备</b><span>→</span><b>事中处置</b><span>→</span><b>事后复盘</b><span>→ 审核后复用</span></div>'''+''.join(parts)+'''<footer>复兴小智 · 应急决策岗位与 Agent 职责说明<br>本文区分当前实现与规划能力，不代表现场批准或模型效果认证。<a class="toplink" href="#top">返回顶部 ↑</a></footer></main><script>'''+js+'''</script></body></html>'''
+html='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="复兴小智应急决策岗位与Agent职责、输入输出和人工交接说明"><title>复兴小智 · 岗位与 Agent 职责说明</title><style>'''+css+'''</style></head><body><a class="skip" href="#main">跳转到正文</a><aside class="sidebar"><div class="brand">复兴小智<small>岗位与 AGENT 协同手册</small></div><nav aria-label="文档目录">'''+nav+'''</nav><div class="side-note">事前筹备 · 事中处置 · 事后复盘<br>人承担责任，小智提供辅助。<br>依据、版本与交接可追溯。</div></aside><main id="main" class="layout"><header class="hero" id="top"><div class="eyebrow">应急决策流程 / 阅读版</div><h1>谁负责，谁辅助，<br>成果交给谁。</h1><p>岗位与 Agent 职责及输入输出说明。以当前系统代码为依据，串起资料核实、方案编制、岗位执行、独立验收与经验复用。</p><div class="hero-bottom"><div class="meta">整理日期 2026.09.30 · 代码依据 27a8231 · 支持离线阅读</div><button class="print-btn" type="button">打印 / 保存 PDF</button></div></header><div class="metrics"><div class="metric"><strong>6</strong><span>核心协同岗位</span><small>业务分工与权限分别说明</small></div><div class="metric"><strong>7</strong><span>Agent / 检索能力</span><small>模型生成与规则工具有区别</small></div><div class="metric"><strong>3</strong><span>业务阶段</span><small>感知与协作贯穿全过程</small></div></div><div class="phase-line"><b>事前筹备</b><span>→</span><b>事中处置</b><span>→</span><b>事后复盘</b><span>→ 审核后复用</span></div>'''+''.join(parts)+'''<footer>复兴小智 · 应急决策岗位与 Agent 职责说明<br>本文区分当前实现与规划能力，不代表现场批准或模型效果认证。<a class="toplink" href="#top">返回顶部 ↑</a></footer></main><script>'''+js+'''</script></body></html>'''
 (root / (name+'.html')).write_text(html,encoding='utf-8')
 print(f'Created {len(sections)} sections, {len(html)} characters')
