@@ -68,5 +68,7 @@ class QualityTests(unittest.TestCase):
             db.commit();approval_checks(db,'A')
             db.get(Activity,'A').expected_attendance=2000;db.commit()
             with self.assertRaises(BusinessError):approval_checks(db,'A')
-        self.assertTrue(all(r['status']=='pending' for r in self.data(d.get(base))['checks']))
+        updated={r['key']:r['status'] for r in self.data(d.get(base))['checks']}
+        self.assertEqual(updated['capacity'],'pending');self.assertEqual(updated['crowd'],'pending')
+        self.assertEqual(updated['staffing'],'verified');self.assertEqual(updated['resources'],'verified')
         new=self.data(d.post(base+'/requirements',json={'title':'补充临水核查','requirements':'提供临水边界核查记录','note':'现场特有条件'}));self.assertEqual(new['status'],'pending')

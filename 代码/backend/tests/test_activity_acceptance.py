@@ -48,6 +48,8 @@ class ActivityAcceptanceTests(unittest.TestCase):
             for i,s in enumerate(fixture['scenes']):
                 db.add(Scene(id=f'SCENE-{i}',activity_id='A',name=s['name'],description=s['description'],metadata_json=json.loads(s['metadata_json'] or '{}')))
             db.commit()
+        with Session(self.engine) as db:
+            db.add(ActivityMember(activity_id='A',user_id='dispatch',duty='reviewer'));db.commit()
         # Isolated acceptance fixture: verify every derived item using test evidence only.
         from app.services.activity_checks import synchronize
         from app.models.workspace import ActivityCheck
@@ -75,8 +77,6 @@ console.log(JSON.stringify({body:buildRiskReport(g.draft,{generation:g.generatio
         v=self.data(dispatch.post('/api/activities/A/preparations',json=payload))
         self.assertEqual(self.clients['admin'].post('/api/activities/A/preparations',json={**payload,'base_version_id':v['id'],'confirmed':True,'reviewer':'冒名'}).status_code,403)
         r=self.data(dispatch.post(f"/api/workbench/preparations/{v['id']}/submit"))
-        with Session(self.engine) as db:
-            db.add(ActivityMember(activity_id='A',user_id='dispatch',duty='reviewer'));db.commit()
         self.assertEqual(dispatch.post(f"/api/workbench/reviews/{r['id']}/decision",json={'action':'approve','content_checked':True,'note':'自审'}).json()['code'],'SELF_REVIEW')
         self.data(reviewer.post(f"/api/workbench/reviews/{r['id']}/decision",json={'action':'approve','content_checked':True,'note':'软件验收模拟审核：核对同源双文档，人数未知保留；不是现场安全批准。'}))
         approved=self.data(dispatch.get('/api/activities/A/preparations'))[0]

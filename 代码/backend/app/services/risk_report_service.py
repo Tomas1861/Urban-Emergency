@@ -7,7 +7,7 @@ from app.core.exceptions import NotFoundError
 from app.models.activity import Activity
 from app.models.knowledge import KnowledgeDocument
 from app.models.workspace import Experience, ActivityMember, ActivityCheck
-from app.services.activity_checks import effective
+from app.services.activity_checks import effective, synchronize_live
 from app.models.user import User
 
 
@@ -30,6 +30,7 @@ def collect_context(db: Session, payload):
     activity = db.get(Activity, payload.activity_id)
     if activity is None:
         raise NotFoundError("所选活动不存在，请刷新活动列表")
+    synchronize_live(db,activity.id)
     facts.update(name=activity.name, location=activity.location, description=activity.description or "",
                  start=local_time(activity,activity.start_time)[:16], end=local_time(activity,activity.end_time)[:16], time_zone='Asia/Shanghai' if activity.time_basis=='utc' else '历史时区待核对', audience=activity.expected_attendance)
     sources.append(dict(id=activity.id, kind="activity", title=activity.name, content=json.dumps({"type": activity.type, **{k: facts[k] for k in ("name", "location", "description", "start", "end", "audience")}}, ensure_ascii=False)))
@@ -64,6 +65,7 @@ def collect_context(db: Session, payload):
         sources.append(dict(id="MEMBERS-"+activity.id,kind="membership",title="当前活动岗位授权目录",
             content="账号授权不等同于现场到岗或实际保障人数。"+json.dumps(directory,ensure_ascii=False)[:12000]))
     for item in db.query(ActivityCheck).filter_by(activity_id=activity.id).all():
+        if item.status=='inactive':continue
         sources.append(dict(id=item.id,kind='verification',title=item.title,content=json.dumps({'status':effective(item),'evidence':item.evidence,'valid_until':item.valid_until,'revision':item.revision},ensure_ascii=False)))
     for exp in db.query(Experience).filter_by(activity_id=activity.id,status="published").order_by(Experience.created_at.desc()).limit(5):
         sources.append(dict(id=exp.id,kind="reviewed-experience",title=exp.title,

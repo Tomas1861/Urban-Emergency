@@ -15,7 +15,7 @@ from app.models.task import Task
 from app.models.preparation import PreparationVersion
 from app.core.exceptions import BusinessError
 from app.services.assistance import submission
-from app.services.activity_checks import effective, requirements
+from app.services.activity_checks import effective, requirements, synchronize_live
 from app.services.external_data import doc_valid
 
 router=APIRouter(prefix='/api/activities/{activity_id}/assistance',tags=['assistance'])
@@ -23,6 +23,7 @@ router=APIRouter(prefix='/api/activities/{activity_id}/assistance',tags=['assist
 @router.get('')
 def inbox(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db),event_id:str|None=Query(default=None)):
     check_activity(db,user,activity_id)
+    synchronize_live(db,activity_id)
     ds=duties(db,user,activity_id)
     management=bool(ds & {'coordinator','reviewer','knowledge'})
     planning=bool(ds & {'coordinator','reviewer'})
@@ -73,7 +74,7 @@ def inbox(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db),
     for c in checks:
         if not planning and c.owner_id!=user.id:continue
         state=effective(c)
-        if state=='verified':continue
+        if state in ('verified','inactive'):continue
         add('check:'+c.id,c.title,'review' if state=='submitted' and 'reviewer' in ds and c.owner_id!=user.id else 'decision',state,
             '资料已提交，须独立审核。' if state=='submitted' else '依据已过期，需重新核实。' if state=='expired' else '关键资料尚未核实；不能视为已确认事实。',
             f'{c.id} · V{c.revision}','/workbench/reviews' if 'reviewer' in ds else '/workbench/dispatch' if 'coordinator' in ds else '/workbench/tasks',

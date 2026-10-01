@@ -67,6 +67,7 @@ def check_action(activity_id:str,id:str,p:CheckAction,user=Depends(current_user)
     if p.action in ('verify','return'):seat_action(db,user,activity_id,{'plan_review'})
     synchronize(db,activity_id)
     r=scoped(db,ActivityCheck,id,activity_id);v={}
+    if r.status=='inactive':raise BusinessError('CHECK_INACTIVE','该条件项已退出当前清单；如仍需核实，请由调度调整要求并说明理由')
     if p.action=='assign':
         require_duty(db,user,activity_id,'coordinator')
         u=get_or_404(db,User,p.owner_id)
@@ -184,6 +185,7 @@ def add_requirement(activity_id:str,p:RequirementInput,user=Depends(current_user
 @router.post('/requirements/{id}')
 def adjust_requirement(activity_id:str,id:str,p:RequirementInput,user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id,'coordinator')
+    synchronize(db,activity_id)
     row=scoped(db,ActivityCheck,id,activity_id)
     update(db,row,p.revision,dict(title=p.title,status='pending',history=[*row.history,{**event(user,'adjust_requirements',p.note),'requirements':p.requirements,'before_title':row.title}]))
     return ok(check_out(db,row))
