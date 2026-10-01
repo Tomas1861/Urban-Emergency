@@ -33,7 +33,7 @@ def scope_duties(db,user,activity_id,normal):
 def writable(db,user,activity_id):
  session=session_for(db,activity_id)
  if session and db.info.get('request_method','GET') not in ('GET','HEAD','OPTIONS'):
-  if session.status!='published':raise BusinessError('CLASS_READ_ONLY','课堂尚未发布或已进入复盘，岗位成果只读',status_code=409)
+  if session.status!='published':raise BusinessError('CLASS_READ_ONLY','课堂尚未发布、已暂停或已进入复盘，岗位成果只读',status_code=409)
   if user.role=='teacher':raise BusinessError('TEACHER_OBSERVER','教师通过教学控制台组织课堂，不代替学生完成岗位操作',status_code=403)
 
 def seat_action(db,user,activity_id,allowed):

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.config import get_settings
 from app.core.auth import COOKIE, current_user, hash_password, verify_password, DUTIES
 from app.core.response import ok
 from app.core.exceptions import BusinessError
@@ -40,15 +41,16 @@ def login_response(db,user,response):
     token=secrets.token_urlsafe(40)
     db.add(LoginSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),user_id=user.id,expires_at=datetime.now(timezone.utc)+timedelta(hours=12)))
     db.commit()
-    response.set_cookie(COOKIE,token,httponly=True,samesite='lax',max_age=43200,path='/api')
+    response.set_cookie(COOKIE,token,httponly=True,secure=get_settings().auth_cookie_secure,samesite='lax',max_age=43200,path='/api')
     return ok(identity(db,user))
 
 @router.get('/setup-status')
 def setup_status(db:Session=Depends(get_db)):
-    return ok({'needs_setup':db.get(WorkspaceSetup,1) is None and db.query(User).count()==0})
+    return ok({'needs_setup':get_settings().setup_enabled and db.get(WorkspaceSetup,1) is None and db.query(User).count()==0})
 
 @router.post('/setup')
 def setup(payload:Credentials,request:Request,response:Response,db:Session=Depends(get_db)):
+    if not get_settings().setup_enabled:raise BusinessError('SETUP_DISABLED','首次初始化入口已关闭',status_code=403)
     if request.client.host not in ('127.0.0.1','::1','testclient'):
         raise BusinessError('LOCAL_SETUP_ONLY','首次初始化请在服务器本机完成',status_code=403)
     if db.get(WorkspaceSetup,1) or db.query(User).count():

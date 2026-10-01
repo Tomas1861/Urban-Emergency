@@ -61,3 +61,13 @@ class TeachingLearning(Base):
     final:Mapped[str]=mapped_column(Text,default='')
     reason:Mapped[str]=mapped_column(Text,default='')
     history:Mapped[list]=mapped_column(JSON,default=list)
+
+class TeachingAIEvaluation(Base):
+    """Teacher assessment bound to an immutable learning snapshot, not an automatic grade."""
+    __tablename__='teaching_ai_evaluations'
+    id:Mapped[str]=mapped_column(String(40),primary_key=True,default=lambda:new_id('AIEVAL'))
+    session_id:Mapped[str]=mapped_column(ForeignKey('teaching_sessions.id'),index=True)
+    student_id:Mapped[str]=mapped_column(ForeignKey('users.id'),index=True)
+    teacher_id:Mapped[str]=mapped_column(ForeignKey('users.id'))
+    content:Mapped[dict]=mapped_column(JSON)
+    created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=utcnow)

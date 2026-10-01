@@ -40,3 +40,5 @@ from app.models.risk_evaluation import RiskEvaluation
 from app.models.teaching import TeachingSession, TeachingSeat, TeachingGrade, TeachingReflection
 
 from app.models.teaching import TeachingLearning
+
+from app.models.teaching import TeachingAIEvaluation

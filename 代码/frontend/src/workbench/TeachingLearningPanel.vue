@@ -1,5 +1,5 @@
 <script setup>
-import {ref,watch,computed} from 'vue'
+import {ref,watch,computed,onUnmounted} from 'vue'
 import http from '../api/client.js'
 import {auth} from './auth.js'
 const props=defineProps({classId:String})
@@ -12,11 +12,13 @@ let seq=0
 async function load(){const n=++seq;if(!props.classId)return;try{const [l,r]=await Promise.all([http.get('/api/teaching/'+props.classId),http.get(`/api/teaching/${props.classId}/learning`)]);if(n===seq){lesson.value=l;records.value=r}}catch(e){error.value=e.response?.data?.message||e.message}}
 watch(()=>props.classId,()=>{lesson.value=null;records.value=[];initial.value='';final.value='';reason.value='';load()},{immediate:true})
 async function submit(stage){busy.value=true;error.value='';try{const url=`/api/teaching/${props.classId}/learning/${stage}`;const payload=stage==='initial'?{content:initial.value}:stage==='advice'?{revision:record.value.revision}:{revision:record.value.revision,content:final.value,reason:reason.value};await http[stage==='final'?'put':'post'](url,payload);await load();if(stage==='final'){final.value='';reason.value=''}}catch(e){error.value=e.response?.data?.message||e.message}finally{busy.value=false}}
+const timer=setInterval(()=>{if(!busy.value&&!document.hidden)load()},15000)
+onUnmounted(()=>{clearInterval(timer);seq++})
 </script>
 <template>
 <section v-if="lesson&&lesson.status!=='draft'&&brief" class="learning-panel">
 <div class="learning-head"><div><small>课程任务 · {{lesson.scenario.teaching?.course||'应急协同实践'}}</small><h2>我的岗位学习任务</h2></div><button :disabled="busy" @click="load">刷新学习记录</button></div>
-<p><b>本次任务：</b>{{brief.task}}</p><details><summary>已知资料与需要判断的问题</summary><p>{{lesson.scenario.materials}}</p><p><b>需要判断：</b>{{brief.questions}}</p><p><b>提交成果：</b>{{brief.deliverable}}</p><p><b>评价要求：</b>{{brief.criteria}}</p></details>
+<p v-if="lesson.status==='paused'" class="learning-note">教师已暂停演练，暂时只能查看成果。</p><article v-for="c in lesson.scenario.changes||[]" :key="c.id"><b>新增情境：{{c.title}}</b><p>{{c.content}}</p></article><p><b>本次任务：</b>{{brief.task}}</p><details><summary>已知资料与需要判断的问题</summary><p>{{lesson.scenario.materials}}</p><p><b>需要判断：</b>{{brief.questions}}</p><p><b>提交成果：</b>{{brief.deliverable}}</p><p><b>评价要求：</b>{{brief.criteria}}</p></details>
 <p class="learning-note">{{lesson.scenario.teaching?.independent_first?'本课要求先独立判断，再查看小智建议并提交修订成果。':'先留存个人初稿，可选择小智辅助，再提交修订成果。'}}学习成果与岗位业务操作分别留痕，教师依据两者评价。</p>
 <p v-if="error" role="alert" class="learning-error">{{error}}</p>
 <template v-if="!record"><label>01 独立判断<textarea v-model="initial" :disabled="!editable||busy" rows="4" placeholder="说明已知事实、未知信息、拟采取的行动及依据；执行岗说明何时升级，审核岗说明审核条件。"/></label><button :disabled="!editable||busy||initial.trim().length<10" @click="submit('initial')">提交并锁定独立初稿</button></template>

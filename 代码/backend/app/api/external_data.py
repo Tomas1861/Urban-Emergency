@@ -85,11 +85,23 @@ async def upload(activity_id:str,title:str=Form(...),source:str=Form(...),valid_
 @router.get('/documents')
 def documents(activity_id:str,query:str=Query('',max_length=200),include_candidates:bool=False,offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=100),user=Depends(current_user),db:Session=Depends(get_db)):
     check_activity(db,user,activity_id)
-    if include_candidates:
-        require_duty(db,user,activity_id,'coordinator','reviewer','knowledge');rows=db.query(ExternalDocument).filter_by(activity_id=activity_id).order_by(ExternalDocument.created_at.desc()).all()
-    else:rows=published(db,activity_id)
-    rows=[d for d in rows if query.casefold() in (d.title+' '+d.content).casefold()]
-    return ok(dict(items=[doc_out(d) for d in rows[offset:offset+limit]],total=len(rows)))
+    from sqlalchemy import func
+    from sqlalchemy.orm import load_only
+    q=db.query(ExternalDocument).filter_by(activity_id=activity_id)
+    if include_candidates:require_duty(db,user,activity_id,'coordinator','reviewer','knowledge')
+    else:
+        # Read only expiry metadata before selecting a page, never all document bodies.
+        candidates=q.filter_by(status='published').options(load_only(ExternalDocument.id,ExternalDocument.valid_until)).all()
+        q=q.filter(ExternalDocument.id.in_([d.id for d in candidates if doc_valid(d)]))
+    if query:
+        if db.bind.dialect.name=='sqlite':
+            db.connection().connection.driver_connection.create_function('fx_casefold',1,lambda v:(v or '').casefold(),deterministic=True)
+            q=q.filter(func.fx_casefold(ExternalDocument.title+' '+ExternalDocument.content).contains(query.casefold(),autoescape=True))
+        else:q=q.filter((ExternalDocument.title+' '+ExternalDocument.content).ilike('%'+query.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%',escape='\\'))
+    total=q.count()
+    rows=q.order_by(ExternalDocument.created_at.desc(),ExternalDocument.id).offset(offset).limit(limit).all()
+    return ok(dict(items=[doc_out(d) for d in rows],total=total))
+
 class Decision(BaseModel):
     action:Literal['publish','withdraw']
     note:str=Field(min_length=1,max_length=3000)

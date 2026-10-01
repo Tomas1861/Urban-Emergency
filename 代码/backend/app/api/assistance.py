@@ -107,7 +107,8 @@ def inbox(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db),
                     '当前版本待独立审核；缺少编制身份时须另存新版本。',d['version_id'],'/workbench/reviews','独立文档审核人员',related_event=d['event_id'],can_handle='reviewer' in ds and bool(d['author_id']) and d['author_id']!=user.id)
     if management:
         docs=db.query(ExternalDocument).filter_by(activity_id=activity_id).all()
-        heads={d.series:max(x.version for x in docs if x.series==d.series) for d in docs}
+        heads={}
+        for d in docs:heads[d.series]=max(heads.get(d.series,0),d.version)
         for d in docs:
             if d.version!=heads[d.series]:continue
             if d.status=='candidate' or d.status=='published' and not doc_valid(d):
