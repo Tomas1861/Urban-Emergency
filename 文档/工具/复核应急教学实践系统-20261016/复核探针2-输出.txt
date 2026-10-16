@@ -1,0 +1,40 @@
+/Users/zhou/Desktop/量子城市平台/代码/backend/.venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+== 1 favicon / 静态资源 ==
+favicon: 404 | robots: 404
+
+== 2 上传来源被修订后，附件下载与版本元数据 ==
+上传后 version= 1 original_file.source_version= 1 segments= 2
+修订后 version= 2 original_file.source_version= 1 history= 1 confirmed= False
+下载内容= 第一行材料。||第二行材料。 => 下载的是否为修订后正文: False
+影响记录 impact keys= ['at', 'source_id', 'reason', 'analysis_ids', 'task_ids', 'notice']
+
+== 3 分析校验只覆盖 facts，不校验其他章节的引用 ==
+确认分析 HTTP= 200 {"id":"case_89863701a3ef3e1a","owner":"u_teacher","title":"引用校验范围","kind":"real","purpose":"","status":"confirmed","sources":[{"id":"src_576c457f9d2f6d5f","version":1,"title":"官方通报","text":"甲材料。","cat
+转换后教学包含虚构引用: True
+
+== 4 事实条目核对状态是否独立于来源核实状态 ==
+分析 facts 输出字段= ['classification', 'id', 'source_refs', 'text']
+
+== 5 幂等缓存表规模（前端每次写请求都带 Idempotency-Key） ==
+requests 行数=1，累计响应字节=5088
+   /api/classrooms 5088
+
+== 6 会话表增长（无过期清理） ==
+sessions 行数= 1 （登录次数= 1 ，另有脚本内多次登录）
+
+== 7 题目与量规在发布后不可更正 ==
+发布 HTTP= 200
+发布后改课堂 HTTP= 409 已发布课堂已冻结，请创建新课堂或新增显式更正
+更正只能作为材料追加 HTTP= 200 更正条目字段= ['at', 'id', 'stage_id', 'text', 'title', 'user_id']
+
+== 8 学生总评/逐题评价在发布后再修订作答的连锁状态 ==
+（由第1轮探针覆盖：修订会撤销已发布状态，发布成绩要求成果版本一致）
+
+== 9 案例包导入的大小与结构边界 ==
+超2MB教学包 preview= 200 import= 200 {"id":"case_3b2dfa48a41b3c6b","owner":"u_teacher2","title":"校园活动中的天气变化","kind":"synthetic","purpose":"导入教学包，需本地重新确认与独立复核","status":"draft","sources":[],"analysi
+
+== 10 删除/归档能力 ==
+DELETE /cases/case_2e7030a966a183ec -> 405
+DELETE /classrooms/class_d2348fab37c351a6 -> 405
+DELETE /admin/users/u_student1 -> 404

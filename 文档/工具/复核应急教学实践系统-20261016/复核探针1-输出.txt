@@ -1,0 +1,78 @@
+/Users/zhou/Desktop/量子城市平台/代码/backend/.venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+PASS  学生只能看到自己，不暴露全班名册
+PASS  学生不能列举案例
+PASS  学生不能建课
+PASS  教师不能读管理账号列表
+PASS  审核人不能列举课堂
+PASS  未分派审核人不能读他人案例
+PASS  审核人无权建课
+PASS  零来源的合成案例可确认手工分析
+PASS  零来源合成案例可转换任务包
+OBS   手工题必须经双层独立审核才可建课  :: submit-review=200 {"id":"case_d72256d3b1f87c9e","owner":"u_teacher2","title":"手工合成案例","kind":"synthetic","purpose":"","status":"review","sources":[],"analysis":{"overview":"教师手工编
+PASS  已批准案例不能原地编辑教学包
+PASS  学生视图不含教师参考答案
+PASS  学生视图不含未来阶段材料
+PASS  学生视图不含教师参考材料id
+PASS  学生看不到他人作答
+PASS  学生不能使用教师预览接口
+PASS  直连教师材料id被拒绝
+PASS  直连未来材料id被拒绝
+PASS  检索不到教师材料
+PASS  检索不到未开放材料
+PASS  学生导出不含他人作答
+PASS  其他教师不能读取本课堂
+PASS  其他教师不能导出本课堂
+PASS  其他教师不能控制本课堂
+PASS  未开放阶段任务不能作答
+PASS  无初稿不能提交修订
+PASS  初稿锁定不可覆盖
+PASS  学生不能提交教师评价
+PASS  逐题分数超过量规上限被拒
+PASS  不能给非本课堂学生评分
+PASS  教师可保存逐题评价
+PASS  未发布评价对学生不可见
+PASS  暂停后学生不能提交
+PASS  开放新阶段但未完成必做不能结课
+PASS  缺成果/反思/反馈时结课被拒
+PASS  结课失败返回逐项原因
+PASS  复盘阶段可提交反思
+PASS  同请求标识+同内容返回原结果
+PASS  同请求标识+不同内容被拒
+OBS   不带幂等标识的重复分析会生成多份候选  :: 候选数=2；重试不重复只有在客户端复用标识时成立
+PASS  已审定案例可导出教学包
+PASS  被分派审核人可读该案例
+PASS  外部教学包可导入为新草稿
+PASS  导入包未经本地复核不能直接建课
+PASS  导入包不继承外部审核结论
+PASS  不能以他人案例标识直接建课
+OBS   导入包本地复核路径  :: confirm-analysis=200 {"id":"case_6e2f4c9a0f5dc7a0","owner":"u_teacher2","title":"校园活动中的天气变化","kind":"synthetic","purpose":"导入教学包，需本地重新确认与独立复核","status":"confirmed","sources":[],"analysis":{"type":"synthetic","summary":"课堂
+PASS  小组任务未交个人初稿不能交共同成果
+PASS  小组成员可提交共同成果与本人贡献
+OBS   同一成员重复提交会追加多条贡献记录（无人确认/无版本竞争）  :: 贡献条数=2
+PASS  同组学生可见本组共同成果
+PASS  未交个人初稿的成员不能替交共同成果之外的个人成果
+PASS  研讨/专项课堂不能走业务审核
+PASS  非本岗位不能执行岗位操作
+PASS  编制人不能自审（岗位规则）
+PASS  独立岗位可审核
+PASS  同一步骤不能重复覆盖
+OBS   同一审核人可同时通过事实层与教学层  :: 同一人双层通过=True
+PASS  管理员可创建账号
+PASS  管理员不能停用账号（无接口）
+PASS  用户没有自助改密接口
+PASS  连续失败后登录被限流
+PASS  限流期间正确密码同样被拒（按账号+来源）
+PASS  满足条件可结课
+PASS  结课后学生不能提交作答
+PASS  结课后未发布成绩仍不可见
+PASS  可发布成绩
+PASS  发布后学生可见本人逐题反馈
+PASS  学生仍看不到他人反馈
+PASS  结课后仍可补录总评
+PASS  课堂名册不能重复学生
+PASS  不能把不存在学生加入课堂
+PASS  非法教学包被拒且不产生半套课堂
+
+==== 汇总 ====
+共 73 项：通过 68，失败 0，观察 5

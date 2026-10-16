@@ -1,0 +1,25 @@
+
+=== 浏览器走查结果 ===
+OK     打开登录页 :: 登录页渲染正常，演示账号开关可见=true
+OK     教师登录并进入工作概览 :: login=200；导航=⌂
+工作概览/◇
+案例备课/▤
+课程实践
+OK     教师案例备课列表与样板案例详情 :: 列表含样板案例=true；详情段=材料,分析,教学,审核
+OK     学生视角预览（教师裁剪视图） :: 教师可见课堂数=2
+OK     教师建课 → 发布 → 学生作答全链（真实浏览器） :: {"room":"class_4a114a48f7d4c89a","status":"active","stage":0,"tasks":3}
+OK     切到学生身份查看我的课堂 :: 学生可见课堂；导航=⌂
+工作概览/▤
+我的课堂
+OK     学生进入课堂并按题提交初稿 :: 初稿提交HTTP=200；页面提示已锁定=true
+OK     学生获取学习提示（未配置AI应回落规则提示） :: {"toast":"已生成规则提示（未调用大模型）","含规则提示":true}
+OK     切换到审核人查看案例审核入口 :: 审核页可见案例=true
+WARN   切换到审核人查看案例审核入口 · 控制台 :: HTTP403: http://127.0.0.1:5199/api/cases | LOG-error: Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK     切换到管理员查看账号与备份 :: 管理页行数=11
+WARN   切换到管理员查看账号与备份 · 控制台 :: HTTP403: http://127.0.0.1:5199/api/admin/users | LOG-error: Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK     未知路由与网络错误处理 :: 未知路由回退内容=TEACHING THROUGH CASES  让教学服务稳定运行。  统一管理教学身份，定期下载独立数据库备份。  管理账号与备份 → 材料与依据 01 目标
+OK     移动端 390 宽度布局 :: 横向溢出像素=0
+
+问题条目: 2
+ - 切换到审核人查看案例审核入口 · 控制台 HTTP403: http://127.0.0.1:5199/api/cases | LOG-error: Failed to load resource: the server responded with a status of 403 (Forbidden)
+ - 切换到管理员查看账号与备份 · 控制台 HTTP403: http://127.0.0.1:5199/api/admin/users | LOG-error: Failed to load resource: the server responded with a status of 403 (Forbidden)
