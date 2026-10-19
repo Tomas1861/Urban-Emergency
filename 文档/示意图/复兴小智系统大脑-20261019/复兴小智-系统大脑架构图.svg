@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440" role="img" aria-labelledby="brain-title brain-desc">
+<title id="brain-title">复兴小智：大型活动应急管理的系统大脑</title>
+<desc id="brain-desc">复兴小智位于架构中央，统一活动业务上下文，连接情境理解、知识调用、方案构建、任务分解、过程辅助和复盘提炼。左侧是活动与现场信息输入，右侧是人工决策和岗位行动，下方是可追溯的业务记忆与知识底座。执行反馈回到小智，候选经验经人工审核后供后续使用。人类承担核实、审核、派发、验收与发布责任。</desc>
+<defs><marker id="blue-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#2C669C"/></marker><marker id="teal-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#167A77"/></marker><marker id="gold-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#986B21"/></marker></defs>
+<g font-family="Hiragino Sans GB, PingFang SC, Microsoft YaHei, sans-serif"><rect width="2560" height="1440" fill="white"/>
+<text id="label-0" x="80" y="92" font-size="62" font-weight="900" fill="#162A3F" text-anchor="start"><tspan x="80" dy="0">复兴小智：大型活动应急管理的系统大脑</tspan></text>
+<text id="label-1" x="82" y="151" font-size="34" font-weight="600" fill="#5B6B7A" text-anchor="start"><tspan x="82" dy="0">贯通“理解情境—形成方案—组织行动—积累经验”的人机协同闭环</tspan></text>
+<path d="M80 177H2480" fill="none" stroke="#153F6B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"  />
+<rect x="80" y="210" width="2400" height="73" rx="10" fill="#F8F4EC" stroke="#D5C5A8" stroke-width="1.6" />
+<rect x="80" y="210" width="310" height="73" rx="10" fill="#EEE4D0" stroke="none" stroke-width="0" />
+<text id="label-2" x="235" y="257" font-size="31" font-weight="800" fill="#986B21" text-anchor="middle"><tspan x="235" dy="0">人类决策与责任</tspan></text>
+<text id="label-3" x="1435" y="257" font-size="30" font-weight="650" fill="#72552D" text-anchor="middle"><tspan x="1435" dy="0">事实核实  ·  方案改写  ·  独立审核  ·  调度派发  ·  独立验收  ·  经验发布</tspan></text>
+<rect x="80" y="335" width="460" height="735" rx="14" fill="#F4F8FC" stroke="#9DB6CC" stroke-width="2" />
+<text id="label-4" x="112" y="386" font-size="37" font-weight="850" fill="#153F6B" text-anchor="start"><tspan x="112" dy="0">感知入口</tspan></text>
+<text id="label-5" x="112" y="426" font-size="26" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="112" dy="0">把活动与现场组织为可用信息</tspan></text>
+<rect x="111" y="457" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="111" y="471" width="5" height="109" rx="2" fill="#2C669C" stroke="none" stroke-width="0" />
+<text id="label-6" x="135" y="500" font-size="30" font-weight="750" fill="#2C669C" text-anchor="start"><tspan x="135" dy="0">活动与场地</tspan></text>
+<text id="label-7" x="135" y="541" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="135" dy="0">活动档案 · 场地资源</tspan><tspan x="135" dy="34">岗位目录 · 人员职责</tspan></text>
+<rect x="111" y="617" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="111" y="631" width="5" height="109" rx="2" fill="#2C669C" stroke="none" stroke-width="0" />
+<text id="label-8" x="135" y="660" font-size="30" font-weight="750" fill="#2C669C" text-anchor="start"><tspan x="135" dy="0">现场与环境</tspan></text>
+<text id="label-9" x="135" y="701" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="135" dy="0">事件原文 · 人工记录</tspan><tspan x="135" dy="34">现场照片 · 气象参考</tspan></text>
+<rect x="111" y="777" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="111" y="791" width="5" height="109" rx="2" fill="#2C669C" stroke="none" stroke-width="0" />
+<text id="label-10" x="135" y="820" font-size="30" font-weight="750" fill="#2C669C" text-anchor="start"><tspan x="135" dy="0">当前业务状态</tspan></text>
+<text id="label-11" x="135" y="861" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="135" dy="0">核实缺口 · 方案版本</tspan><tspan x="135" dy="34">任务进度 · 已提交结果</tspan></text>
+<text id="label-12" x="310" y="975" font-size="27" font-weight="750" fill="#153F6B" text-anchor="middle"><tspan x="310" dy="0">形成活动范围内的上下文</tspan></text>
+<text id="label-13" x="310" y="1021" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="middle"><tspan x="310" dy="0">保留信息来源与未知事项</tspan></text>
+<rect x="660" y="335" width="1240" height="735" rx="18" fill="#EEF4FB" stroke="#4C79A5" stroke-width="2.8" />
+<rect x="660" y="335" width="1240" height="103" rx="18" fill="#153F6B" stroke="none" stroke-width="0" />
+<rect x="660" y="400" width="1240" height="38" rx="0" fill="#153F6B" stroke="none" stroke-width="1" />
+<text id="label-14" x="1280" y="386" font-size="43" font-weight="850" fill="white" text-anchor="middle"><tspan x="1280" dy="0">复兴小智 · 系统大脑</tspan></text>
+<text id="label-15" x="1280" y="422" font-size="26" font-weight="500" fill="#E1EBF6" text-anchor="middle"><tspan x="1280" dy="0">统一业务上下文，连接知识、方案、任务与证据</tspan></text>
+<path d="M875 617L1185 700" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<path d="M1280 617V625" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<path d="M1685 617L1375 700" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<path d="M875 855L1185 766" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<path d="M1280 855V841" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<path d="M1685 855L1375 766" fill="none" stroke="#7C9DBE" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"  />
+<rect x="710" y="467" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="743" cy="503" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-16" x="743" y="511" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="743" dy="0">1</tspan></text>
+<text id="label-17" x="775" y="513" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="775" dy="0">情境理解</tspan></text>
+<text id="label-18" x="734" y="560" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="734" dy="0">提取事件、影响与风险</tspan><tspan x="734" dy="35">整理事实、推断和未知</tspan></text>
+<rect x="1115" y="467" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="1148" cy="503" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-19" x="1148" y="511" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="1148" dy="0">2</tspan></text>
+<text id="label-20" x="1180" y="513" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="1180" dy="0">知识调用</tspan></text>
+<text id="label-21" x="1139" y="560" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="1139" dy="0">检索预案与参考资料</tspan><tspan x="1139" dy="35">调用适用的已审核经验</tspan></text>
+<rect x="1520" y="467" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="1553" cy="503" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-22" x="1553" y="511" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="1553" dy="0">3</tspan></text>
+<text id="label-23" x="1585" y="513" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="1585" dy="0">方案构建</tspan></text>
+<text id="label-24" x="1544" y="560" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="1544" dy="0">辅助研判风险与措施</tspan><tspan x="1544" dy="35">生成预案、报告和方案</tspan></text>
+<rect x="1520" y="855" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="1553" cy="891" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-25" x="1553" y="899" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="1553" dy="0">4</tspan></text>
+<text id="label-26" x="1585" y="901" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="1585" dy="0">任务分解</tspan></text>
+<text id="label-27" x="1544" y="948" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="1544" dy="0">将方案措施拆为岗位任务</tspan><tspan x="1544" dy="35">明确 SOP 与完成标准</tspan></text>
+<rect x="1115" y="855" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="1148" cy="891" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-28" x="1148" y="899" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="1148" dy="0">5</tspan></text>
+<text id="label-29" x="1180" y="901" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="1180" dy="0">过程辅助</tspan></text>
+<text id="label-30" x="1139" y="948" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="1139" dy="0">按职责整理缺口与待办</tspan><tspan x="1139" dy="35">关联版本、证据与提示</tspan></text>
+<rect x="710" y="855" width="330" height="150" rx="12" fill="white" stroke="#91AFCB" stroke-width="2" />
+<circle cx="743" cy="891" r="18" fill="#153F6B" stroke="none" stroke-width="1"/>
+<text id="label-31" x="743" y="899" font-size="22" font-weight="750" fill="white" text-anchor="middle"><tspan x="743" dy="0">6</tspan></text>
+<text id="label-32" x="775" y="901" font-size="31" font-weight="800" fill="#153F6B" text-anchor="start"><tspan x="775" dy="0">复盘提炼</tspan></text>
+<text id="label-33" x="734" y="948" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="734" dy="0">依据执行记录整理复盘</tspan><tspan x="734" dy="35">提炼经验候选与适用边界</tspan></text>
+<circle cx="1280" cy="733" r="119" fill="none" stroke="#ADC6DF" stroke-width="1.6"/>
+<circle cx="1280" cy="733" r="108" fill="#153F6B" stroke="none" stroke-width="1"/>
+<path d="M1248 680L1280 664L1312 680L1302 704L1258 704Z" fill="none" stroke="#AFCDE8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"  />
+<circle cx="1248" cy="680" r="5" fill="#BEE6DE" stroke="none" stroke-width="1"/>
+<circle cx="1280" cy="664" r="5" fill="#BEE6DE" stroke="none" stroke-width="1"/>
+<circle cx="1312" cy="680" r="5" fill="#BEE6DE" stroke="none" stroke-width="1"/>
+<circle cx="1302" cy="704" r="5" fill="#BEE6DE" stroke="none" stroke-width="1"/>
+<circle cx="1258" cy="704" r="5" fill="#BEE6DE" stroke="none" stroke-width="1"/>
+<text id="label-34" x="1280" y="751" font-size="35" font-weight="850" fill="white" text-anchor="middle"><tspan x="1280" dy="0">复兴小智</tspan></text>
+<text id="label-35" x="1280" y="791" font-size="25" font-weight="500" fill="#DCEBFA" text-anchor="middle"><tspan x="1280" dy="0">统一业务上下文</tspan></text>
+<text id="label-36" x="1280" y="1047" font-size="25" font-weight="600" fill="#2C669C" text-anchor="middle"><tspan x="1280" dy="0">专业 Agent  ·  知识检索  ·  业务规则  ·  输出与依据对应检查</tspan></text>
+<rect x="2020" y="335" width="460" height="735" rx="14" fill="#EFF7F5" stroke="#91B8B1" stroke-width="2" />
+<text id="label-37" x="2052" y="386" font-size="37" font-weight="850" fill="#167A77" text-anchor="start"><tspan x="2052" dy="0">协同出口</tspan></text>
+<text id="label-38" x="2052" y="426" font-size="26" font-weight="500" fill="#5B6B7A" text-anchor="start"><tspan x="2052" dy="0">让建议衔接到人的决策与行动</tspan></text>
+<rect x="2051" y="457" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="2051" y="471" width="5" height="109" rx="2" fill="#167A77" stroke="none" stroke-width="0" />
+<text id="label-39" x="2075" y="500" font-size="30" font-weight="750" fill="#167A77" text-anchor="start"><tspan x="2075" dy="0">形成方案成果</tspan></text>
+<text id="label-40" x="2075" y="541" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="2075" dy="0">应急预案 · 风险报告</tspan><tspan x="2075" dy="34">处置方案 · 岗位任务</tspan></text>
+<rect x="2051" y="617" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="2051" y="631" width="5" height="109" rx="2" fill="#167A77" stroke="none" stroke-width="0" />
+<text id="label-41" x="2075" y="660" font-size="30" font-weight="750" fill="#167A77" text-anchor="start"><tspan x="2075" dy="0">进入岗位协作</tspan></text>
+<text id="label-42" x="2075" y="701" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="2075" dy="0">人员核对与独立审核</tspan><tspan x="2075" dy="34">调度派发 · 岗位执行</tspan></text>
+<rect x="2051" y="777" width="398" height="139" rx="10" fill="white" stroke="#C0CBD6" stroke-width="1.7" />
+<rect x="2051" y="791" width="5" height="109" rx="2" fill="#167A77" stroke="none" stroke-width="0" />
+<text id="label-43" x="2075" y="820" font-size="30" font-weight="750" fill="#167A77" text-anchor="start"><tspan x="2075" dy="0">完成执行与核验</tspan></text>
+<text id="label-44" x="2075" y="861" font-size="25" font-weight="450" fill="#5B6B7A" text-anchor="start"><tspan x="2075" dy="0">提交结果 · 补充证据</tspan><tspan x="2075" dy="34">独立验收 · 退回补做</tspan></text>
+<text id="label-45" x="2250" y="975" font-size="27" font-weight="750" fill="#167A77" text-anchor="middle"><tspan x="2250" dy="0">决定与行动由有权人员完成</tspan></text>
+<text id="label-46" x="2250" y="1021" font-size="25" font-weight="500" fill="#5B6B7A" text-anchor="middle"><tspan x="2250" dy="0">保留责任人、执行证据与结果</tspan></text>
+<path d="M540 701H658" fill="none" stroke="#2C669C" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#blue-arrow)" />
+<rect x="543" y="621" width="114" height="72" rx="0" fill="white" stroke="none" stroke-width="1" />
+<text id="label-47" x="600" y="648" font-size="25" font-weight="650" fill="#2C669C" text-anchor="middle"><tspan x="600" dy="0">情境</tspan><tspan x="600" dy="32">输入</tspan></text>
+<path d="M1900 701H2018" fill="none" stroke="#167A77" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal-arrow)" />
+<rect x="1903" y="621" width="114" height="72" rx="0" fill="white" stroke="none" stroke-width="1" />
+<text id="label-48" x="1960" y="648" font-size="25" font-weight="650" fill="#167A77" text-anchor="middle"><tspan x="1960" dy="0">方案</tspan><tspan x="1960" dy="32">任务</tspan></text>
+<path d="M2250 1072V1118H1685V1073" fill="none" stroke="#167A77" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal-arrow)" />
+<rect x="1777" y="1091" width="390" height="45" rx="0" fill="white" stroke="none" stroke-width="1" />
+<text id="label-49" x="1972" y="1124" font-size="26" font-weight="750" fill="#167A77" text-anchor="middle"><tspan x="1972" dy="0">执行反馈：结果 · 异常 · 新证据</tspan></text>
+<rect x="80" y="1184" width="2400" height="172" rx="14" fill="#FCF6EC" stroke="#C9AD7B" stroke-width="2" />
+<text id="label-50" x="112" y="1229" font-size="33" font-weight="800" fill="#986B21" text-anchor="start"><tspan x="112" dy="0">业务记忆与知识底座</tspan></text>
+<text id="label-51" x="2450" y="1226" font-size="26" font-weight="550" fill="#80683E" text-anchor="end"><tspan x="2450" dy="0">积累可追溯、可审核、可复用的活动知识</tspan></text>
+<text id="label-52" x="377" y="1276" font-size="29" font-weight="800" fill="#6F5226" text-anchor="middle"><tspan x="377" dy="0">资料与预案库</tspan></text>
+<text id="label-53" x="377" y="1320" font-size="26" font-weight="500" fill="#80683E" text-anchor="middle"><tspan x="377" dy="0">来源、版本与适用活动</tspan></text>
+<path d="M678 1254V1331" fill="none" stroke="#DAC9A9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"  />
+<text id="label-54" x="968" y="1276" font-size="29" font-weight="800" fill="#6F5226" text-anchor="middle"><tspan x="968" dy="0">对象与过程记录</tspan></text>
+<text id="label-55" x="968" y="1320" font-size="26" font-weight="500" fill="#80683E" text-anchor="middle"><tspan x="968" dy="0">活动—方案—任务—证据</tspan></text>
+<path d="M1269 1254V1331" fill="none" stroke="#DAC9A9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"  />
+<text id="label-56" x="1559" y="1276" font-size="29" font-weight="800" fill="#6F5226" text-anchor="middle"><tspan x="1559" dy="0">审核经验库</tspan></text>
+<text id="label-57" x="1559" y="1320" font-size="26" font-weight="500" fill="#80683E" text-anchor="middle"><tspan x="1559" dy="0">候选 → 审核 → 发布 / 撤回</tspan></text>
+<path d="M1860 1254V1331" fill="none" stroke="#DAC9A9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"  />
+<text id="label-58" x="2150" y="1276" font-size="29" font-weight="800" fill="#6F5226" text-anchor="middle"><tspan x="2150" dy="0">采用与追溯</tspan></text>
+<text id="label-59" x="2150" y="1320" font-size="26" font-weight="500" fill="#80683E" text-anchor="middle"><tspan x="2150" dy="0">引用定位与采用版本快照</tspan></text>
+<path d="M950 1182V1073" fill="none" stroke="#986B21" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#gold-arrow)" />
+<rect x="824" y="1110" width="252" height="43" rx="0" fill="white" stroke="none" stroke-width="1" />
+<text id="label-60" x="950" y="1141" font-size="27" font-weight="700" fill="#986B21" text-anchor="middle"><tspan x="950" dy="0">资料与经验调用</tspan></text>
+<path d="M1450 1072V1182" fill="none" stroke="#986B21" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#gold-arrow)" />
+<rect x="1284" y="1110" width="332" height="43" rx="0" fill="white" stroke="none" stroke-width="1" />
+<text id="label-61" x="1450" y="1141" font-size="27" font-weight="700" fill="#986B21" text-anchor="middle"><tspan x="1450" dy="0">记录留存与候选沉淀</tspan></text>
+<text id="label-62" x="1280" y="1410" font-size="31" font-weight="750" fill="#153F6B" text-anchor="middle"><tspan x="1280" dy="0">核心价值：把分散信息组织成依据，把方案衔接到行动，把验收结果沉淀为经验</tspan></text>
+</g></svg>
