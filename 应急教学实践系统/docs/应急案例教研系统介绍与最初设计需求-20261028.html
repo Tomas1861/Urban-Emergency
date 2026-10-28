@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="应急案例教研的最初设计需求、当前功能、师生教学流程、课堂示例、AI作用及待建设能力。">
+<title>应急案例教研系统介绍与最初设计需求</title>
+<style>
+:root{--ink:#19382f;--muted:#5b7068;--teal:#126a59;--line:#d8e4dd;--bg:#f3f6f3;--soft:#edf5f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}a{color:var(--teal);text-underline-offset:3px}button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,.table-scroll:focus-visible{outline:3px solid #b47a26;outline-offset:3px}button,.button{border:1px solid #b9cdc1;border-radius:6px;padding:7px 12px;color:var(--ink);background:#fff;text-decoration:none;font-size:13px}button:hover,.button:hover{background:var(--soft)}.primary{background:var(--teal);border-color:var(--teal);color:white}.primary:hover{background:#095442}.skip{position:fixed;left:12px;top:-80px;background:white;padding:10px;z-index:5}.skip:focus{top:12px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;background:#fff;border-right:1px solid var(--line);padding:30px 22px;overflow-y:auto}.brand{font-size:21px;font-weight:750;letter-spacing:.04em}.brand small{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:5px}.sidebar details{margin-top:34px}.sidebar summary{font-size:13px;color:var(--muted);cursor:pointer}.sidebar nav{display:flex;flex-direction:column;margin-top:14px;gap:5px}.sidebar nav a{display:flex;gap:10px;padding:10px 8px;border-radius:5px;font-size:13px;line-height:1.65;text-decoration:none}.sidebar nav a:hover{background:var(--soft)}nav a span{font-size:11px;color:#7b9388;padding-top:2px}.sidebar-note{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--muted);font-size:12px;line-height:1.9}
+.layout{max-width:1390px;margin-left:260px;padding:38px 46px 34px}.hero{padding:36px 40px 30px;background:#183f33;color:#fff;border-radius:12px}.eyebrow{font-size:12px;letter-spacing:.14em;color:#c3d9cb}.hero h1{font-size:clamp(27px,3vw,37px);font-weight:650;line-height:1.45;letter-spacing:.02em;margin:12px 0 16px;max-width:760px}.hero p{margin:0;color:#dbe8df;max-width:700px;font-size:15px}.meta{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:23px;color:#c3d9cb;font-size:12px}.jump-links{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}.jump-links a{background:white;border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13px;text-decoration:none}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:20px 0 8px}.search-wrap{display:flex;flex:1;min-width:200px;gap:8px}.search-wrap input{min-width:0;width:100%;background:white;border:1px solid #b9cdc1;border-radius:6px;padding:9px 12px;font-size:14px}.toolbar button{white-space:nowrap}.search-info{font-size:12px;color:var(--muted);margin-bottom:22px}.intro{padding:4px 4px 10px}.intro p:first-child{font-size:18px;line-height:1.95}.intro p{margin:12px 0 18px}.flow{list-style:none;padding:0;margin:12px 0 30px;display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.flow li{padding:16px 10px;background:#fff;border:1px solid var(--line);border-radius:7px;font-size:13px;line-height:1.6}.flow span{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}.flow li:last-child{background:#e6f1e9;border-color:#abc9b4}.section{background:white;border:1px solid var(--line);border-radius:10px;padding:29px 34px;margin-bottom:22px;scroll-margin-top:24px}.section-head{display:flex;align-items:baseline;gap:13px;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:22px}.section-number{font-size:13px;color:var(--teal);font-weight:650}.section h2{font-size:24px;line-height:1.5;margin:0;font-weight:650}.section h3{font-size:18px;line-height:1.6;margin:28px 0 12px;color:#245b45}.section p,.section li{overflow-wrap:anywhere}.section p{margin:12px 0 18px}.section li{padding-left:3px;margin-bottom:10px}ol,ul{padding-left:24px}strong{font-weight:650}.table-scroll{overflow-x:auto;margin:20px 0 24px;border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.85}th,td{text-align:left;vertical-align:top;padding:14px 15px;border-bottom:1px solid var(--line);min-width:150px}th{background:var(--soft);font-weight:650}td:first-child{font-weight:550;min-width:150px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#fbfcfa}.empty{padding:25px;background:#fff;border:1px dashed #b9cdc1;border-radius:8px;margin-bottom:22px}.empty p{color:var(--muted)}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:10px 2px;color:var(--muted);font-size:12px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}
+@media(min-width:1600px){.layout{margin-left:calc(260px + (100vw - 1600px)/2)}}
+@media(max-width:1100px){.sidebar{width:225px;padding:25px 17px}.layout{margin-left:225px;padding:26px}.hero{padding:28px}.section{padding:25px}.flow{gap:6px}.flow li{padding:12px 8px}}
+@media(max-width:800px){body{font-size:15px}.sidebar{position:static;width:auto;padding:18px 20px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:18px}.brand small{display:inline;margin-left:12px}.sidebar details{margin-top:15px}.sidebar nav{display:grid;grid-template-columns:1fr 1fr;gap:3px}.sidebar nav a{font-size:12px;padding:7px 4px}.sidebar-note{display:none}.layout{margin:0;padding:20px 14px}.hero{padding:24px 22px;border-radius:8px}.hero h1{font-size:27px}.hero p{font-size:14px}.jump-links{gap:7px}.jump-links a{padding:4px 10px;font-size:12px}.section{padding:22px 18px;border-radius:8px}.section h2{font-size:21px}.section h3{font-size:17px}.section-head{gap:10px}.flow{grid-template-columns:repeat(2,1fr)}.flow li:last-child{grid-column:1/-1}.flow li{padding:12px}.flow span{display:inline;margin-right:10px}.intro p:first-child{font-size:16px}.toolbar{align-items:stretch}.search-wrap{flex-basis:100%}.table-scroll{margin-left:0;margin-right:0}table{font-size:13px}th,td{padding:12px;min-width:160px}footer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{size:A4;margin:16mm 14mm}body{background:white;color:#16392c;font-size:10pt;line-height:1.65}.sidebar,.toolbar,.search-info,.jump-links,.skip,.empty,footer{display:none!important}.layout{margin:0;padding:0;max-width:none}.hero{color:#16392c;background:#fff;border:0;border-bottom:2px solid #126a59;border-radius:0;padding:0 0 14px}.hero h1{font-size:24pt}.hero p,.eyebrow,.meta{color:#456b58}.meta{margin-top:10px}.intro{padding:8px 0}.intro p:first-child{font-size:11pt}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 16px;break-inside:avoid}.flow li,.flow li:last-child{grid-column:auto;padding:8px;font-size:8pt;background:white}.flow span{display:block}.section,.section[hidden]{display:block!important;border:0;border-radius:0;padding:14px 0 8px;margin:0}.section-head{padding-bottom:8px;margin-bottom:12px;break-after:avoid}.section h2{font-size:16pt}.section h3{font-size:12pt;break-after:avoid;margin:18px 0 8px}.section p{margin:8px 0 12px}.table-scroll{overflow:visible;border:0;border-radius:0;margin:12px 0}table{table-layout:fixed;font-size:8.5pt;line-height:1.6}th,td,td:first-child{min-width:0;padding:7px;border:1px solid #c8d8cd;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}p{orphans:3;widows:3}a{color:inherit;text-decoration:none}button{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<aside class="sidebar"><div class="brand">应急案例教研<small>系统介绍与设计需求</small></div><details open><summary>阅读目录</summary><nav aria-label="章节目录"><a href="#section-1" data-section="section-1"><span>01</span>最初为什么要设计这个系统</a><a href="#section-2" data-section="section-2"><span>02</span>系统现在能帮助哪些人做什么</a><a href="#section-3" data-section="section-3"><span>03</span>教师可以怎样完成备课</a><a href="#section-4" data-section="section-4"><span>04</span>教师和学生可以怎样开展课堂实践</a><a href="#section-5" data-section="section-5"><span>05</span>一堂九十分钟的课可以怎样安排</a><a href="#section-6" data-section="section-6"><span>06</span>AI在系统中承担什么工作</a><a href="#section-7" data-section="section-7"><span>07</span>这些设计为什么对教学有用</a><a href="#section-8" data-section="section-8"><span>08</span>原始需求实现到什么程度</a><a href="#section-9" data-section="section-9"><span>09</span>初次使用可以从哪里开始</a><a href="#section-10" data-section="section-10"><span>10</span>需求与功能依据</a></nav></details><p class="sidebar-note">面向应急管理本科课程<br>案例备课与课程实践<br><br>原始需求与当前能力分别说明<br>更新于 2026年10月28日</p></aside>
+<main class="layout" id="content">
+<header class="hero"><div class="eyebrow">应急管理本科课程 · 独立教学系统</div><h1>应急案例教研系统介绍与最初设计需求</h1><p>了解系统为什么建设，教师和学生怎样使用，以及当前已经实现哪些功能。</p><div class="meta"><span>2026年10月28日</span><span>面向任课教师、课程负责人及项目交流人员</span><span>10个章节</span></div></header>
+<nav class="jump-links" aria-label="重点阅读"><a href="#section-1">最初设计需求</a><a href="#section-3">教师备课</a><a href="#section-4">课堂实践</a><a href="#section-8">当前能力与后续建设</a></nav>
+<div class="toolbar"><div class="search-wrap"><label class="sr-only" for="search">搜索文档章节</label><input id="search" type="search" placeholder="搜索功能、设计需求、AI、评价……" autocomplete="off"><button id="clear" type="button" disabled>清空</button></div><a class="button" href="%E5%BA%94%E6%80%A5%E6%A1%88%E4%BE%8B%E6%95%99%E7%A0%94%E7%B3%BB%E7%BB%9F%E4%BB%8B%E7%BB%8D%E4%B8%8E%E6%9C%80%E5%88%9D%E8%AE%BE%E8%AE%A1%E9%9C%80%E6%B1%82-20261028.md" download>Markdown原稿</a><button id="print" class="primary" type="button">打印全文</button></div>
+<p class="search-info" id="search-info" role="status" aria-live="polite">全文共10个章节，可用目录定位或搜索。</p>
+<div class="intro"><p><strong>应急案例教研是一套面向应急管理本科课程的案例实践教学系统。</strong> 教师可以把案例材料整理成有来源的备课分析，再设计实践题、组织分阶段课堂；学生先独立作答，再讨论和修订；教师依据学生留下的成果与过程证据反馈、评价和结课。</p>
+<p>系统的核心工作链是：<strong>案例材料 → 教师备课分析 → 教学任务包与审核 → 课堂实践 → 评价与复盘。</strong> 应用名称为“应急案例教研”，项目目录名称为“应急教学实践系统”，两者指同一套程序。本文介绍的是这套独立教学系统。</p>
+</div>
+<ol class="flow" aria-label="系统主要工作流程"><li><span>01</span>案例材料</li><li><span>02</span>教师备课分析</li><li><span>03</span>任务设计与审核</li><li><span>04</span>分阶段课堂实践</li><li><span>05</span>评价与复盘</li></ol>
+<div class="empty" id="empty" hidden><strong>没有匹配的章节</strong><p>可尝试“备课”“学生”或“评价”，也可以清空搜索恢复全文。</p><button id="reset" type="button">恢复全文</button></div>
+<article><section class="section" id="section-1" aria-labelledby="section-1-title"><div class="section-head"><span class="section-number">01</span><h2 id="section-1-title">最初为什么要设计这个系统</h2></div><h3>从预案教学走向课程案例实践</h3>
+<p>项目早期的教学设想围绕重大活动应急预案展开，关注事件识别、知识检索、预案生成、岗位任务、人工审核和复盘。随着教学用途逐步明确，需求进一步转向应急管理本科课程：教师需要的不只是生成一份预案，还需要把案例变成学生能完成、教师能评价的课堂任务。[1]</p>
+<p>2026年10月15日形成的本系统需求，明确了一个起点：<strong>“特殊案例首先用于教师备课，生成案例分析，并可转成学生实践任务。”</strong> 教师可以带来预设情境之外的新案例、复合事件或本地材料，先做备课分析，也可以进一步转成学生任务；一个案例可以服务不同课程。[2]</p>
+<h3>最初要解决的六个问题</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>原有困难</th>
+<th>对应的设计需求</th>
+<th>教学上应看到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有案例材料，却缺少可直接开展的课堂活动</td>
+<td>把课程目标、材料、题目、成果要求和评分标准放在一起</td>
+<td>学生清楚依据什么、交什么，教师清楚怎样评价</td>
+</tr>
+<tr>
+<td>只看最终报告，难以判断学生是否独立思考</td>
+<td>按题保存独立初稿、提示、修订与理由</td>
+<td>教师能看到判断怎样形成和改变</td>
+</tr>
+<tr>
+<td>新案例无法套入少量预设情境</td>
+<td>支持教师自带材料，整理事实、未知、冲突和决策问题</td>
+<td>教师能持续开发自己的案例</td>
+</tr>
+<tr>
+<td>学生提前看到完整结局或教师答案</td>
+<td>区分教师资料和学生材料，由教师分阶段开放</td>
+<td>学生依据当时掌握的信息作判断</td>
+</tr>
+<tr>
+<td>普通案例讨论也被要求凑齐六个岗位</td>
+<td>分开案例研讨、专项实践、综合分岗三种模式</td>
+<td>短课可以围绕少量问题独立完成</td>
+</tr>
+<tr>
+<td>AI建议与学生判断混在一起，难以评价</td>
+<td>先独立作答，AI按题允许，保留采纳或否决理由</td>
+<td>教师能检查学生如何使用、质疑和修正建议</td>
+</tr>
+</tbody></table></div>
+<p>最初的首个交付目标是：<strong>用一个已审定案例完整开展一堂课。</strong> 随后的目标是：从教师自带材料出发，走通分析、任务设计、审核与课堂实践。案例数量和生成字数都不能替代这两个目标。[2]</p>
+<h3>独立系统的确定与后续需求</h3>
+<p>2026年10月16日修订的需求明确：由独立的“应急案例教研”同时承担“案例备课”和“课程实践”。教师在同一应用内完成备课、送审、开课和评价；这套系统与“复兴小智”分别维护应用代码、账号、数据库和模型配置。两者的教学记录与真实业务记录各自保存。[2]</p>
+<p>随后提出的案例与素材库需求，强调教师还需要一批能直接使用的真实案例、可靠来源和完整任务包。这是内容建设任务。需求中提出的案例数量与备课效率目标属于建设目标，尚不能写成现有系统已经具备的成果。[3]</p>
+</section>
+<section class="section" id="section-2" aria-labelledby="section-2-title"><div class="section-head"><span class="section-number">02</span><h2 id="section-2-title">系统现在能帮助哪些人做什么</h2></div><div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>使用者</th>
+<th>目前可完成的工作</th>
+<th>形成的成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>授课教师</td>
+<td>整理材料、编辑分析、设计任务、送审案例、选学生与分组、预览和发布课堂、控制阶段、反馈评价</td>
+<td>备课分析、教学任务包、课堂及教学档案</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>阅读已开放材料、逐题提交初稿和修订、按规则获取提示、参与小组成果、登记贡献、提交反思</td>
+<td>个人作答历史、小组贡献与个人学习档案</td>
+</tr>
+<tr>
+<td>案例审核人</td>
+<td>查看被分派案例的来源、分析和教学包，分别审核事实层与教学层，批准或退回</td>
+<td>独立审核意见及审核记录</td>
+</tr>
+<tr>
+<td>系统管理员</td>
+<td>建立账号、启用或停用账号、重置密码、下载数据库备份</td>
+<td>可维护的身份权限和备份数据</td>
+</tr>
+</tbody></table></div>
+<p>教师管理自己负责的案例与课堂，审核人处理被分派的案例。学生按课堂成员、所属小组、阶段和反馈发布状态取得资料。管理员的账号维护职责不代替案例专业审核或教师评分。[4]</p>
+</section>
+<section class="section" id="section-3" aria-labelledby="section-3-title"><div class="section-head"><span class="section-number">03</span><h2 id="section-3-title">教师可以怎样完成备课</h2></div><h3>登记材料并核对解析结果</h3>
+<p>教师可以新建真实案例或合成案例，填写用途，粘贴正文或上传TXT、具有文字层的PDF及DOCX。系统显示读到的文字及段落、PDF页段或DOCX表格单元格位置，也提示扫描图片、图表或其他未完整读取的部分。教师对照原件确认后，再使用这些内容分析。</p>
+<p>材料有来源类别、核实信息和版本记录。事实条目还可标为材料记载、已交叉核对、存在冲突或待核实，并填写核对说明。<strong>来源是官方材料，并不自动等于其中每条表述都已完成交叉核对。</strong></p>
+<h3>整理分析并由教师确认</h3>
+<p>备课分析包括案例概况、事实与来源、时间线、关键问题、风险、决策与协同、经验、教学切入点，以及未知、冲突和教学设定。当前未配置独立大模型时，系统提供带引用的规则整理候选和检查提示；教师继续补充、改写和核对。配置模型后可以调用模型提出分析候选，确认责任仍由教师承担。[5]</p>
+<p>生成结果先保存为候选，教师选择是否采用。系统支持局部重新生成、历史保留、私有批注和版本冲突检查。生成期间发生的教师编辑会受到版本保护，旧候选不能静默覆盖新内容。</p>
+<h3>将分析转成教学任务包</h3>
+<p>教师选择课程目标、课时、教学模式及任务数量后，系统依据现有任务结构生成可编辑的教学草稿。每题包含学习目标、题干、所属阶段、材料、成果要求、个人或小组方式、AI规则、时限、评分量规及教师指导。</p>
+<p>当前转换主要使用预设任务结构与材料摘录规则，教师须检查题目是否适合该案例、材料是否充分、开放顺序是否泄露结局，并调整量规和教师参考。<strong>点击转换之后还需要教学设计与审定，不能直接把生成草稿视为可上课的成品。</strong></p>
+<p>教师也可以只保存备课分析，到此结束。只有需要用于正式课堂时，才继续制作和审核教学包。</p>
+<h3>进行事实层与教学层审核</h3>
+<p>事实层核对来源、表述、未知、冲突与教学设定；教学层检查目标、材料、题目、产物和评价要求是否对应。编制者不能审核自己的案例。两层均通过后，案例包才能按规则用于建课或导出。[4]</p>
+<p>已审核案例需要修改时另开版本。来源更正会标出直接受影响的分析与任务，供教师逐项核对。跨教师导入的案例包先做结构和引用检查，并重新接受本地审核，外部审核记录不会直接变成本地批准。</p>
+</section>
+<section class="section" id="section-4" aria-labelledby="section-4-title"><div class="section-head"><span class="section-number">04</span><h2 id="section-4-title">教师和学生可以怎样开展课堂实践</h2></div><h3>三种教学模式</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>适合的课程活动</th>
+<th>组织要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>案例研讨</td>
+<td>事实核查、风险排序、方案比较、危机沟通讨论</td>
+<td>可选个人或小组任务，无需六岗</td>
+</tr>
+<tr>
+<td>专项实践</td>
+<td>围绕风险评估、预案片段或其他单项能力完成作品</td>
+<td>教师设置明确的成果要求和量规，无需六岗</td>
+</tr>
+<tr>
+<td>综合分岗</td>
+<td>练习编制、审核、执行、验收及经验复盘的责任交接</td>
+<td>六个独立学生账号分配到固定岗位，按顺序交接</td>
+</tr>
+</tbody></table></div>
+<p>综合分岗当前使用固定六岗及固定交接步骤。不同灾种的任意角色、动态流程和专业仿真尚需另行建设；这里的批准与验收均为教学训练记录。</p>
+<h3>从发布到结课的操作顺序</h3>
+<ol>
+<li><strong>教师准备课堂。</strong> 从自己有权使用的已审核案例建立课堂，选择学生、分组和模式，在草稿中调整任务、材料与量规。</li>
+<li><strong>教师预览并发布。</strong> 按阶段检查学生会看到什么。发布后保存课堂选用版本，案例以后更新不会自动替换这堂课。</li>
+<li><strong>学生先交独立初稿。</strong> 每题初稿锁定保存，同时记录提交阶段和当时已开放的材料。学生不能用后来的修订覆盖这份初稿。</li>
+<li><strong>学生讨论和修订。</strong> 在任务允许时获取学习提示，或直接继续作答；修订须说明理由。小组任务另留共同成果与个人贡献，不把一人的提交算作所有人的独立作答。</li>
+<li><strong>教师控制进度。</strong> 可开放下一阶段、暂停或恢复课堂。需要纠正时显式发布材料或题目更正，记录原因和时间，保留先前学习证据。</li>
+<li><strong>教师反馈，学生反思。</strong> 教师按每题量规对具体成果版本评分、评论，学生提交个人反思。教师可以在复盘阶段重新开放补交。</li>
+<li><strong>结课并发布评价。</strong> 所有阶段开放、每位学生的必做题修订成果及对应反馈、个人反思齐备后方可结课；综合分岗还需完成岗位交接。成绩由教师显式发布，学生才可查看自己的已发布结果。</li>
+</ol>
+<p>综合分岗结课后可以创建轮岗的新课堂，保留原轮次的记录，新轮次不继承旧作答和成绩。[4]</p>
+<h3>教师怎样评价学习</h3>
+<p>逐题评价依据教师设置的评分量规。系统另提供可选的证据、判断、协作、反思四维总评，每项25分；逐题分数不会自动与这套总评叠加，普通课堂也不因未填写四维总分而无法结课。</p>
+<p>教师可以认可与参考答案不同、但有材料和条件支撑的方案。提出补证、暂停或退回也可以是合理判断。系统的评价功能由教师操作，不把是否采纳AI建议、文本相似度或点击次数自动换算成能力得分。</p>
+<p>教师可导出本课堂教学档案，学生可导出自己的学习档案。当前导出以JSON数据为主，不能把它理解为已经自动排版的Word教案、PDF报告或正式教务成绩单。</p>
+</section>
+<section class="section" id="section-5" aria-labelledby="section-5-title"><div class="section-head"><span class="section-number">05</span><h2 id="section-5-title">一堂九十分钟的课可以怎样安排</h2></div><p>内置的“校园活动中的天气变化”是合成教学案例，属于操作样板，采用两个阶段、三道实践题。第一阶段提供活动与天气简报；第二阶段新增通道积水和通信不畅等教学设定。全部条件均为教学材料，不能当作真实事故资料。[6]</p>
+<p>以下为基于该样板的授课安排建议，教师可按学生基础调整时间。第二题默认不允许AI提示，第一、三题可在独立初稿后按规则使用提示。</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>师生主要动作</th>
+<th>可观察的成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0至10分钟</td>
+<td>教师说明目标、材料范围与量规</td>
+<td>学生知道本课要交什么</td>
+</tr>
+<tr>
+<td>10至25分钟</td>
+<td>完成第一题事实与未知清单，先提交独立初稿</td>
+<td>事实、出处、未知与补证方式</td>
+</tr>
+<tr>
+<td>25至45分钟</td>
+<td>完成第二题，比较继续、调整和暂停活动的方案</td>
+<td>方案收益、风险、触发条件与责任人</td>
+</tr>
+<tr>
+<td>45至65分钟</td>
+<td>教师开放第二阶段，学生完成第三题并修订判断</td>
+<td>原判断、新证据、调整措施、信息通报和待核实事项</td>
+</tr>
+<tr>
+<td>65至80分钟</td>
+<td>比较成果，教师追问依据并提供逐题反馈</td>
+<td>不同方案的成立条件及需要改进之处</td>
+</tr>
+<tr>
+<td>80至90分钟</td>
+<td>学生提交反思，教师检查完成情况</td>
+<td>一次判断变化及下一次改进办法</td>
+</tr>
+</tbody></table></div>
+<p>结课以实际完成条件为准，不会在90分钟到点时自动完成。短课可以选取较少题目；综合分岗课则需另配置岗位和交接任务。</p>
+</section>
+<section class="section" id="section-6" aria-labelledby="section-6-title"><div class="section-head"><span class="section-number">06</span><h2 id="section-6-title">AI在系统中承担什么工作</h2></div><div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>可用的辅助</th>
+<th>人仍需完成的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>教师备课</td>
+<td>未配置模型时整理已确认材料和引用；配置模型后可提出分析候选</td>
+<td>核对事实、冲突、因果推断与适用边界，决定是否采用</td>
+</tr>
+<tr>
+<td>任务设计</td>
+<td>按预设结构形成教学草稿、材料摘录与任务建议</td>
+<td>调整题干、材料阶段、成果要求和量规，并检查答案是否提前披露</td>
+</tr>
+<tr>
+<td>学生学习</td>
+<td>初稿后按题提供规则提示或模型提示，使用已开放材料</td>
+<td>自己论证，说明采纳、修改或拒绝提示的理由</td>
+</tr>
+<tr>
+<td>教学评价</td>
+<td>保存和展示作答、修订、贡献与反馈证据</td>
+<td>教师按量规给出评价并决定发布成绩</td>
+</tr>
+</tbody></table></div>
+<p>截至2026年10月28日本机启动检查，独立AI尚未配置，当前使用规则整理和规则提示。教师仍可手工完成备课、审核、开课及评价，学生可不用AI完成作答。</p>
+<p>规则整理每份来源最多列出前20段作为材料记载，完整材料仍保留；任务转换最多先取6段材料摘录作为草稿。它们都需要教师阅读全文和筛选补充，不能用整理结果代替全文核对。模型配置完成后，真实分析质量与引用含义也需要另行验证。[5]</p>
+</section>
+<section class="section" id="section-7" aria-labelledby="section-7-title"><div class="section-head"><span class="section-number">07</span><h2 id="section-7-title">这些设计为什么对教学有用</h2></div><div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>设计</th>
+<th>对应的教学问题</th>
+<th>系统如何落实</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事实、推断和教学设定分开</td>
+<td>学生容易把生成内容当作已证实事实</td>
+<td>保留来源定位、核对状态、冲突和未知，教学虚构显式标记</td>
+</tr>
+<tr>
+<td>教师资料与学生材料分开</td>
+<td>完整结局和参考答案会影响当时判断</td>
+<td>服务端按阶段裁剪页面、检索、提示上下文与导出范围</td>
+</tr>
+<tr>
+<td>先独立初稿，再提示与修订</td>
+<td>最终作品难以反映个人思考</td>
+<td>初稿锁定，保留可见材料和修订理由</td>
+</tr>
+<tr>
+<td>小组成果与个人证据同时保存</td>
+<td>共同提交容易遮蔽个人参与差异</td>
+<td>每人作答，登记和确认贡献，教师分别反馈</td>
+</tr>
+<tr>
+<td>案例、课堂及更正保留版本</td>
+<td>新材料可能反向改写旧判断的依据</td>
+<td>已发布课堂冻结，更新另开版本，课堂更正显式留痕</td>
+</tr>
+<tr>
+<td>教师确认与独立审核保留</td>
+<td>生成成功不代表事实可靠或题目可教</td>
+<td>分开分析确认、案例审核、课堂发布和成绩发布</td>
+</tr>
+</tbody></table></div>
+<p>这些设计为检查学习过程提供条件。是否节省备课时间、改善判断能力或提高协作质量，还需通过真实试课和可比较的学习证据评估。</p>
+</section>
+<section class="section" id="section-8" aria-labelledby="section-8-title"><div class="section-head"><span class="section-number">08</span><h2 id="section-8-title">原始需求实现到什么程度</h2></div><div class="table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>原始需求</th>
+<th>当前情况</th>
+<th>仍需关注的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一堂普通案例课完整运行</td>
+<td>已实现三种模式、发布、作答、反馈、反思与结课</td>
+<td>校园网、多设备及真实班级试课</td>
+</tr>
+<tr>
+<td>教师自带案例材料进入备课</td>
+<td>已实现TXT、文字层PDF、DOCX及粘贴正文、解析预览和引用定位</td>
+<td>OCR、自动网页正文获取及复杂图表识别未实现</td>
+</tr>
+<tr>
+<td>形成可核对的分析与任务包</td>
+<td>已实现规则整理、可选模型候选、教师编辑、任务转换及双层审核</td>
+<td>当前自动任务设计以预设结构为主，真实模型质量待验证</td>
+</tr>
+<tr>
+<td>控制材料与答案的披露</td>
+<td>已实现按身份、阶段和小组的服务端访问控制</td>
+<td>教师仍须检查材料文本本身是否提前透露结局</td>
+</tr>
+<tr>
+<td>保存个人判断和协作证据</td>
+<td>已实现逐题初稿、修订理由、可见材料、小组成果和贡献记录</td>
+<td>跨学期学习变化分析尚未建设</td>
+</tr>
+<tr>
+<td>案例跨课复用与更新</td>
+<td>已实现案例版本、课堂快照、包导入导出及更新影响核对</td>
+<td>独立课程单元对象、课程模板与共建共享入口尚需扩展</td>
+</tr>
+<tr>
+<td>教师依据证据评价</td>
+<td>已实现逐题量规、反馈、可选四维总评和成绩发布</td>
+<td>任意可配置计分方案及正式教务成绩接口尚未建设</td>
+</tr>
+<tr>
+<td>师生与运行管理</td>
+<td>已实现账号管理、停用、重置密码、归档和数据库备份恢复工具</td>
+<td>名册批量导入、统一认证、校级教务对接尚未建设</td>
+</tr>
+<tr>
+<td>可直接使用的真实案例库</td>
+<td>有合成样板和素材库建设需求、候选线索文档</td>
+<td>大批经核对、可直接开课的真实案例包仍需持续采集和审核</td>
+</tr>
+<tr>
+<td>专业仿真和真实现场协同</td>
+<td>当前提供文本案例、阶段变化和固定六岗训练</td>
+<td>物理仿真、实时感知、复杂动态分支及真实应急指挥不在当前能力内</td>
+</tr>
+</tbody></table></div>
+<p>2026年10月28日在临时数据库中重新执行的51项自动化回归全部通过；此前本地浏览器走查覆盖了多种身份、流程和权限边界。真实模型效果、校园网多设备和真实班级的教学效果仍需分别验证。[7] 课堂组织是当前可开展的工作，案例内容建设和真实试课是后续投入的重点。</p>
+</section>
+<section class="section" id="section-9" aria-labelledby="section-9-title"><div class="section-head"><span class="section-number">09</span><h2 id="section-9-title">初次使用可以从哪里开始</h2></div><p>首次体验可从教师的“课程实践”进入，选内置已审核样板、选择学生、预览后发布，再用学生身份完成三道题，回到教师身份反馈并组织反思。这样能先理解课堂流程。</p>
+<p>教师准备自己的案例时，从“案例备课”进入，依次完成材料核对、分析、教学设计和独立审核。授课前优先确认三件事：学生能否依据当前材料完成每题；量规能否支持不同的合理方案；课堂中能否看出每个人独立判断及修订的过程。</p>
+<p>本机入口为 <a href="http://127.0.0.1:5186/">应急案例教研</a>。具体操作顺序和部署说明见 <a href="../README.md">系统README</a>。</p>
+</section>
+<section class="section" id="section-10" aria-labelledby="section-10-title"><div class="section-head"><span class="section-number">10</span><h2 id="section-10-title">需求与功能依据</h2></div><ol>
+<li><a href="../../%E5%AE%9E%E8%B7%B5%E6%95%99%E5%AD%A6-%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90.md">早期教学实践需求</a>：活动应急预案与实践教学的项目背景，属于早期设想，不能直接作为独立系统现状。</li>
+<li><a href="../../%E5%BA%94%E6%80%A5%E4%BA%8B%E4%BB%B6%E7%B3%BB%E7%BB%9F%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90/%E5%BA%94%E6%80%A5%E7%AE%A1%E7%90%86%E8%AF%BE%E7%A8%8B%E6%95%99%E5%AD%A6%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90%E9%9C%80%E6%B1%82%E8%AF%B4%E6%98%8E-20261015.md">应急管理课程教学与特殊案例分析需求说明</a>：2026年10月15日的建设目标、三种模式、师生流程、评价与验收要求，含10月16日独立系统关系修订。</li>
+<li><a href="../../%E6%96%87%E6%A1%A3/%E5%BA%94%E6%80%A5%E7%AE%A1%E7%90%86%E6%95%99%E5%AD%A6%E6%A1%88%E4%BE%8B%E4%B8%8E%E7%B4%A0%E6%9D%90%E5%BA%93%E9%9C%80%E6%B1%82%E8%AF%B4%E6%98%8E-20261016.md">应急管理教学案例与素材库需求说明</a>：案例内容建设的后续目标，数量、配额与效率指标属于需求。</li>
+<li><a href="../README.md">系统README</a>与<a href="./API%E7%BA%A6%E5%AE%9A.md">API约定</a>：当前身份、操作顺序、审核、课堂与版本规则。</li>
+<li><a href="../app/analysis.py">分析与任务转换实现</a>：规则整理、可选模型候选、预设任务转换及学生提示的实际边界。</li>
+<li><a href="../app/seed.py">内置合成样板</a>：两个阶段、三道题及样板的AI允许设置。</li>
+<li><a href="./%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md">流程验收记录</a>与<a href="../../%E6%96%87%E6%A1%A3/%E5%BA%94%E6%80%A5%E6%95%99%E5%AD%A6%E5%AE%9E%E8%B7%B5%E7%B3%BB%E7%BB%9F%E5%A4%8D%E6%A0%B8-20261016.md">2026年10月16日复核报告</a>：历史验证和修复记录；复核报告需结合其“修复状态”阅读，原问题段落描述的是修复前情况。</li>
+</ol>
+</section></article>
+<footer><span>由同名Markdown生成 · 可离线阅读 · 支持全文打印</span><a href="#top">返回顶部 ↑</a></footer>
+</main>
+<script>
+const sections=Array.from(document.querySelectorAll('.section'));
+const links=Array.from(document.querySelectorAll('[data-section]'));
+const search=document.getElementById('search');
+const clear=document.getElementById('clear');
+const info=document.getElementById('search-info');
+const texts=sections.map(s=>s.textContent.toLocaleLowerCase());
+function filter(){const q=search.value.trim().toLocaleLowerCase();let count=0;sections.forEach((s,i)=>{const show=!q||texts[i].includes(q);s.hidden=!show;links[i].hidden=!show;if(show)count++;});clear.disabled=!search.value;document.getElementById('empty').hidden=count!==0;info.textContent=q?'找到 '+count+' 个相关章节。':'全文共'+sections.length+'个章节，可用目录定位或搜索。';}
+function reset(){search.value='';filter();}
+search.addEventListener('input',filter);clear.addEventListener('click',()=>{reset();search.focus();});document.getElementById('reset').addEventListener('click',()=>{reset();search.focus();});
+function revealTarget(){const target=document.getElementById(location.hash.slice(1));if(target?.classList.contains('section')&&target.hidden){reset();target.scrollIntoView();}}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash)reset();}));
+window.addEventListener('hashchange',revealTarget);revealTarget();
+document.getElementById('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
