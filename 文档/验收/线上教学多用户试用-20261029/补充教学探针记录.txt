@@ -1,0 +1,51 @@
+/Users/zhou/Desktop/量子城市平台/代码/backend/.venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "date": "2026-10-29",
+  "scope": "local in-memory synthetic classroom",
+  "real_model_calls": 0,
+  "results": [
+    {
+      "id": "draft_projection",
+      "state": "draft",
+      "scenario_materials": "",
+      "dispatch_brief": {
+        "task": "组织资料核实、编制预案并分派任务",
+        "questions": "照明与通信资源有限时，应如何分配保障任务，依据什么提出恢复建议？",
+        "deliverable": "资源分配说明、替代联络方案、恢复条件与核验记录，以及任务分工与交接依据",
+        "criteria": "风险有依据，措施有触发条件，任务责任和升级路径清楚"
+      },
+      "all_brief_roles": [
+        "dispatch",
+        "plan_review",
+        "security",
+        "cleaning",
+        "acceptance",
+        "knowledge"
+      ]
+    },
+    {
+      "id": "model_unavailable_blocks_revision",
+      "advice_status": 503,
+      "advice_code": "MODEL_NOT_CONFIGURED",
+      "final_status": 409,
+      "final_code": "ADVICE_REQUIRED",
+      "change_published_config_status": 409,
+      "actual_model_requests": 0
+    },
+    {
+      "id": "existing_student_reuse",
+      "status": 409,
+      "code": "DUPLICATE_STUDENT",
+      "message": "账号或该岗位已存在，请使用独立账号",
+      "new_class_roster_after_attempt": 0
+    },
+    {
+      "id": "second_teacher_and_student_privacy",
+      "teacher_class_status": 403,
+      "teacher_learning_status": 403,
+      "student_teacher_evaluation_status": 403,
+      "other_students_learning_visible": 0
+    }
+  ]
+}

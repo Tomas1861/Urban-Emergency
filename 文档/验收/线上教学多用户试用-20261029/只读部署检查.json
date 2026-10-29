@@ -1,0 +1,222 @@
+{
+  "target": "http://111.231.140.123:8080",
+  "date": "2026-10-29",
+  "scope": "unauthenticated read-only deployment and shipped asset checks",
+  "requests": [
+    {
+      "label": "首页",
+      "path": "/",
+      "status": 200,
+      "elapsed_s": 0.026,
+      "headers": {
+        "Content-Length": "712",
+        "Content-Type": "text/html",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "b2a6fee859e782817c284912e4c6335b63333dbc6e29f336c04e03105b71c748"
+    },
+    {
+      "label": "健康接口",
+      "path": "/api/health",
+      "status": 200,
+      "elapsed_s": 0.026,
+      "headers": {
+        "Content-Length": "15",
+        "Content-Type": "application/json",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288"
+    },
+    {
+      "label": "登录路由",
+      "path": "/login",
+      "status": 200,
+      "elapsed_s": 0.023,
+      "headers": {
+        "Content-Length": "712",
+        "Content-Type": "text/html",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "b2a6fee859e782817c284912e4c6335b63333dbc6e29f336c04e03105b71c748"
+    },
+    {
+      "label": "教学路由",
+      "path": "/teaching",
+      "status": 200,
+      "elapsed_s": 0.027,
+      "headers": {
+        "Content-Length": "712",
+        "Content-Type": "text/html",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "b2a6fee859e782817c284912e4c6335b63333dbc6e29f336c04e03105b71c748"
+    },
+    {
+      "label": "未登录身份接口",
+      "path": "/api/auth/me",
+      "status": 401,
+      "elapsed_s": 0.03,
+      "headers": {
+        "Content-Length": "125",
+        "Content-Type": "application/json",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "6351eeb413882db55b13713ddc403e2ba8d7c98f3d57f5c115e154f996294398"
+    },
+    {
+      "label": "未登录课堂列表",
+      "path": "/api/teaching",
+      "status": 401,
+      "elapsed_s": 0.031,
+      "headers": {
+        "Content-Length": "125",
+        "Content-Type": "application/json",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "a598ef24402538b3e1a2216b62335fc198e0bd5c1fa55eda1a655450afcd27b7"
+    },
+    {
+      "label": "首页静态资源",
+      "path": "/assets/index-DvJTFMqP.js",
+      "status": 200,
+      "elapsed_s": 1.463,
+      "headers": {
+        "Content-Length": "1241621",
+        "Content-Type": "application/javascript",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "59b5d2bab6fb5741b65dbe9f36dd383933d495e6f7fed42e1e9b92d0b9b67185"
+    },
+    {
+      "label": "首页静态资源",
+      "path": "/assets/index-CLu-Y9a-.css",
+      "status": 200,
+      "elapsed_s": 0.299,
+      "headers": {
+        "Content-Length": "369773",
+        "Content-Type": "text/css",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "2b2f8678695ee1362712ea54fc764bc0fa3a76fe97040ce0b8beb41bfadae9bc"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/LoginView-DdKpJRGX.js",
+      "status": 200,
+      "elapsed_s": 1.03,
+      "headers": {
+        "Content-Length": "10361",
+        "Content-Type": "application/javascript",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "988342b9751cdac3927efe8b8ab608f945119d868773423e33d1a6a9d1c0d3b8"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/LoginView-ocXWX96t.css",
+      "status": 200,
+      "elapsed_s": 0.021,
+      "headers": {
+        "Content-Length": "13098",
+        "Content-Type": "text/css",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "f821b856cb0c97f5c6018ac94e4649a1a63bc2042e650527e991d637541a6e31"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/TeachingClassroomView-2GhQ0Tka.js",
+      "status": 200,
+      "elapsed_s": 0.045,
+      "headers": {
+        "Content-Length": "66627",
+        "Content-Type": "application/javascript",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "c4307ccda71c347878799745e01d756c42dba13b438235c342b824203c5b8da8"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/TeachingClassroomView-Dbz1quAw.css",
+      "status": 200,
+      "elapsed_s": 0.035,
+      "headers": {
+        "Content-Length": "39671",
+        "Content-Type": "text/css",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "d9101dd9884a4b63944aa1a492601810c2563b5936013e7bdfc898b0615e08b6"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/TeachingLearningPanel-DId9jDNu.css",
+      "status": 200,
+      "elapsed_s": 0.024,
+      "headers": {
+        "Content-Length": "1389",
+        "Content-Type": "text/css",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "59ba166d613eb9657c34325b96a6ac028c17024f8be65979afed85b933789d60"
+    },
+    {
+      "label": "教学相关静态资源",
+      "path": "/assets/TeachingLearningPanel-DYCsU83g.js",
+      "status": 200,
+      "elapsed_s": 0.022,
+      "headers": {
+        "Content-Length": "6428",
+        "Content-Type": "application/javascript",
+        "Last-Modified": "Wed, 28 Oct 2026 03:30:49 GMT",
+        "Server": "nginx/1.28.3 (Ubuntu)"
+      },
+      "sha256": "1287c487c509246b43afecbc98593630ebe05e3a42ecf7174ddaf324cf13ea54"
+    }
+  ],
+  "teaching_asset_names": [
+    "LoginView-DdKpJRGX.js",
+    "LoginView-ocXWX96t.css",
+    "TeachingClassroomView-2GhQ0Tka.js",
+    "TeachingClassroomView-Dbz1quAw.css",
+    "TeachingLearningPanel-DId9jDNu.css",
+    "TeachingLearningPanel-DYCsU83g.js"
+  ],
+  "other_assets": [
+    "AssistantPanel-8_Pro0Zm.css",
+    "AssistantPanel-hsZasguz.js",
+    "ConnectionErrorView-O5dtDGKX.js",
+    "DashboardView-6okNhGIH.js",
+    "DashboardView-CnE1xEiu.css",
+    "KnowledgeAdminView-Kr5b26Xw.js",
+    "LoginView-DdKpJRGX.js",
+    "LoginView-ocXWX96t.css",
+    "ShowcaseView-BdiitoxQ.js",
+    "ShowcaseView-ca_HedwK.css",
+    "StatusChip-Bw00An-6.js",
+    "TeachingClassroomView-2GhQ0Tka.js",
+    "TeachingClassroomView-Dbz1quAw.css",
+    "TeachingLearningPanel-DId9jDNu.css",
+    "TeachingLearningPanel-DYCsU83g.js",
+    "WorkbenchView-CZMp_v8R.js",
+    "_plugin-vue_export-helper-DlAUqK2U.js",
+    "a.css",
+    "e.css",
+    "events-C5eTLivU.js",
+    "f.css",
+    "l.css",
+    "n.css",
+    "u.css",
+    "workbench--cOUHmw3.css",
+    "workbench-CAyIX9aO.js"
+  ]
+}

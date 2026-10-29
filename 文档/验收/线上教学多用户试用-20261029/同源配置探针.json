@@ -1,0 +1,14 @@
+{
+  "method": "OPTIONS",
+  "path": "/api/teaching/batch",
+  "origin": "http://111.231.140.123:8080",
+  "status": 200,
+  "headers": {
+    "Access-Control-Allow-Credentials": "true",
+    "Access-Control-Allow-Headers": "content-type",
+    "Access-Control-Allow-Methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+    "Access-Control-Allow-Origin": "http://111.231.140.123:8080",
+    "Access-Control-Max-Age": "600"
+  },
+  "body": "OK"
+}

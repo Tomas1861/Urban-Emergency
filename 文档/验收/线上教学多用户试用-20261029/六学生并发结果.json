@@ -1,0 +1,47 @@
+{
+  "student_sessions": 6,
+  "parallel_login_status": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "parallel_initial_status": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "parallel_revision_status": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "duplicate_initial_status": 409,
+  "personal_records_each": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "teacher_record_count": 6,
+  "all_students_saw_paused": true,
+  "parallel_paused_revision_status": [
+    403,
+    403,
+    403,
+    403,
+    403,
+    403
+  ],
+  "real_model_calls": 0
+}

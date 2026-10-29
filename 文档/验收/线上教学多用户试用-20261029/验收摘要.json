@@ -1,0 +1,93 @@
+{
+  "date": "2026-10-29",
+  "target": "http://111.231.140.123:8080/",
+  "live_writes": 0,
+  "live_login_test": false,
+  "local_backend_tests": {
+    "passed": 17,
+    "failed": 0
+  },
+  "frontend_tests": {
+    "passed": 48,
+    "failed": 0
+  },
+  "browser_flow": {
+    "teacher": 1,
+    "student_contexts": 6,
+    "passed": true,
+    "model": "substitute"
+  },
+  "parallel_http": {
+    "student_sessions": 6,
+    "parallel_login_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "parallel_initial_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "parallel_revision_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "duplicate_initial_status": 409,
+    "personal_records_each": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "teacher_record_count": 6,
+    "all_students_saw_paused": true,
+    "parallel_paused_revision_status": [
+      403,
+      403,
+      403,
+      403,
+      403,
+      403
+    ],
+    "real_model_calls": 0
+  },
+  "findings": [
+    {
+      "id": "T01",
+      "severity": "P1",
+      "scope": "identical deployed frontend; local insecure-context browser reproduction",
+      "topic": "HTTP建课失败"
+    },
+    {
+      "id": "T02",
+      "severity": "P1",
+      "scope": "local API reproduction",
+      "topic": "模型不可用阻断修订"
+    },
+    {
+      "id": "T03",
+      "severity": "P2",
+      "scope": "local student API reproduction",
+      "topic": "未发布岗位题目提前返回"
+    },
+    {
+      "id": "T04",
+      "severity": "P2",
+      "scope": "local teacher API reproduction",
+      "topic": "新课不能复用已有学生"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-29",
+  "scope": "local isolated browser reproduction using shipped frontend",
+  "live_server_writes": 0,
+  "results": [
+    {
+      "label": "insecure_http",
+      "security": {
+        "secureContext": false,
+        "randomUUID": "undefined"
+      },
+      "create_requests": 0,
+      "message": "创建未完成，请检查连接后重试。",
+      "screenshot": "insecure_http.png"
+    },
+    {
+      "label": "trusted_loopback",
+      "security": {
+        "secureContext": true,
+        "randomUUID": "function"
+      },
+      "create_requests": 1,
+      "message": "已创建课堂，显示岗位与学生账号",
+      "screenshot": "trusted_loopback.png"
+    }
+  ]
+}
