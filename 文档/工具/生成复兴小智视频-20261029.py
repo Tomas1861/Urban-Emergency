@@ -435,6 +435,8 @@ def render_all(intro_only=False):
     if real_clips:
         for key in ['clips','perception_version','perception_ai_generated','perception_same_place_or_time','media_type']:
             manifest[key]=existing[key]
+    if 'production_request' in existing:
+        manifest['production_request']=existing['production_request']
     (OUT/'视频清单.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     package_outputs()
     print(json.dumps(manifest,ensure_ascii=False,indent=2),flush=True)
@@ -490,6 +492,13 @@ def package_outputs():
     if real_clips:
         for key in ['__CAM__','__CAM_POSTER__','__DRONE__','__DRONE_POSTER__']:
             public[key]+='?v='+manifest['perception_version']
+    request=manifest.get('production_request',{})
+    if request.get('legacy_clips_accepted') is False:
+        public_notice='<p class="note" style="padding:16px;border:1px solid #ad9054;color:#f3d9a2">最新要求：必须为复兴岛船台公园真实场景。下方外地实拍属于历史试片，已不作为本轮成果。<a href="slipway-review/index.html">查看船台公园真实参考、演练首帧与待生成镜头 →</a></p>'
+        local_notice=public_notice.replace('slipway-review/index.html','../船台公园真实场景视频-20261029/镜头与标注确认.html')
+        template=template.replace('</header>','</header>__LATEST_NOTICE__').replace('实拍动态演示素材','历史外地试片 · 不符合当前场景要求')
+        public['__LATEST_NOTICE__']=public_notice
+        local['__LATEST_NOTICE__']=local_notice
     for target,mapping in [(OUT/'视频预览.html',local),(PUBLIC/'index.html',public)]:
         content=template
         for key,value in mapping.items():content=content.replace(key,value)

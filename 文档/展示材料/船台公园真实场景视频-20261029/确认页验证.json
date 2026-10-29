@@ -1,0 +1,188 @@
+[
+  {
+    "viewport": "desktop",
+    "cases": 5,
+    "shots": 6,
+    "loadedImages": 7,
+    "bounds": [
+      {
+        "label": "安全帽 / Helmet · SIM-P01 · DEMO 0.97",
+        "x": 460,
+        "y": 561.2529296875,
+        "width": 342.87603759765625,
+        "height": 22.49648094177246,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "未戴安全帽 / No helmet · SIM-P02 · DEMO 0.94",
+        "x": 743,
+        "y": 526.2529296875,
+        "width": 414.3492431640625,
+        "height": 22.49648094177246,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "违规堆放 / Obstruction · SIM-O01 · DEMO 0.92",
+        "x": 305,
+        "y": 658.7532958984375,
+        "width": 444.42266845703125,
+        "height": 26.245895385742188,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "人员闯入 / Intrusion · SIM-P03 · DEMO 0.93",
+        "x": 865.9999389648438,
+        "y": 591.2529296875,
+        "width": 380.5263977050781,
+        "height": 22.49648094177246,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "烟雾 / Smoke · SIM-F01 · DEMO 0.91",
+        "x": 570,
+        "y": 462.2528991699219,
+        "width": 316.7277526855469,
+        "height": 22.49648094177246,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "火焰 / Flame · DEMO 0.95",
+        "x": 615,
+        "y": 760.2529296875,
+        "width": 224.10557556152344,
+        "height": 22.49648094177246,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "异常火源 / ABNORMAL FIRE SOURCE · 演练",
+        "x": 47,
+        "y": 112.5035171508789,
+        "width": 438.6813659667969,
+        "height": 27.495698928833008,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "聚集线索 / Gathering · SIM-G01 · Count 12*",
+        "x": 565,
+        "y": 743.94482421875,
+        "width": 375.2983093261719,
+        "height": 23.138471603393555,
+        "canvasWidth": 1672,
+        "canvasHeight": 941,
+        "inside": true
+      }
+    ],
+    "toggleWorks": true,
+    "navigationWorks": true,
+    "horizontalOverflow": false,
+    "videosGenerated": 0,
+    "pageErrors": []
+  },
+  {
+    "viewport": "mobile",
+    "cases": 5,
+    "shots": 6,
+    "loadedImages": 7,
+    "bounds": [
+      {
+        "label": "安全帽 / Helmet · SIM-P01 · DEMO 0.97",
+        "x": 460,
+        "y": 558.6067504882812,
+        "width": 342.6258239746094,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "未戴安全帽 / No helmet · SIM-P02 · DEMO 0.94",
+        "x": 743,
+        "y": 523.6067504882812,
+        "width": 414.0257873535156,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "违规堆放 / Obstruction · SIM-O01 · DEMO 0.92",
+        "x": 305,
+        "y": 658.6067504882812,
+        "width": 444.3773498535156,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "人员闯入 / Intrusion · SIM-P03 · DEMO 0.93",
+        "x": 866,
+        "y": 588.6067504882812,
+        "width": 380.2645263671875,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "烟雾 / Smoke · SIM-F01 · DEMO 0.91",
+        "x": 570,
+        "y": 459.6067810058594,
+        "width": 316.4859924316406,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "火焰 / Flame · DEMO 0.95",
+        "x": 615,
+        "y": 757.6067504882812,
+        "width": 223.96029663085938,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "异常火源 / ABNORMAL FIRE SOURCE · 演练",
+        "x": 47,
+        "y": 113.60677337646484,
+        "width": 438.29364013671875,
+        "height": 25.67186737060547,
+        "canvasWidth": 1536,
+        "canvasHeight": 1024,
+        "inside": true
+      },
+      {
+        "label": "聚集线索 / Gathering · SIM-G01 · Count 12*",
+        "x": 565,
+        "y": 744.34033203125,
+        "width": 374.79644775390625,
+        "height": 23.324554443359375,
+        "canvasWidth": 1672,
+        "canvasHeight": 941,
+        "inside": true
+      }
+    ],
+    "toggleWorks": true,
+    "navigationWorks": true,
+    "horizontalOverflow": false,
+    "videosGenerated": 0,
+    "pageErrors": []
+  }
+]

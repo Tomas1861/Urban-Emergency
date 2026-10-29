@@ -319,5 +319,11 @@
   "real_device_connection": false,
   "perception_version": "real-motion-v3",
   "perception_ai_generated": false,
-  "perception_same_place_or_time": false
+  "perception_same_place_or_time": false,
+  "production_request": {
+    "location": "复兴岛船台公园",
+    "status": "first_frames_ready_videos_not_generated",
+    "legacy_clips_accepted": false,
+    "review": "slipway-review/index.html"
+  }
 }

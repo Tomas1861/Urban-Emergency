@@ -1,0 +1,282 @@
+{
+  "date": "2026-10-29",
+  "location": "复兴岛船台公园 / Fuxing Island Slipway Park, Shanghai",
+  "status": "first_frames_and_HUD_drafts_ready__videos_not_generated",
+  "video_generation_calls": 0,
+  "sora_api": {
+    "status": "retired",
+    "shutdown_date": "2026-09-24",
+    "source": "https://developers.openai.com/api/docs/deprecations"
+  },
+  "browser_attempt": "Sora navigation timed out; existing video-page access timed out; native Chrome actions interrupted by concurrent user activity",
+  "synthetic_first_frames": 4,
+  "not_actual_incidents": true,
+  "algorithm_running": false,
+  "confidence_scores": "illustrative preset values, not measured",
+  "location_coordinates": "not invented; place-name positioning only until verified camera coordinates exist",
+  "sources": [
+    {
+      "title": "上海市规划资源局：在复兴岛船台公园赴一场塔吊下的聚会",
+      "date": "2025-10-04",
+      "url": "https://ghzyj.sh.gov.cn/tpxw/20251013/80218cdb29af4960926c98bf44b6edd6.html",
+      "local": "参考/船台公园-官方照片02.jpg",
+      "role": "地面位置和吊机几何参考，原图人物不是成片人物",
+      "sha256": "c278426675f316cca0d8b15be0e2887b968769d2d307e581a85ba60e4c7da71c"
+    },
+    {
+      "title": "上海市政府视频：2025上海城市空间艺术季下月开幕，复兴岛船台公园将正式亮相",
+      "date": "2025-08-28",
+      "url": "https://service.shanghai.gov.cn/SHVideoJyh/newvideoshow.aspx?id=866ECC477E182EE8",
+      "local": "参考/船台公园-航拍参考18秒.jpg",
+      "role": "18秒真实航拍参考；报道内另有方案效果图，不得当实拍使用",
+      "sha256": "266492030c4ba833ef393c625fb05fb67804a305450e597ec771cc8a96534dbd"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "camera": "Fixed CCTV",
+      "film": "地面感知",
+      "trim_s": 8,
+      "frame": "地面作业区-安全帽与堆放.png",
+      "risk": "安全帽 / Helmet",
+      "action": "A locked fixed camera observes two high-visibility maintenance workers inside a clearly delimited temporary work area. One wears a yellow helmet; the other does not. They make small natural working movements. Visitors outside the work area are not required to wear helmets. Keep head positions clear and anatomically stable.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: A locked fixed camera observes two high-visibility maintenance workers inside a clearly delimited temporary work area. One wears a yellow helmet; the other does not. They make small natural working movements. Visitors outside the work area are not required to wear helmets. Keep head positions clear and anatomically stable."
+    },
+    {
+      "id": "C02",
+      "camera": "Fixed CCTV",
+      "film": "地面感知",
+      "trim_s": 6,
+      "frame": "地面作业区-安全帽与堆放.png",
+      "risk": "违规堆放 / Walkway obstruction",
+      "action": "Keep the fixed viewpoint. A worker moves a small carton at the materials staging edge; pallets and cartons partly encroach onto the designated pedestrian clearance. Keep the remainder of the walkway and temporary barriers visible. Do not label ordinary public artwork or the historic cranes as stacked materials.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: Keep the fixed viewpoint. A worker moves a small carton at the materials staging edge; pallets and cartons partly encroach onto the designated pedestrian clearance. Keep the remainder of the walkway and temporary barriers visible. Do not label ordinary public artwork or the historic cranes as stacked materials."
+    },
+    {
+      "id": "C03",
+      "camera": "PTZ patrol",
+      "film": "地面感知",
+      "trim_s": 6,
+      "frame": "地面作业区-人员越界.png",
+      "risk": "人员闯入 / Restricted-zone intrusion",
+      "action": "An anonymous adult walks through the right-side gap in a temporary maintenance barrier into the marked work zone. Use a slow, restrained PTZ turn to keep the person in frame. The trajectory must cross the actual visible zone boundary; no jumping, teleportation or arbitrary red boxes on normal visitors.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: An anonymous adult walks through the right-side gap in a temporary maintenance barrier into the marked work zone. Use a slow, restrained PTZ turn to keep the person in frame. The trajectory must cross the actual visible zone boundary; no jumping, teleportation or arbitrary red boxes on normal visitors."
+    },
+    {
+      "id": "D01",
+      "camera": "Drone establishing",
+      "film": "空地巡查",
+      "trim_s": 8,
+      "frame": "船台区域-航拍聚集.png",
+      "risk": "场地核对 / Site context",
+      "action": "A short physically plausible lateral drone translation reveals the existing slipway and crane relationships against the Huangpu River. Foreground and background must exhibit different parallax. Existing cranes remain rigid and stationary; the camera does not pass through structures. Do not add a risk box simply to fill the shot.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: A short physically plausible lateral drone translation reveals the existing slipway and crane relationships against the Huangpu River. Foreground and background must exhibit different parallax. Existing cranes remain rigid and stationary; the camera does not pass through structures. Do not add a risk box simply to fill the shot."
+    },
+    {
+      "id": "D02",
+      "camera": "Drone inspection",
+      "film": "空地巡查",
+      "trim_s": 6,
+      "frame": "船台区域-航拍聚集.png",
+      "risk": "人群聚集 / Crowd gathering",
+      "action": "Maintain a stable low-motion oblique drone view. The small synthetic group in the open paved area shifts naturally, with distinct non-duplicated bodies and no identifiable faces. Make the cluster visually separable from background structures. A crowd label and count will be added only after the visible people are manually checked; do not infer a dangerous density from the count alone.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: Maintain a stable low-motion oblique drone view. The small synthetic group in the open paved area shifts naturally, with distinct non-duplicated bodies and no identifiable faces. Make the cluster visually separable from background structures. A crowd label and count will be added only after the visible people are manually checked; do not infer a dangerous density from the count alone."
+    },
+    {
+      "id": "H01",
+      "camera": "Handheld inspection",
+      "film": "空地巡查",
+      "trim_s": 6,
+      "frame": "地面作业区-异常火源.png",
+      "risk": "异常火源 / Abnormal fire source",
+      "action": "A handheld inspector records the localized smouldering carton from a safe separation, with slight natural hand motion. A small orange flame changes shape and a thin irregular grey smoke plume rises and disperses. Keep the real crane and background layout intact. No explosion, injuries, widespread fire or damage to historic structures.",
+      "native_request_s": 8,
+      "status": "first_frame_ready_video_not_generated",
+      "prompt": "Fuxing Island Slipway Park, Shanghai, the exact verified location in the supplied first frame. Preserve the actual crane geometry, ladder, slipways, paved paths, warehouses, shoreline and background relationships. Do not replace the location with a generic industrial park. Do not invent dry-dock basins where the reference only shows slipways. Daylight, clear visibility, neutral surveillance-camera realism, mild compression and lens distortion; no cinematic grade, science-fiction or cartoon look. All people must be synthetic or anonymous rear/distant views. All risks are fictional safety-training scenarios. Produce one physically continuous shot with actual changing body positions, leaves, smoke/flames or flight parallax as appropriate; never a still-image pan or digital zoom masquerading as motion. Do not generate text, boxes, tracking IDs, scores or HUD: add those later as a separate accurate layer. Do not change historic structures or show actual park damage.\n\nShot: A handheld inspector records the localized smouldering carton from a safe separation, with slight natural hand motion. A small orange flame changes shape and a thin irregular grey smoke plume rises and disperses. Keep the real crane and background layout intact. No explosion, injuries, widespread fire or damage to historic structures."
+    }
+  ],
+  "cases": [
+    {
+      "id": "helmet",
+      "title": "安全帽",
+      "en": "Helmet compliance",
+      "frame": "地面作业区-安全帽与堆放.png",
+      "camera": "SIM-C01",
+      "size": [
+        1536,
+        1024
+      ],
+      "color": "#4dd68a",
+      "boxes": [
+        [
+          490,
+          594,
+          650,
+          950,
+          "安全帽 / Helmet · SIM-P01 · DEMO 0.97",
+          "#4dd68a"
+        ],
+        [
+          773,
+          591,
+          898,
+          950,
+          "未戴安全帽 / No helmet · SIM-P02 · DEMO 0.94",
+          "#ff6969"
+        ]
+      ],
+      "note": "只对临时检修作业区内的两名作业人员演示PPE判断，普通游客不标为违规。"
+    },
+    {
+      "id": "stack",
+      "title": "违规堆放",
+      "en": "Walkway obstruction",
+      "frame": "地面作业区-安全帽与堆放.png",
+      "camera": "SIM-C02",
+      "size": [
+        1536,
+        1024
+      ],
+      "color": "#f1bd59",
+      "polygon": [
+        [
+          316,
+          750
+        ],
+        [
+          718,
+          700
+        ],
+        [
+          1073,
+          781
+        ],
+        [
+          1004,
+          949
+        ],
+        [
+          331,
+          946
+        ]
+      ],
+      "note": "多边形仅为首帧标注草稿；成片需核定通道边界和材料实际占用，不能框住雕塑或吊机。"
+    },
+    {
+      "id": "intrusion",
+      "title": "人员闯入",
+      "en": "Restricted-zone intrusion",
+      "frame": "地面作业区-人员越界.png",
+      "camera": "SIM-C03",
+      "size": [
+        1536,
+        1024
+      ],
+      "color": "#ff6969",
+      "boxes": [
+        [
+          1067,
+          624,
+          1201,
+          950,
+          "人员闯入 / Intrusion · SIM-P03 · DEMO 0.93",
+          "#ff6969"
+        ]
+      ],
+      "trail": [
+        [
+          1341,
+          991
+        ],
+        [
+          1290,
+          975
+        ],
+        [
+          1244,
+          956
+        ],
+        [
+          1193,
+          938
+        ],
+        [
+          1143,
+          924
+        ]
+      ],
+      "note": "轨迹是越界方向的设计草稿，不是实际追踪结果；视频生成后按真实身体位置与边界逐帧重标。"
+    },
+    {
+      "id": "fire",
+      "title": "异常火源",
+      "en": "Abnormal fire source",
+      "frame": "地面作业区-异常火源.png",
+      "camera": "SIM-H01",
+      "size": [
+        1536,
+        1024
+      ],
+      "color": "#ff6969",
+      "boxes": [
+        [
+          600,
+          495,
+          753,
+          948,
+          "烟雾 / Smoke · SIM-F01 · DEMO 0.91",
+          "#ff6969"
+        ],
+        [
+          645,
+          825,
+          737,
+          908,
+          "火焰 / Flame · DEMO 0.95",
+          "#ff6969"
+        ]
+      ],
+      "alert": "异常火源 / ABNORMAL FIRE SOURCE · 演练",
+      "note": "纸箱火源及烟雾均为合成演练内容，不是园区实际事故；标注范围要随真实生成的烟火形态调整。"
+    },
+    {
+      "id": "crowd",
+      "title": "人群聚集",
+      "en": "Crowd gathering",
+      "frame": "船台区域-航拍聚集.png",
+      "camera": "SIM-D02",
+      "size": [
+        1672,
+        941
+      ],
+      "color": "#65d9ee",
+      "boxes": [
+        [
+          595,
+          777,
+          779,
+          876,
+          "聚集线索 / Gathering · SIM-G01 · Count 12*",
+          "#65d9ee"
+        ]
+      ],
+      "note": "*12为界面数量占位示例，并非检测统计。成片须逐帧核对人数；低分辨率航拍不做安全帽判断。"
+    }
+  ],
+  "comparison": {
+    "A": "用户整段提示词直接生成：尚未执行",
+    "B": "真实参考帧约束、分镜生成、后期标注：首帧已完成，动态生成待执行",
+    "quality_winner": "尚不能判断；未取得两组动态成片"
+  }
+}

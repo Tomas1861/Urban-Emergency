@@ -1,0 +1,24 @@
+[
+  {
+    "viewport": "desktop",
+    "cases": 5,
+    "shots": 6,
+    "loadedImages": 7,
+    "toggleWorks": true,
+    "navigationWorks": true,
+    "horizontalOverflow": false,
+    "videosGenerated": 0,
+    "pageErrors": []
+  },
+  {
+    "viewport": "mobile",
+    "cases": 5,
+    "shots": 6,
+    "loadedImages": 7,
+    "toggleWorks": true,
+    "navigationWorks": true,
+    "horizontalOverflow": false,
+    "videosGenerated": 0,
+    "pageErrors": []
+  }
+]

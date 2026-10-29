@@ -22,5 +22,7 @@
     "camera": "206d4e14b18522f861a25d4eeff0f647e824face27dc02bce093ea4becea2cb0",
     "drone": "b3a99eef7a753e029dee6e0d581904018ff3ef0b3bae15c8322b789dca58e8cc",
     "introduction": "a1646c1e7bc6ddba670c764cd3751ed6b9605c5fc8527716563291fde9d46a59"
-  }
+  },
+  "meets_current_location_requirement": false,
+  "release_status": "historical_v3_package_superseded_by_slipway_only_requirement"
 }
