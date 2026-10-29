@@ -1,0 +1,64 @@
+{
+  "version": "real-motion-v3",
+  "videos": [
+    {
+      "kind": "camera",
+      "title": "固定视角 · 真实降雨",
+      "output": "固定摄像头-实拍降雨演示.mp4",
+      "author": "MYKHAILO MYHOVYCH",
+      "page": "https://www.pexels.com/video/heavy-rain-in-town-13302732/",
+      "download": "https://videos.pexels.com/video-files/13302732/13302732-hd_1920_1080_30fps.mp4",
+      "start_s": 4.0,
+      "duration_s": 20.0,
+      "description": "固定视角；真实雨幕、树叶随风摆动、湿润道路与车辆通行。不是安防设备采集。",
+      "source_sha256": "abd1efb7e9bd2f38c797daf6778eaa6f85247a3660a6e5e72d419dd49f89645e",
+      "source_bytes": 23090312,
+      "clean_file": "素材/实拍/camera-连续20秒.mp4",
+      "output_sha256": "206d4e14b18522f861a25d4eeff0f647e824face27dc02bce093ea4becea2cb0",
+      "bytes": 15418816,
+      "frames": 500,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 25,
+      "playback_speed": 1.0,
+      "artificial_motion": false,
+      "repeated_frames_to_extend_duration": false,
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "inspected_on": "2026-10-29"
+    },
+    {
+      "kind": "drone",
+      "title": "无人机 · 连续飞行",
+      "output": "无人机巡查-实拍飞行演示.mp4",
+      "author": "Boyan Minchev",
+      "page": "https://www.pexels.com/video/drone-aerial-view-of-riverside-park-and-cityscape-28916542/",
+      "download": "https://videos.pexels.com/video-files/28916542/12515589_3840_2160_60fps.mp4",
+      "start_s": 5.0,
+      "duration_s": 20.0,
+      "description": "无人机从近景连续拉远、上升，呈现滨水公园、岸线与城镇；保留真实视差。",
+      "source_sha256": "ca383eebe58413091bd2b2dfe27cea751f2fc5eb99245b24911535bfcd9c93a5",
+      "source_bytes": 312119413,
+      "clean_file": "素材/实拍/drone-连续20秒.mp4",
+      "output_sha256": "b3a99eef7a753e029dee6e0d581904018ff3ef0b3bae15c8322b789dca58e8cc",
+      "bytes": 13851901,
+      "frames": 500,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 25,
+      "playback_speed": 1.0,
+      "artificial_motion": false,
+      "repeated_frames_to_extend_duration": false,
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "inspected_on": "2026-10-29"
+    }
+  ],
+  "same_place_or_time": false,
+  "local_live_camera_connection": false,
+  "ai_generated_footage": false
+}

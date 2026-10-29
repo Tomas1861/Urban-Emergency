@@ -384,8 +384,13 @@ def voice_tracks():
 def preview():
     previews=OUT/'分镜预览';previews.mkdir(exist_ok=True)
     for i,s in enumerate(SCENES):scene_frame(i,4,10).save(previews/f'{i+1:02}-{s["kind"]}.jpg',quality=92)
-    perception_frame('camera',10).save(previews/'摄像头预览.jpg',quality=92)
-    perception_frame('drone',10).save(previews/'无人机预览.jpg',quality=92)
+    manifest=json.loads((OUT/'视频清单.json').read_text()) if (OUT/'视频清单.json').exists() else {}
+    if manifest.get('perception_version')=='real-motion-v3':
+        for kind,label in [('camera','摄像头'),('drone','无人机')]:
+            Image.open(OUT/(kind+'-poster.jpg')).convert('RGB').save(previews/(label+'预览.jpg'),quality=92)
+    else:
+        perception_frame('camera',10).save(previews/'摄像头预览.jpg',quality=92)
+        perception_frame('drone',10).save(previews/'无人机预览.jpg',quality=92)
     contact=Image.new('RGB',(1440,810),'#061522')
     for i,s in enumerate(SCENES):
         img=scene_frame(i,4,10).resize((480,270),Image.Resampling.LANCZOS)
@@ -398,10 +403,13 @@ def preview():
 
 def render_all(intro_only=False):
     preview()
+    existing=json.loads((OUT/'视频清单.json').read_text()) if (OUT/'视频清单.json').exists() else {}
+    real_clips=existing.get('perception_version')=='real-motion-v3'
     clips=[]
-    for kind,name in [('camera','固定摄像头-仿真演示.mp4'),('drone','无人机巡查-仿真演示.mp4')]:
+    names=[(kind,s['file']) for kind,s in zip(['camera','drone'],existing['clips'])] if real_clips else [('camera','固定摄像头-仿真演示.mp4'),('drone','无人机巡查-仿真演示.mp4')]
+    for kind,name in names:
         target=OUT/name
-        if not intro_only:
+        if not intro_only and not real_clips:
             encode(target,20,lambda t,k=kind:perception_frame(k,t))
             perception_frame(kind,10).save(OUT/(kind+'-poster.jpg'),quality=92)
         if not target.exists():raise RuntimeError('感知短片不存在，请先完整渲染')
@@ -419,11 +427,14 @@ def render_all(intro_only=False):
     intro=OUT/'复兴小智-应急决策与教学仿真介绍.mp4'
     subprocess.run([FFMPEG,'-y','-hide_banner','-loglevel','error','-i',str(silent),'-i',str(audio),'-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',str(intro)],check=True)
     PUBLIC.mkdir(exist_ok=True)
-    mapping={'固定摄像头-仿真演示.mp4':'perception-camera-demo.mp4','无人机巡查-仿真演示.mp4':'perception-drone-demo.mp4'}
+    mapping={clips[0].name:'perception-camera-demo.mp4',clips[1].name:'perception-drone-demo.mp4'}
     for src in clips:shutil.copy2(src,PUBLIC/mapping[src.name])
     for kind in ['camera','drone']:shutil.copy2(OUT/(kind+'-poster.jpg'),PUBLIC/('perception-'+kind+'-poster.jpg'))
     scene_frame(0,4,tracks[0][1],False).save(OUT/'系统介绍封面.jpg',quality=94)
     manifest=dict(date='2026-10-29',resolution=[W,H],fps=FPS,clips=[dict(file=x.name,duration_s=20,frames=FPS*20,bytes=x.stat().st_size) for x in clips],introduction=dict(file=intro.name,duration_s=total,bytes=intro.stat().st_size,voice=VOICE,voice_rate=NARRATION['rate'],voice_pitch=NARRATION['pitch'],voice_version=NARRATION['version'],synthetic_voice=True,voice_provider=NARRATION['provider']),scenes=[dict(index=i+1,start_s=round(starts[i],3),duration_s=d,title=SCENES[i]['title'],voice=SCENES[i]['voice']) for i,(_,d) in enumerate(tracks)],captions=NARRATION['captions'],media_type='AI-generated scene plates with locally rendered motion graphics; not real camera/drone footage',real_device_connection=False)
+    if real_clips:
+        for key in ['clips','perception_version','perception_ai_generated','perception_same_place_or_time','media_type']:
+            manifest[key]=existing[key]
     (OUT/'视频清单.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     package_outputs()
     print(json.dumps(manifest,ensure_ascii=False,indent=2),flush=True)
@@ -464,10 +475,21 @@ def package_outputs():
     duration_label=f'{seconds//60:02}:{seconds%60:02}'
     template=template.replace('01:40 · 1920 × 1080 · 中文合成旁白与字幕',duration_label+' · 1920 × 1080 · 普通话专业播报男声（合成）与字幕')
     template=template.replace('本地动画版本 · 旁白为合成语音','播报配音修订版 · 旁白为神经合成语音')
+    real_clips=manifest.get('perception_version')=='real-motion-v3'
+    if real_clips:
+        template=template.replace('AI合成场景、动态框架与流程动画。摄像头、无人机画面为仿真演示，非复兴岛实拍；真实设备与视觉识别尚未接入。','介绍片使用AI场景与流程动画；下方两段短片已换成外部实拍动态素材。两段来源于不同地点和时间，均非复兴岛实时采集。')
+        template=template.replace('<h2>感知页面演示素材</h2>','<h2 id="perception-clips">实拍动态演示素材</h2>').replace('固定摄像头 通道观察','固定视角 真实降雨').replace('无人机 园区巡查','无人机 连续飞行')
+        template=template.replace('20秒 · 固定机位、雨后通道、预设观察区域与人工核查提示。','20秒连续实拍 · 真实雨幕、树叶摆动与湿路车辆通行，保留原速；固定视角拍摄，非安防设备录制。')
+        template=template.replace('20秒 · 镜头推进、园区与岸线关联、预设巡查路径。','20秒连续实拍 · 无人机真实拉远、上升，展现公园与岸线视差，保留原速。')
+        credits='<p class="note">实拍素材：<a href="https://www.pexels.com/video/heavy-rain-in-town-13302732/" target="_blank" rel="noopener noreferrer">MYKHAILO MYHOVYCH / Pexels（降雨）</a> · <a href="https://www.pexels.com/video/drone-aerial-view-of-riverside-park-and-cityscape-28916542/" target="_blank" rel="noopener noreferrer">Boyan Minchev / Pexels（航拍）</a> · <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels使用许可</a>。实拍素材仅用于独立演示，不代表同一场事件、当地风险或实时设备接入。</p>'
+        template=template.replace('<details>',credits+'<details>')
     common={'__CHAPTERS__':chapters,'__TRANSCRIPT__':transcript}
-    local={**common,'__INTRO__':manifest['introduction']['file'],'__INTRO_POSTER__':'系统介绍封面.jpg','__CAPTIONS__':'系统介绍字幕.vtt','__CAM__':'固定摄像头-仿真演示.mp4','__CAM_POSTER__':'camera-poster.jpg','__DRONE__':'无人机巡查-仿真演示.mp4','__DRONE_POSTER__':'drone-poster.jpg'}
+    local={**common,'__INTRO__':manifest['introduction']['file'],'__INTRO_POSTER__':'系统介绍封面.jpg','__CAPTIONS__':'系统介绍字幕.vtt','__CAM__':manifest['clips'][0]['file'],'__CAM_POSTER__':'camera-poster.jpg','__DRONE__':manifest['clips'][1]['file'],'__DRONE_POSTER__':'drone-poster.jpg'}
     revision=manifest['introduction'].get('voice_version','v1')
     public={**common,'__INTRO__':'fuxing-system-introduction.mp4?v='+revision,'__INTRO_POSTER__':'fuxing-introduction-poster.jpg','__CAPTIONS__':'fuxing-introduction.vtt?v='+revision,'__CAM__':'perception-camera-demo.mp4','__CAM_POSTER__':'perception-camera-poster.jpg','__DRONE__':'perception-drone-demo.mp4','__DRONE_POSTER__':'perception-drone-poster.jpg'}
+    if real_clips:
+        for key in ['__CAM__','__CAM_POSTER__','__DRONE__','__DRONE_POSTER__']:
+            public[key]+='?v='+manifest['perception_version']
     for target,mapping in [(OUT/'视频预览.html',local),(PUBLIC/'index.html',public)]:
         content=template
         for key,value in mapping.items():content=content.replace(key,value)

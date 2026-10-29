@@ -22,71 +22,90 @@
       }
     ],
     "voice_version": "broadcast-v2",
+    "perception_version": "real-motion-v3",
+    "perception_checks": [
+      {
+        "source": "http://127.0.0.1:5173/videos/perception-camera-demo.mp4?v=real-motion-v3",
+        "time": 5.2549,
+        "width": 1920,
+        "height": 1080,
+        "frames": 135,
+        "error": null
+      },
+      {
+        "source": "http://127.0.0.1:5173/videos/perception-drone-demo.mp4?v=real-motion-v3",
+        "time": 5.258,
+        "width": 1920,
+        "height": 1080,
+        "frames": 135,
+        "error": null
+      }
+    ],
     "chapter_seek": true,
     "chapter_count": 9,
     "chapter_checks": [
       {
         "chapter": 1,
-        "time": 0.166053,
+        "time": 0.161312,
         "muted": false,
         "volume": 1,
         "decodedFrames": 9
       },
       {
         "chapter": 2,
-        "time": 14.370759,
+        "time": 14.365714,
         "muted": false,
         "volume": 1,
         "decodedFrames": 123
       },
       {
         "chapter": 3,
-        "time": 26.718519,
+        "time": 26.718941,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 189
+        "decodedFrames": 190
       },
       {
         "chapter": 4,
-        "time": 40.881752,
+        "time": 40.886863,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 301
+        "decodedFrames": 302
       },
       {
         "chapter": 5,
-        "time": 54.159405,
+        "time": 54.157407,
         "muted": false,
         "volume": 1,
         "decodedFrames": 391
       },
       {
         "chapter": 6,
-        "time": 68.558937,
+        "time": 68.565447,
         "muted": false,
         "volume": 1,
         "decodedFrames": 591
       },
       {
         "chapter": 7,
-        "time": 81.647582,
+        "time": 81.640532,
         "muted": false,
         "volume": 1,
         "decodedFrames": 676
       },
       {
         "chapter": 8,
-        "time": 97.12867,
+        "time": 97.120227,
         "muted": false,
         "volume": 1,
         "decodedFrames": 898
       },
       {
         "chapter": 9,
-        "time": 110.603884,
+        "time": 110.596522,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 993
+        "decodedFrames": 992
       }
     ],
     "horizontal_overflow": false,
@@ -115,71 +134,90 @@
       }
     ],
     "voice_version": "broadcast-v2",
+    "perception_version": "real-motion-v3",
+    "perception_checks": [
+      {
+        "source": "http://127.0.0.1:5173/videos/perception-camera-demo.mp4?v=real-motion-v3",
+        "time": 5.2559,
+        "width": 1920,
+        "height": 1080,
+        "frames": 135,
+        "error": null
+      },
+      {
+        "source": "http://127.0.0.1:5173/videos/perception-drone-demo.mp4?v=real-motion-v3",
+        "time": 5.2574,
+        "width": 1920,
+        "height": 1080,
+        "frames": 134,
+        "error": null
+      }
+    ],
     "chapter_seek": true,
     "chapter_count": 9,
     "chapter_checks": [
       {
         "chapter": 1,
-        "time": 0.157628,
+        "time": 0.168245,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 8
+        "decodedFrames": 9
       },
       {
         "chapter": 2,
-        "time": 14.365017,
+        "time": 14.358105,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 121
+        "decodedFrames": 122
       },
       {
         "chapter": 3,
-        "time": 26.718023,
+        "time": 26.729889,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 187
+        "decodedFrames": 189
       },
       {
         "chapter": 4,
-        "time": 40.882797,
+        "time": 40.877808,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 299
+        "decodedFrames": 301
       },
       {
         "chapter": 5,
-        "time": 54.157803,
+        "time": 54.153017,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 388
+        "decodedFrames": 390
       },
       {
         "chapter": 6,
-        "time": 68.557897,
+        "time": 68.559659,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 587
+        "decodedFrames": 590
       },
       {
         "chapter": 7,
-        "time": 81.646324,
+        "time": 81.635877,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 672
+        "decodedFrames": 674
       },
       {
         "chapter": 8,
-        "time": 97.125674,
+        "time": 97.11485,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 894
+        "decodedFrames": 895
       },
       {
         "chapter": 9,
-        "time": 110.60279,
+        "time": 110.606983,
         "muted": false,
         "volume": 1,
-        "decodedFrames": 989
+        "decodedFrames": 990
       }
     ],
     "horizontal_overflow": false,

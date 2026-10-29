@@ -1,7 +1,7 @@
 {
   "zip": "复兴小智前端视频更新包-20261029.zip",
-  "bytes": 34796080,
-  "sha256": "b616a1e7d77bea2de05dc1c230b261ebeb8b97698c412c741816acf7bc85736e",
+  "bytes": 55951769,
+  "sha256": "97d92070556c87f12542cd00a11c59da909f50974ca82e7c07ed7f14143455f1",
   "files": 41,
   "required_files": [
     "index.html",
@@ -11,9 +11,16 @@
     "videos/fuxing-system-introduction.mp4"
   ],
   "voice_version": "broadcast-v2",
+  "perception_version": "real-motion-v3",
   "duration_s": 125.8,
   "deployed_to_remote": false,
   "source": "current working tree production frontend build",
   "crc_check": true,
-  "packaged_video_matches_delivery": true
+  "packaged_videos_match_delivery": true,
+  "compatible_old_filenames_match": true,
+  "video_sha256": {
+    "camera": "206d4e14b18522f861a25d4eeff0f647e824face27dc02bce093ea4becea2cb0",
+    "drone": "b3a99eef7a753e029dee6e0d581904018ff3ef0b3bae15c8322b789dca58e8cc",
+    "introduction": "a1646c1e7bc6ddba670c764cd3751ed6b9605c5fc8527716563291fde9d46a59"
+  }
 }

@@ -7,16 +7,24 @@
   "fps": 25,
   "clips": [
     {
-      "file": "固定摄像头-仿真演示.mp4",
+      "file": "固定摄像头-实拍降雨演示.mp4",
       "duration_s": 20,
       "frames": 500,
-      "bytes": 2663367
+      "bytes": 15418816,
+      "source_page": "https://www.pexels.com/video/heavy-rain-in-town-13302732/",
+      "author": "MYKHAILO MYHOVYCH",
+      "footage": "externally sourced live-action footage",
+      "artificial_motion": false
     },
     {
-      "file": "无人机巡查-仿真演示.mp4",
+      "file": "无人机巡查-实拍飞行演示.mp4",
       "duration_s": 20,
       "frames": 500,
-      "bytes": 4588015
+      "bytes": 13851901,
+      "source_page": "https://www.pexels.com/video/drone-aerial-view-of-riverside-park-and-cityscape-28916542/",
+      "author": "Boyan Minchev",
+      "footage": "externally sourced live-action footage",
+      "artificial_motion": false
     }
   ],
   "introduction": {
@@ -307,6 +315,9 @@
       "text": "让活动管理与实践教学拥有共同的证据基础"
     }
   ],
-  "media_type": "AI-generated scene plates with locally rendered motion graphics; not real camera/drone footage",
-  "real_device_connection": false
+  "media_type": "Narrated animated introduction uses AI scene plates; standalone perception clips use licensed real footage. Neither is a local live device stream.",
+  "real_device_connection": false,
+  "perception_version": "real-motion-v3",
+  "perception_ai_generated": false,
+  "perception_same_place_or_time": false
 }

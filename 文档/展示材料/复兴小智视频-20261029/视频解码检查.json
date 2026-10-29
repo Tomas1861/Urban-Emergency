@@ -1,7 +1,7 @@
 [
   {
-    "file": "固定摄像头-仿真演示.mp4",
-    "bytes": 2663367,
+    "file": "固定摄像头-实拍降雨演示.mp4",
+    "bytes": 15418816,
     "decode_exit": 0,
     "duration": "00:00:20.00",
     "h264": true,
@@ -18,8 +18,8 @@
     "audio": true
   },
   {
-    "file": "无人机巡查-仿真演示.mp4",
-    "bytes": 4588015,
+    "file": "无人机巡查-实拍飞行演示.mp4",
+    "bytes": 13851901,
     "decode_exit": 0,
     "duration": "00:00:20.00",
     "h264": true,

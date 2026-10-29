@@ -1,0 +1,34 @@
+[
+  {
+    "file": "固定摄像头-实拍降雨演示.mp4",
+    "duration_s": 20,
+    "frames": 500,
+    "full_decode": true,
+    "interior_samples": 100,
+    "min_inter_sample_difference": 2.0879006385803223,
+    "mean_inter_sample_difference": 2.4324538707733154,
+    "freeze_over_one_second": false,
+    "public_copy_matches": true,
+    "source_author": "MYKHAILO MYHOVYCH",
+    "source_page": "https://www.pexels.com/video/heavy-rain-in-town-13302732/",
+    "real_footage": true,
+    "speed": 1.0,
+    "artificial_camera_motion": false
+  },
+  {
+    "file": "无人机巡查-实拍飞行演示.mp4",
+    "duration_s": 20,
+    "frames": 500,
+    "full_decode": true,
+    "interior_samples": 100,
+    "min_inter_sample_difference": 4.172996997833252,
+    "mean_inter_sample_difference": 11.080679893493652,
+    "freeze_over_one_second": false,
+    "public_copy_matches": true,
+    "source_author": "Boyan Minchev",
+    "source_page": "https://www.pexels.com/video/drone-aerial-view-of-riverside-park-and-cityscape-28916542/",
+    "real_footage": true,
+    "speed": 1.0,
+    "artificial_camera_motion": false
+  }
+]

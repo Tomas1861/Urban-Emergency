@@ -20,7 +20,7 @@ assert manifest['introduction']['voice'] == 'zh-CN-YunyangNeural'
 assert manifest['introduction']['voice_version'] == 'broadcast-v2'
 
 decoded = []
-for name in ['固定摄像头-仿真演示.mp4', manifest['introduction']['file'], '无人机巡查-仿真演示.mp4']:
+for name in [manifest['clips'][0]['file'], manifest['introduction']['file'], manifest['clips'][1]['file']]:
     path = OUT / name
     result = subprocess.run([film.FFMPEG, '-hide_banner', '-i', str(path), '-f', 'null', '-'], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr[-1200:]
