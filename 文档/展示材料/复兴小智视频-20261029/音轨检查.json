@@ -1,8 +1,20 @@
 {
   "sample_rate": 44100,
   "channels": 1,
-  "duration_s": 100.12226757369615,
-  "peak": 0.710693359375,
-  "rms": 0.10452143407661636,
-  "silent": false
+  "duration_s": 125.8,
+  "peak": 0.843353271484375,
+  "rms": 0.12437550419959649,
+  "silent": false,
+  "encoded_audio_loudness": {
+    "input_i": "-16.78",
+    "input_tp": "-1.10",
+    "input_lra": "6.10",
+    "input_thresh": "-27.90",
+    "output_i": "-16.46",
+    "output_tp": "-1.50",
+    "output_lra": "4.70",
+    "output_thresh": "-27.50",
+    "normalization_type": "dynamic",
+    "target_offset": "0.46"
+  }
 }

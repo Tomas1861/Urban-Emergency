@@ -1,0 +1,61 @@
+{
+  "voice": "zh-CN-YunyangNeural",
+  "version": "broadcast-v2",
+  "duration_s": 125.8,
+  "chapters": 9,
+  "word_boundaries": 252,
+  "subtitle_cues": 42,
+  "captions_within_audio": true,
+  "captions_monotonic": true,
+  "public_video_sha256": "a1646c1e7bc6ddba670c764cd3751ed6b9605c5fc8527716563291fde9d46a59",
+  "public_captions_match": true,
+  "audio": {
+    "sample_rate": 44100,
+    "channels": 1,
+    "duration_s": 125.8,
+    "peak": 0.843353271484375,
+    "rms": 0.12437550419959649,
+    "silent": false,
+    "encoded_audio_loudness": {
+      "input_i": "-16.78",
+      "input_tp": "-1.10",
+      "input_lra": "6.10",
+      "input_thresh": "-27.90",
+      "output_i": "-16.46",
+      "output_tp": "-1.50",
+      "output_lra": "4.70",
+      "output_thresh": "-27.50",
+      "normalization_type": "dynamic",
+      "target_offset": "0.46"
+    }
+  },
+  "decode": [
+    {
+      "file": "固定摄像头-仿真演示.mp4",
+      "bytes": 2663367,
+      "decode_exit": 0,
+      "duration": "00:00:20.00",
+      "h264": true,
+      "yuv420p": true,
+      "audio": false
+    },
+    {
+      "file": "复兴小智-应急决策与教学仿真介绍.mp4",
+      "bytes": 15922336,
+      "decode_exit": 0,
+      "duration": "00:02:05.80",
+      "h264": true,
+      "yuv420p": true,
+      "audio": true
+    },
+    {
+      "file": "无人机巡查-仿真演示.mp4",
+      "bytes": 4588015,
+      "decode_exit": 0,
+      "duration": "00:00:20.00",
+      "h264": true,
+      "yuv420p": true,
+      "audio": false
+    }
+  ]
+}

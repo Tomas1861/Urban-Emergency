@@ -1,3 +1,5 @@
 *.zip
 *.encode.log
 __pycache__/
+原版配音/
+素材/播报配音/混音工作稿.wav

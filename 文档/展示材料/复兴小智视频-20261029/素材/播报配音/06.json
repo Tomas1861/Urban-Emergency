@@ -1,0 +1,7 @@
+{
+  "voice": "zh-CN-YunyangNeural",
+  "rate": "-8%",
+  "pitch": "-2Hz",
+  "text": "在教学侧，教师选择情境，设置目标、分组与岗位，控制发布、暂停和信息变化，让学生在变化的条件中练习判断。",
+  "boundary": "WordBoundary"
+}

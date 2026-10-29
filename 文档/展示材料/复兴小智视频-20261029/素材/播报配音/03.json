@@ -1,0 +1,7 @@
+{
+  "voice": "zh-CN-YunyangNeural",
+  "rate": "-8%",
+  "pitch": "-2Hz",
+  "text": "活动资料、环境气象和岗位反馈，为研判提供线索。摄像头与无人机以仿真影像演示多视角观察，线索仍需人员补证与核查。",
+  "boundary": "WordBoundary"
+}

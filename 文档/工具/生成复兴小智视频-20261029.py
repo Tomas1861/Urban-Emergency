@@ -1,6 +1,6 @@
 """Generate synthetic perception clips and a narrated motion-graphics introduction.
 
-Dependencies: Pillow, numpy, imageio-ffmpeg; macOS say for local Mandarin narration.
+Dependencies: Pillow, numpy, imageio-ffmpeg; prepared neural Mandarin narration.
 Output is illustrative media, never a real camera or drone stream.
 """
 import argparse
@@ -39,7 +39,8 @@ if not FFMPEG:
 W, H, FPS = 1920, 1080, 25
 INK, MUTED, TEAL, BLUE, GOLD = '#eff9fa', '#9bb4c4', '#99eed8', '#8fb4f8', '#e7bb7c'
 FONT = '/System/Library/Fonts/STHeiti Medium.ttc'
-VOICE = 'Tingting'
+VOICE = 'zh-CN-YunyangNeural'
+NARRATION = None
 LABELS = []
 
 SCENES = [
@@ -205,6 +206,12 @@ def subtitle(im,value):
 
 
 def current_caption(voice,position,duration):
+    if NARRATION:
+        scene = next(s for s in NARRATION['scenes'] if s['voice_text'] == voice)
+        for cue in scene['captions']:
+            if cue['start_s'] <= position < cue['end_s']:
+                return cue['text']
+        return ''
     segments=[x.strip() for x in re.split('[，。；]',voice) if x.strip()]
     total=sum(len(x) for x in segments)
     n=max(0,min(1,(position-.4)/max(.1,duration-.9)))*total
@@ -360,32 +367,18 @@ def encode(path,duration,render):
 
 
 def voice_tracks():
+    global NARRATION
+    path=ASSETS/'播报配音/配音清单.json'
+    if not path.exists():
+        raise RuntimeError('请先运行 制作复兴小智播报旁白-20261029.py 生成播报旁白')
+    NARRATION=json.loads(path.read_text())
+    assert [s['voice_text'] for s in NARRATION['scenes']]==[s['voice'] for s in SCENES], '配音原稿与分镜不一致'
     tracks=[]
-    for i,s in enumerate(SCENES):
-        aiff=CACHE/f'voice-{i+1:02}.aiff';wav=CACHE/f'voice-{i+1:02}.wav'
-        subprocess.run(['say','-v',VOICE,'-r','240','-o',str(aiff),s['voice']],check=True)
-        subprocess.run([FFMPEG,'-y','-hide_banner','-loglevel','error','-i',str(aiff),'-ar','44100','-ac','1',str(wav)],check=True)
-        with wave.open(str(wav),'rb') as f:
+    for scene in NARRATION['scenes']:
+        with wave.open(str(ASSETS/scene['file']),'rb') as f:
             data=np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(np.float32)/32768
-        if len(data)<1000:raise RuntimeError('语音合成没有生成有效音频')
-        duration=math.ceil((len(data)/44100+1.1)*FPS)/FPS
-        tracks.append((data,duration))
-    total=sum(duration for _,duration in tracks);audio=np.zeros(int(total*44100)+100,dtype=np.float32)
-    offset=0
-    for data,duration in tracks:
-        start=int((offset+.45)*44100);audio[start:start+len(data)]+=data*.9;offset+=duration
-    # Original quiet ambient pad; no sampled commercial soundtrack.
-    n=len(audio);clock=np.arange(n,dtype=np.float32)/44100
-    pad=np.zeros(n,dtype=np.float32)
-    for j,hz in enumerate([110,164.8138,220,261.6256]):
-        pad+=np.sin(2*np.pi*hz*clock+j*.5)*(.006+np.sin(clock*.08+j)*.0015)
-    pad+=np.sin(2*np.pi*55*clock)*.007
-    envelope=np.minimum(1,clock/3)*np.minimum(1,(total-clock)/3)
-    audio=np.clip(audio+pad*envelope,-.98,.98)
-    target=ASSETS/'系统介绍旁白与氛围音.wav'
-    with wave.open(str(target),'wb') as f:
-        f.setnchannels(1);f.setsampwidth(2);f.setframerate(44100);f.writeframes((audio*32767).astype('<i2').tobytes())
-    return tracks,total,target
+        tracks.append((data,scene['duration_s']))
+    return tracks,NARRATION['duration_s'],ASSETS/NARRATION['audio_file']
 
 
 def preview():
@@ -403,12 +396,16 @@ def preview():
     if bad:raise RuntimeError('文字超出画布')
 
 
-def render_all():
+def render_all(intro_only=False):
     preview()
     clips=[]
     for kind,name in [('camera','固定摄像头-仿真演示.mp4'),('drone','无人机巡查-仿真演示.mp4')]:
-        target=OUT/name;encode(target,20,lambda t,k=kind:perception_frame(k,t));clips.append(target)
-        perception_frame(kind,10).save(OUT/(kind+'-poster.jpg'),quality=92)
+        target=OUT/name
+        if not intro_only:
+            encode(target,20,lambda t,k=kind:perception_frame(k,t))
+            perception_frame(kind,10).save(OUT/(kind+'-poster.jpg'),quality=92)
+        if not target.exists():raise RuntimeError('感知短片不存在，请先完整渲染')
+        clips.append(target)
     tracks,total,audio=voice_tracks()
     starts=np.cumsum([0]+[d for _,d in tracks]).tolist()
     def frame(t):
@@ -426,7 +423,7 @@ def render_all():
     for src in clips:shutil.copy2(src,PUBLIC/mapping[src.name])
     for kind in ['camera','drone']:shutil.copy2(OUT/(kind+'-poster.jpg'),PUBLIC/('perception-'+kind+'-poster.jpg'))
     scene_frame(0,4,tracks[0][1],False).save(OUT/'系统介绍封面.jpg',quality=94)
-    manifest=dict(date='2026-10-29',resolution=[W,H],fps=FPS,clips=[dict(file=x.name,duration_s=20,frames=FPS*20,bytes=x.stat().st_size) for x in clips],introduction=dict(file=intro.name,duration_s=total,bytes=intro.stat().st_size,voice=VOICE,voice_rate=240,synthetic_voice=True),scenes=[dict(index=i+1,start_s=round(starts[i],3),duration_s=d,title=SCENES[i]['title'],voice=SCENES[i]['voice']) for i,(_,d) in enumerate(tracks)],media_type='AI-generated scene plates with locally rendered motion graphics; not real camera/drone footage',real_device_connection=False)
+    manifest=dict(date='2026-10-29',resolution=[W,H],fps=FPS,clips=[dict(file=x.name,duration_s=20,frames=FPS*20,bytes=x.stat().st_size) for x in clips],introduction=dict(file=intro.name,duration_s=total,bytes=intro.stat().st_size,voice=VOICE,voice_rate=NARRATION['rate'],voice_pitch=NARRATION['pitch'],voice_version=NARRATION['version'],synthetic_voice=True,voice_provider=NARRATION['provider']),scenes=[dict(index=i+1,start_s=round(starts[i],3),duration_s=d,title=SCENES[i]['title'],voice=SCENES[i]['voice']) for i,(_,d) in enumerate(tracks)],captions=NARRATION['captions'],media_type='AI-generated scene plates with locally rendered motion graphics; not real camera/drone footage',real_device_connection=False)
     (OUT/'视频清单.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     package_outputs()
     print(json.dumps(manifest,ensure_ascii=False,indent=2),flush=True)
@@ -437,8 +434,8 @@ def package_outputs():
     def timestamp(t,decimal='.'):
         ms=int(round(t*1000));h=ms//3600000;m=(ms//60000)%60;s=(ms//1000)%60
         return f'{h:02}:{m:02}:{s:02}{decimal}{ms%1000:03}'
-    cues=[]
-    for scene in manifest['scenes']:
+    cues=[(c['start_s'],c['end_s'],c['text']) for c in manifest.get('captions',[])]
+    for scene in ([] if cues else manifest['scenes']):
         parts=[x.strip() for x in re.split('[，。；]',scene['voice']) if x.strip()]
         total=sum(len(x) for x in parts);seen=0
         for part in parts:
@@ -463,9 +460,14 @@ def package_outputs():
 <h2>感知页面演示素材</h2><div class="clips"><section><h3>固定摄像头 通道观察</h3><video controls playsinline muted loop preload="metadata" poster="__CAM_POSTER__"><source src="__CAM__" type="video/mp4"></video><p>20秒 · 固定机位、雨后通道、预设观察区域与人工核查提示。</p><a href="__CAM__" download>下载摄像头短片</a></section><section><h3>无人机 园区巡查</h3><video controls playsinline muted loop preload="metadata" poster="__DRONE_POSTER__"><source src="__DRONE__" type="video/mp4"></video><p>20秒 · 镜头推进、园区与岸线关联、预设巡查路径。</p><a href="__DRONE__" download>下载无人机短片</a></section></div>
 <details><summary>阅读介绍片旁白</summary>__TRANSCRIPT__</details><footer>2026.10.29 · 本地动画版本 · 旁白为合成语音，配乐为程序生成氛围音。人工决策、独立审核和证据核查保留在业务与教学流程中。</footer>
 </main><script>const intro=document.getElementById('intro'),status=document.getElementById('status');document.querySelectorAll('[data-time]').forEach(b=>b.addEventListener('click',()=>{status.textContent='';intro.currentTime=Number(b.dataset.time);intro.play().catch(()=>{status.textContent='请点击播放器播放按钮。'});}));intro.addEventListener('playing',()=>{status.textContent=''});intro.addEventListener('error',()=>{status.textContent='视频加载失败，请检查MP4文件是否与页面一同保存。'});</script></body></html>'''
+    seconds=int(round(manifest['introduction']['duration_s']))
+    duration_label=f'{seconds//60:02}:{seconds%60:02}'
+    template=template.replace('01:40 · 1920 × 1080 · 中文合成旁白与字幕',duration_label+' · 1920 × 1080 · 普通话专业播报男声（合成）与字幕')
+    template=template.replace('本地动画版本 · 旁白为合成语音','播报配音修订版 · 旁白为神经合成语音')
     common={'__CHAPTERS__':chapters,'__TRANSCRIPT__':transcript}
     local={**common,'__INTRO__':manifest['introduction']['file'],'__INTRO_POSTER__':'系统介绍封面.jpg','__CAPTIONS__':'系统介绍字幕.vtt','__CAM__':'固定摄像头-仿真演示.mp4','__CAM_POSTER__':'camera-poster.jpg','__DRONE__':'无人机巡查-仿真演示.mp4','__DRONE_POSTER__':'drone-poster.jpg'}
-    public={**common,'__INTRO__':'fuxing-system-introduction.mp4','__INTRO_POSTER__':'fuxing-introduction-poster.jpg','__CAPTIONS__':'fuxing-introduction.vtt','__CAM__':'perception-camera-demo.mp4','__CAM_POSTER__':'perception-camera-poster.jpg','__DRONE__':'perception-drone-demo.mp4','__DRONE_POSTER__':'perception-drone-poster.jpg'}
+    revision=manifest['introduction'].get('voice_version','v1')
+    public={**common,'__INTRO__':'fuxing-system-introduction.mp4?v='+revision,'__INTRO_POSTER__':'fuxing-introduction-poster.jpg','__CAPTIONS__':'fuxing-introduction.vtt?v='+revision,'__CAM__':'perception-camera-demo.mp4','__CAM_POSTER__':'perception-camera-poster.jpg','__DRONE__':'perception-drone-demo.mp4','__DRONE_POSTER__':'perception-drone-poster.jpg'}
     for target,mapping in [(OUT/'视频预览.html',local),(PUBLIC/'index.html',public)]:
         content=template
         for key,value in mapping.items():content=content.replace(key,value)
@@ -473,7 +475,7 @@ def package_outputs():
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--preview',action='store_true');parser.add_argument('--package-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--preview',action='store_true');parser.add_argument('--package-only',action='store_true');parser.add_argument('--intro-only',action='store_true');args=parser.parse_args()
     if args.package_only:package_outputs()
     elif args.preview:preview()
-    else:render_all()
+    else:render_all(args.intro_only)

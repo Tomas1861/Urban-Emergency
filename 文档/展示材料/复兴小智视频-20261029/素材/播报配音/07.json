@@ -1,0 +1,7 @@
+{
+  "voice": "zh-CN-YunyangNeural",
+  "rate": "-8%",
+  "pitch": "-2Hz",
+  "text": "学生先留独立初稿，再核查小智建议，说明采纳、修改或否决的理由。编制、审核、执行与验收分别承担，个人成果与行动同时留痕。",
+  "boundary": "WordBoundary"
+}

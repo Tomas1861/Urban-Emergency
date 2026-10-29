@@ -3,7 +3,7 @@
     "viewport": "desktop",
     "metadata": [
       {
-        "duration": 100.12,
+        "duration": 125.8,
         "width": 1920,
         "height": 1080,
         "error": null
@@ -21,8 +21,74 @@
         "error": null
       }
     ],
+    "voice_version": "broadcast-v2",
     "chapter_seek": true,
     "chapter_count": 9,
+    "chapter_checks": [
+      {
+        "chapter": 1,
+        "time": 0.166053,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 9
+      },
+      {
+        "chapter": 2,
+        "time": 14.370759,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 123
+      },
+      {
+        "chapter": 3,
+        "time": 26.718519,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 189
+      },
+      {
+        "chapter": 4,
+        "time": 40.881752,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 301
+      },
+      {
+        "chapter": 5,
+        "time": 54.159405,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 391
+      },
+      {
+        "chapter": 6,
+        "time": 68.558937,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 591
+      },
+      {
+        "chapter": 7,
+        "time": 81.647582,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 676
+      },
+      {
+        "chapter": 8,
+        "time": 97.12867,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 898
+      },
+      {
+        "chapter": 9,
+        "time": 110.603884,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 993
+      }
+    ],
     "horizontal_overflow": false,
     "page_errors": []
   },
@@ -30,7 +96,7 @@
     "viewport": "mobile",
     "metadata": [
       {
-        "duration": 100.12,
+        "duration": 125.8,
         "width": 1920,
         "height": 1080,
         "error": null
@@ -48,8 +114,74 @@
         "error": null
       }
     ],
+    "voice_version": "broadcast-v2",
     "chapter_seek": true,
     "chapter_count": 9,
+    "chapter_checks": [
+      {
+        "chapter": 1,
+        "time": 0.157628,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 8
+      },
+      {
+        "chapter": 2,
+        "time": 14.365017,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 121
+      },
+      {
+        "chapter": 3,
+        "time": 26.718023,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 187
+      },
+      {
+        "chapter": 4,
+        "time": 40.882797,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 299
+      },
+      {
+        "chapter": 5,
+        "time": 54.157803,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 388
+      },
+      {
+        "chapter": 6,
+        "time": 68.557897,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 587
+      },
+      {
+        "chapter": 7,
+        "time": 81.646324,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 672
+      },
+      {
+        "chapter": 8,
+        "time": 97.125674,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 894
+      },
+      {
+        "chapter": 9,
+        "time": 110.60279,
+        "muted": false,
+        "volume": 1,
+        "decodedFrames": 989
+      }
+    ],
     "horizontal_overflow": false,
     "page_errors": []
   }

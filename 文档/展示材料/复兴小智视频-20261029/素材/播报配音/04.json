@@ -1,0 +1,7 @@
+{
+  "voice": "zh-CN-YunyangNeural",
+  "rate": "-8%",
+  "pitch": "-2Hz",
+  "text": "事前，小智结合关联资料，辅助形成风险报告与应急预案。负责人核对事实与未知，独立审核人员确认当前版本。",
+  "boundary": "WordBoundary"
+}
