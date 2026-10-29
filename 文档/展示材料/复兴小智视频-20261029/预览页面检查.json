@@ -1,0 +1,56 @@
+[
+  {
+    "viewport": "desktop",
+    "metadata": [
+      {
+        "duration": 100.12,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      },
+      {
+        "duration": 20,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      },
+      {
+        "duration": 20,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      }
+    ],
+    "chapter_seek": true,
+    "chapter_count": 9,
+    "horizontal_overflow": false,
+    "page_errors": []
+  },
+  {
+    "viewport": "mobile",
+    "metadata": [
+      {
+        "duration": 100.12,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      },
+      {
+        "duration": 20,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      },
+      {
+        "duration": 20,
+        "width": 1920,
+        "height": 1080,
+        "error": null
+      }
+    ],
+    "chapter_seek": true,
+    "chapter_count": 9,
+    "horizontal_overflow": false,
+    "page_errors": []
+  }
+]

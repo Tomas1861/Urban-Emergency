@@ -1,0 +1,3 @@
+*.zip
+*.encode.log
+__pycache__/

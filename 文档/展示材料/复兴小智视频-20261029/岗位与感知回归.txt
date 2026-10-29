@@ -1,0 +1,1 @@
+PASS isolated real backend: independent dispatch, preparation submit/approve, approved snapshot, return/resubmit, setup, role login, dispatch, mobile SOP/photo/submit, separate acceptance, candidate publication, isolation; no page errors

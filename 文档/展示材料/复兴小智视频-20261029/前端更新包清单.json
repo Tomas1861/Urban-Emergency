@@ -1,0 +1,15 @@
+{
+  "zip": "复兴小智前端视频更新包-20261029.zip",
+  "bytes": 31932727,
+  "sha256": "9a217b4497f6a171257e641b06ab60d8eb1b4916809550e351bcbbf06d8e541b",
+  "files": 44,
+  "required_files": [
+    "index.html",
+    "videos/index.html",
+    "videos/perception-camera-demo.mp4",
+    "videos/perception-drone-demo.mp4",
+    "videos/fuxing-system-introduction.mp4"
+  ],
+  "deployed_to_remote": false,
+  "source": "current working tree production frontend build"
+}
