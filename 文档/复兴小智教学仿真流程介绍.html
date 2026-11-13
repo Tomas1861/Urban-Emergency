@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复兴小智 · 教学仿真流程介绍</title>
+<style>
+:root{--bg:#f4f7f8;--card:#fff;--ink:#1f2f38;--muted:#64747e;--line:#dfe7ea;--teal:#17806f;--teal-bg:#e6f4f0;--navy:#12303f;--amber:#9a5b12;--amber-bg:#fbefd9;--blue:#2b5fa8;--blue-bg:#e8f0fb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f171c;--card:#172229;--ink:#e6eef1;--muted:#93a3ad;--line:#28363f;--teal:#5fd3b6;--teal-bg:#143029;--navy:#0b2230;--amber:#e9b566;--amber-bg:#2f2513;--blue:#8db6f0;--blue-bg:#16263c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 72px}
+header{background:var(--navy);color:#eef6f7;padding:44px 16px 40px}
+header .in{max-width:1040px;margin:0 auto}
+header small{letter-spacing:.14em;color:#7fe0c8;font-size:12px}
+header h1{margin:8px 0 10px;font-size:32px;line-height:1.3}
+header p{margin:0;max-width:62ch;color:#c4d6dc}
+h2{font-size:22px;margin:44px 0 6px}
+h2+p.lead{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--teal-bg);color:var(--teal);font-weight:600;margin-bottom:6px}
+.tag.b{background:var(--blue-bg);color:var(--blue)}.tag.a{background:var(--amber-bg);color:var(--amber)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:600}
+.flow i{color:var(--teal);font-style:normal;font-weight:700}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 18px 62px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:grid;place-items:center;font-size:17px}
+ol.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:2px;width:2px;background:var(--line)}
+ol.steps>li:last-child::after{display:none}
+.step h3{margin:0 0 2px;font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:2px 0 8px}
+.meta b{color:var(--ink);font-weight:600}
+.step ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.gate{margin-top:10px;background:var(--amber-bg);color:var(--amber);border-radius:9px;padding:8px 12px;font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);white-space:nowrap}tr:last-child td{border-bottom:0}
+.bar{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0 6px}
+.bar div{padding:12px 14px;font-size:14px;color:#fff}.bar b{display:block;font-size:17px}
+.note{border-left:4px solid var(--teal);background:var(--teal-bg);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin:14px 0}
+.warn{border-left-color:var(--amber);background:var(--amber-bg)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+footer{margin-top:44px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:760px){.g4,.g3,.g2{grid-template-columns:1fr}header h1{font-size:25px}ol.steps>li{padding-left:54px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<small>FUXING XIAOZHI · TEACHING SIMULATION</small>
+<h1>教学仿真流程介绍</h1>
+<p>一位教师带六名学生，用一个合成的应急情境，把“判断—编制—审核—执行—验收—经验—复盘”完整走一遍。这页说明每一步谁来做、在哪里做、做完留下什么。</p>
+</div></header>
+<div class="wrap">
+
+<h2>一句话看懂</h2>
+<p class="lead">一个小组对应一间课堂，课堂与真实活动的数据互相隔离。</p>
+<div class="flow">
+<span>教师发布情境</span><i>→</i><span>学生独立判断</span><i>→</i><span>编制与审核</span><i>→</i><span>执行与反馈</span><i>→</i><span>独立验收</span><i>→</i><span>经验审核</span><i>→</i><span>教师带领复盘</span><i>→</i><span>换岗再练一轮</span>
+</div>
+<div class="note">小智只给建议和初稿。批准方案、验收任务、发布经验、给学生打分，都由人来做，并且留下是谁做的。</div>
+
+<h2>谁参与</h2>
+<div class="grid g4">
+<div class="card"><span class="tag b">管理员</span><h3>开账号、做监督</h3><p>创建教师账号。可以查看所有课堂，但不替学生做业务操作。</p></div>
+<div class="card"><span class="tag">教师</span><h3>组织课堂、评价学生</h3><p>选情境、设目标、关联学生、发布、注入变化、暂停、复盘和打分。</p></div>
+<div class="card"><span class="tag">学生 × 6</span><h3>各担一个岗位</h3><p>每人一个独立账号，只做本岗位的事，只看到自己的成绩。</p></div>
+<div class="card"><span class="tag a">小智</span><h3>辅助，不拍板</h3><p>生成风险报告与预案初稿、按岗位给建议、任务验收后提炼候选经验。</p></div>
+</div>
+
+<h2>完整流程</h2>
+<p class="lead">入口是 <code>/teaching</code>（教学活动控制台）。下面七步按一堂课的先后顺序排列。</p>
+<ol class="steps">
+<li class="step"><h3>教师创建课堂</h3>
+<div class="meta"><span><b>谁做</b> 教师</span><span><b>在哪</b> 教学活动控制台 · 创建教学活动</span></div>
+<ul><li>从八类基础情境里选一个，例如“强降雨与通道积水”。</li><li>选课程、班级、小组，填写学习目标和时长。系统按“班级 × 小组”生成独立课堂，例如 2 个班 × 3 个组 = 6 间。</li><li>可选附加难度：资料缺失、信息冲突、资源不足。</li></ul>
+<div class="gate">留下：待发布的课堂草稿，带情境资料和岗位任务书快照。</div></li>
+
+<li class="step"><h3>关联六名学生并发布</h3>
+<div class="meta"><span><b>谁做</b> 教师</span><span><b>在哪</b> 选择课堂 · 岗位与学生账号</span></div>
+<ul><li>在六个岗位上各填一名学生的姓名或学号、登录账号和初始密码。</li><li>六岗齐备后点“发布”。发布前学生只能看到等待状态。</li></ul>
+<div class="gate">门槛：六个岗位都有独立账号才能发布。</div></li>
+
+<li class="step"><h3>学生先独立判断，再看小智建议</h3>
+<div class="meta"><span><b>谁做</b> 每名学生</span><span><b>在哪</b> 我的岗位学习任务</span><span><b>建议用时</b> 前 15 分钟</span></div>
+<ul><li>读任务书，写下自己的独立初稿并锁定。</li><li>获取本岗位的小智建议，核对来源。</li><li>提交修订成果，写明采纳、修改或否决小智建议的理由。</li></ul>
+<div class="gate">留下：初稿、小智建议快照、修订稿和理由，三者分开保存，教师评价时对照。</div></li>
+
+<li class="step"><h3>六岗协同处置</h3>
+<div class="meta"><span><b>谁做</b> 六名学生按岗位接力</span><span><b>在哪</b> 各自的岗位工作台</span><span><b>建议用时</b> 中间 45 分钟</span></div>
+<ul><li>调度岗用小智生成风险报告和预案初稿，核对改写后提交审核。</li><li>审核岗独立核对，批准或退回。</li><li>调度岗按已审核预案给保安岗、保洁岗派任务。</li><li>执行岗按步骤核查，上传模拟照片，填写结果或异常。</li><li>验收岗对照步骤和照片，独立验收或退回补做。</li><li>任务验收后小智自动提炼候选经验，经验审核岗修改适用范围后发布或退回。</li></ul>
+<div class="gate">规则：提交方案的人不能批准自己的方案，执行任务的人不能验收自己的任务。</div></li>
+
+<li class="step"><h3>教师控制节奏</h3>
+<div class="meta"><span><b>谁做</b> 教师</span><span><b>在哪</b> 教师控制台</span></div>
+<ul><li>随时发布新的模拟变化，例如“新增入口积水线索”。</li><li>可以暂停和继续课堂；暂停期间学生不能提交。</li><li>教师能看全部记录，但不能替学生完成岗位操作，也不能把未完成改成完成。</li></ul></li>
+
+<li class="step"><h3>确认学习结论，进入复盘</h3>
+<div class="meta"><span><b>谁做</b> 教师</span><span><b>建议用时</b> 最后 30 分钟</span></div>
+<ul><li>教师从三种结论里选一种（见下方“三种结课方式”）。</li><li>进入复盘后岗位成果冻结为只读。</li><li>每名学生提交个人反思。</li></ul></li>
+
+<li class="step"><h3>教师评价并发布成绩</h3>
+<div class="meta"><span><b>谁做</b> 教师</span><span><b>在哪</b> 教师控制台 · 学生成果与评价</span></div>
+<ul><li>按人查看行动时间线，选其中的行动作为评分依据。</li><li>四个维度各 25 分，写明评价理由。</li><li>填写课堂总结后发布。学生只看到自己的分项、总分和反馈。</li></ul>
+<div class="gate">门槛：六人都交了反思、六人都有评价、教师写了课堂总结，才能发布。</div></li>
+</ol>
+
+<h2>六个岗位怎么交接</h2>
+<div class="tbl"><table>
+<tr><th>岗位</th><th>要完成的事</th><th>交给谁</th><th>要想清楚的问题</th></tr>
+<tr><td><b>组织与调度</b></td><td>编制风险报告与预案，提交审核；按已审核预案派任务、处理异常</td><td>方案审核 / 执行岗</td><td>信息可信吗？先处理什么？人手不足怎么办？</td></tr>
+<tr><td><b>方案审核</b></td><td>核对预案版本、风险措施和待补证事项，批准或退回</td><td>组织与调度</td><td>风险有证据吗？未知是否被当成了事实？</td></tr>
+<tr><td><b>保安执行</b></td><td>按步骤模拟巡查，上传照片，填写结果或异常</td><td>独立验收</td><td>通道和秩序发现了什么？何时停止并上报？</td></tr>
+<tr><td><b>保洁执行</b></td><td>按步骤模拟环境检查与清理，上传照片并提交</td><td>独立验收</td><td>处理范围在哪？哪些超出本人能力？</td></tr>
+<tr><td><b>独立验收</b></td><td>对照步骤、照片和结果验收或退回</td><td>经验提炼 / 调度</td><td>提交的材料能证明完成吗？要不要补做？</td></tr>
+<tr><td><b>经验审核</b></td><td>核对候选经验的来源，修改适用范围后发布或退回</td><td>教师复盘</td><td>经验来源可靠吗？适用于哪些情况？</td></tr>
+</table></div>
+
+<h2>一堂 90 分钟的课</h2>
+<div class="bar">
+<div style="flex:15;background:#2b5fa8"><b>15 分钟</b>读任务书、独立判断、核对小智建议</div>
+<div style="flex:45;background:#17806f"><b>45 分钟</b>编制与审核、派单执行、验收、经验审核；教师注入变化</div>
+<div style="flex:30;background:#9a5b12"><b>30 分钟</b>冻结成果、个人反思、教师评价</div>
+</div>
+<p class="lead">这是建议分配，教师可以按课程实际调整。</p>
+
+<h2>三种结课方式</h2>
+<div class="grid g3">
+<div class="card"><span class="tag">按计划完成处置</span><p>预案已独立审核，两个执行岗的任务都已验收，六岗成果齐备，候选经验都处理完并且至少发布一条。</p></div>
+<div class="card"><span class="tag b">完成核查，无可复用经验</span><p>预案和任务照常完成，候选经验已退回或撤回。教师写明理由并引用课堂过程依据，不为结课硬发布经验。</p></div>
+<div class="card"><span class="tag a">维持限制或暂停处置</span><p>六岗都交了独立判断、修订成果和理由。未批准的方案、未验收的任务保留原状态，不能据此恢复现场作业。</p></div>
+</div>
+<p class="lead">课程时间到了或无法继续时，还可以“提前结束实践”，须写明原因并保留未完成项。</p>
+
+<h2>教师怎么打分</h2>
+<div class="grid g4">
+<div class="card"><h3>事实与证据 · 25</h3><p>是否区分了已知、推测和未知，判断有没有依据。</p></div>
+<div class="card"><h3>判断与履职 · 25</h3><p>是否完成了本岗位职责，决定是否合理。</p></div>
+<div class="card"><h3>协作与交接 · 25</h3><p>交给下一岗的材料是否清楚、完整、及时。</p></div>
+<div class="card"><h3>反思与改进 · 25</h3><p>能否说明自己哪里做得不够、下次怎么改。</p></div>
+</div>
+<div class="note">评分必须引用该学生在本课堂的实际行动记录，不按点击次数或任务数自动计分，模型也不给最终成绩。“小智实际帮助”是单独一项，评价的是建议质量，不计入学生成绩。</div>
+
+<h2>再练一轮</h2>
+<div class="card"><p style="color:var(--ink);font-size:15px">复盘完成后，教师可以创建“关联下一轮”。同一批学生沿用账号，岗位可以保持不变，也可以按六岗顺序轮换 1 到 5 位。系统并排显示同一名学生两轮的岗位、修订成果、理由和评分。</p><p style="margin-top:8px">两轮对比用来帮助学生解释自己的改进过程。换岗带来难度差异，也有熟悉效应，所以分数变化不能直接说成是小智的效果。</p></div>
+
+<h2>需要知道的边界</h2>
+<div class="note warn">
+<b>全部内容是教学模拟。</b>情境、照片、“预计 200 人”这类数值都是合成材料，不是复兴岛真实活动的参数，也不是实际天气预警。学生不操作真实设备。
+</div>
+<div class="grid g2">
+<div class="card"><h3>目前还做不到的</h3><p>情境变化要靠教师手动注入，没有自动分支或物理仿真。没有名册批量导入，发布后不能换岗或改名单。还有一个旧的单机推演模块保留在“教学实践与推演”里，记录存在浏览器本地，和多人课堂是两套东西。</p></div>
+<div class="card"><h3>上次试用发现、尚未修复的问题</h3><p>公网 HTTP 访问时教师建课会失败；默认要求模型建议，模型不可用时学生无法提交修订；未发布的课堂会提前返回情境内容；新课堂不能直接关联已有学生账号（只有“关联下一轮”可以复用）。</p></div>
+</div>
+
+<footer>依据 <code>文档/多人教学活动模式说明.md</code>、<code>文档/教师与学生课堂实践指南.md</code> 与项目状态记录整理，2026-11-13。本机入口：http://127.0.0.1:5173/teaching</footer>
+</div>
+</body>
+</html>
