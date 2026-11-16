@@ -114,8 +114,8 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   assert.equal(await sensing.locator('video').count(),0)
   await sensing.getByRole('button',{name:'查看人工核查结果 →'}).click()
   await sensing.getByText('人工核查：继续补证',{exact:true}).waitFor()
-  assert.equal(await sensing.locator('.example-grid button').count(),15)
-  for(let i=0;i<15;i++){await sensing.locator('.example-grid button').nth(i).click();assert.equal(await sensing.locator('.example-grid button.active').count(),1);await sensing.getByRole('button',{name:'返回积水协同演示 →'}).waitFor()}
+  assert.equal(await sensing.locator('.example-grid button').count(),18)
+  for(let i=0;i<18;i++){await sensing.locator('.example-grid button').nth(i).click();assert.equal(await sensing.locator('.example-grid button.active').count(),1);await sensing.getByRole('button',{name:'返回积水协同演示 →'}).waitFor()}
   await sensing.screenshot({path:'/tmp/fuxing-perception-demo.png'})
   await sensing.getByRole('button',{name:'收起',exact:true}).click()
   assert.equal(await sensing.locator('.sensing-layout').isVisible(),false)
