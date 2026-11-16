@@ -1,0 +1,84 @@
+{
+  "ui": "http://192.168.31.245:5180",
+  "started": "2026-11-16T03:40:26.205Z",
+  "devices": {
+    "教师": "台式机 1440×900",
+    "dispatch": "iPhone 13",
+    "plan_review": "Pixel 7",
+    "security": "Galaxy S9+",
+    "cleaning": "iPad (gen 7)",
+    "acceptance": "笔记本 1366×768",
+    "knowledge": "iPhone SE"
+  },
+  "timings": {
+    "教师登录": 1041,
+    "创建课堂": 453,
+    "创建六个学生账号": 3581,
+    "发布情境": 260,
+    "六人同时登录并进入课堂": 4833,
+    "六人同时提交独立初稿": 459,
+    "六人同时请求小智建议": 5509,
+    "六人同时提交修订成果": 1080
+  },
+  "advice": {
+    "plan_review": {
+      "ms": 3986,
+      "ok": true,
+      "unavailable": false
+    },
+    "acceptance": {
+      "ms": 4458,
+      "ok": true,
+      "unavailable": false
+    },
+    "knowledge": {
+      "ms": 4491,
+      "ok": true,
+      "unavailable": false
+    },
+    "cleaning": {
+      "ms": 5045,
+      "ok": true,
+      "unavailable": false
+    },
+    "dispatch": {
+      "ms": 5047,
+      "ok": true,
+      "unavailable": false
+    },
+    "security": {
+      "ms": 5501,
+      "ok": true,
+      "unavailable": false
+    }
+  },
+  "sync": {
+    "security": 392,
+    "acceptance": 394,
+    "plan_review": 1199,
+    "cleaning": 1200,
+    "knowledge": 1236,
+    "dispatch": 1236
+  },
+  "overflow": {
+    "dispatch": 0,
+    "plan_review": 0,
+    "security": 0,
+    "cleaning": 0,
+    "acceptance": 0,
+    "knowledge": 0
+  },
+  "errors": [],
+  "class_id": "CLASS-2b87e05f03a65942b7af3fc017956c66",
+  "teacher_sees": {
+    "records": 6,
+    "with_advice": 6,
+    "advice_unavailable": 0
+  },
+  "teacher_sees_final": {
+    "records": 6,
+    "with_final": 6
+  },
+  "passed": true,
+  "finished": "2026-11-16T03:41:20.730Z"
+}
