@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="复兴小智应急管理本科教学实践与推演的定位、课程情境、课堂过程、岗位分工、小智辅助、评价与建设路径。区分现有实现与设计建议。">
+<title>复兴小智 · 教学实践与推演设计说明</title>
+<style>
+:root{--ink:#183c4b;--muted:#687e8b;--teal:#087e83;--line:#dce7eb;--bg:#f2f6f8;--nav:#102c3b;--amber:#906a24}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--teal);text-underline-offset:4px}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #d8a647;outline-offset:4px}.skip{position:fixed;top:-80px;left:15px;z-index:9;background:#fff;padding:12px}.skip:focus{top:12px}.side{position:fixed;inset:0 auto 0 0;width:236px;padding:32px 20px;background:var(--nav);color:white;overflow:auto}.brand{font-size:25px;font-weight:750;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:1.5px;color:#82bebf;font-weight:500;margin-top:4px}.side nav{margin-top:30px}.side nav a{display:flex;align-items:baseline;gap:12px;text-decoration:none;padding:10px 12px;margin:3px 0;border-radius:7px;color:#b7ccd7;font-size:13px}.side nav a span{font:11px monospace;color:#75a7b2}.side nav a.active,.side nav a:hover{background:#204854;color:#e4fbf7}.side-note{font-size:11px;line-height:1.9;color:#87aab9;border-top:1px solid #31505e;margin-top:25px;padding:20px 10px}.layout{max-width:1480px;margin-left:236px;padding:36px 42px 60px}.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;padding:38px 40px;background:linear-gradient(120deg,#15384b,#135865);color:white}.hero:after{content:"";position:absolute;right:-80px;top:-120px;width:430px;height:430px;border-radius:50%;border:1px solid #b8f2e526;box-shadow:0 0 0 45px #b8f2e50a,0 0 0 90px #b8f2e506;z-index:-1}.eyebrow{font-size:11px;letter-spacing:2px;color:#9ad9cf}.hero h1{font-size:clamp(28px,3vw,40px);line-height:1.4;letter-spacing:.4px;margin:14px 0}.hero p{max-width:710px;color:#c4dae2;font-size:15px;line-height:1.9}.hero-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-top:26px}.meta{font-size:11px;color:#abd0d3}.print{color:#ddf7f1;background:#ffffff09;border:1px solid #76a9af;border-radius:7px;padding:7px 15px;font-size:12px}.lead-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}.lead-cards article{padding:20px 22px;background:white;border:1px solid var(--line);border-radius:12px}.lead-cards small{font-size:11px;color:var(--muted)}.lead-cards b{display:block;font-size:18px;margin:5px 0;color:var(--teal)}.lead-cards p{font-size:12px;margin:0;color:var(--muted)}.section{background:white;border:1px solid var(--line);border-radius:14px;padding:30px 32px;margin:24px 0;scroll-margin-top:26px;overflow-wrap:anywhere}.section-head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}.section-head>span{font:13px monospace;color:#4d999d}h2{font-size:23px;line-height:1.5;margin:0}h3{font-size:17px;margin:23px 0 10px;line-height:1.7}p{margin:12px 0}.muted{color:var(--muted)}.intro{font-size:16px;line-height:2}.note{padding:15px 18px;border-left:3px solid var(--teal);border-radius:0 8px 8px 0;background:#f0f8f7;font-size:13px;line-height:1.9;margin:20px 0}.note.amber{background:#fff9ed;border-color:#b58a37;color:#796237}.pill{display:inline-block;font-size:10px;line-height:1.8;padding:2px 8px;border-radius:5px;vertical-align:middle;white-space:nowrap;font-weight:500}.live{background:#e5f4ee;color:#23735a}.planned{background:#fff2da;color:#8c681f}.partial{background:#edf1fa;color:#536a9b}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box{border:1px solid var(--line);border-radius:10px;padding:20px;background:#fcfdfd}.box h3{margin:0 0 10px}.box p,.box li{font-size:13px}.box ul{padding-left:20px;margin:10px 0}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.flow article{padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#f8fbfc}.flow article>span{font:12px monospace;color:#52a0a1}.flow h3{margin:7px 0;font-size:15px}.flow p{margin:0;font-size:12px;color:var(--muted)}.loop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 18px;border:1px solid #d8e9e5;border-radius:10px;background:#f4faf8;margin:16px 0}.loop b{font-size:13px;color:#27665e}.loop span{color:#84a19c}.table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.9;text-align:left}th,td{padding:13px 15px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#eef5f7;color:#496873;font-size:12px;font-weight:650}td:first-child{font-weight:600;color:#28566a}tr:last-child td{border:0}tbody tr:nth-child(even){background:#fbfcfd}.wide table{min-width:690px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}.filters button{font-size:12px;border:1px solid #d4e1e6;border-radius:20px;padding:5px 14px;color:#5a727e;background:white}.filters button[aria-pressed=true]{background:#087e83;border-color:#087e83;color:white}.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.scenario{border:1px solid var(--line);border-radius:11px;padding:20px;min-width:0;background:#fcfefe}.scenario[hidden]{display:none}.scenario-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.scenario-no{font:12px monospace;color:#6c9a9d}.scenario h3{margin:8px 0;font-size:17px}.scenario p{font-size:13px;line-height:1.9;margin:10px 0}.scenario .course{font-size:11px;color:#498585}.scenario details{border-top:1px solid #e2ecee;margin-top:13px;padding-top:10px}.scenario summary{font-size:12px;color:var(--teal);cursor:pointer;font-weight:600}.scenario dl{margin:12px 0 0}.scenario dt{font-size:11px;font-weight:650;color:#65818c;margin-top:10px}.scenario dd{font-size:12px;margin:3px 0;line-height:1.9}.count{font-size:11px;color:#7c8d97;margin-bottom:16px}.timeline{position:relative;margin:24px 0}.time-row{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:0 0 23px}.time{font-size:12px;font-weight:650;color:var(--teal);padding-top:2px}.time-body{border-left:2px solid #d9e9e7;padding-left:22px;position:relative}.time-body:before{content:"";position:absolute;left:-5px;top:9px;width:8px;height:8px;background:#42948d;border-radius:50%}.time-body h3{font-size:15px;margin:0 0 6px}.time-body p{font-size:13px;margin:5px 0}.time-body small{color:var(--muted);font-size:11px}.strengths{display:grid;grid-template-columns:1fr 1fr;gap:16px}.strength{padding:22px;border:1px solid var(--line);border-radius:10px;border-top:3px solid #539b9a}.strength h3{margin:0 0 9px;font-size:16px}.strength p{font-size:13px;margin:6px 0}.strength small{font-size:11px;color:#708b94;display:block;margin-top:12px}.priority{counter-reset:priority;margin:20px 0}.priority article{display:flex;gap:18px;padding:19px 0;border-top:1px solid var(--line)}.priority article:before{counter-increment:priority;content:"0" counter(priority);font:22px monospace;color:#4c969a;flex:0 0 36px}.priority h3{margin:0 0 6px;font-size:16px}.priority p{font-size:13px;margin:4px 0}.sources{font-size:13px;line-height:2;padding-left:21px}.sources li{padding:6px 0}.code-evidence{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px;margin-top:20px}.code-evidence summary{cursor:pointer}.code-evidence code{font-size:11px;overflow-wrap:anywhere}.footer{text-align:center;font-size:12px;color:#7a8e98;padding:15px}strong{font-weight:650}.hero strong{color:#fff}
+@media(min-width:1680px){.layout{margin-right:auto;margin-left:calc(236px + (100vw - 1716px)/2)}}
+@media(max-width:1150px){.side{width:205px;padding:27px 14px}.layout{margin-left:205px;padding:26px}.section{padding:25px}.hero{padding:30px}.scenario-grid{grid-template-columns:1fr}.lead-cards article{padding:17px}.lead-cards b{font-size:16px}}
+@media(max-width:760px){body{font-size:14px}.side{position:static;width:100%;padding:18px}.brand{font-size:22px}.brand small{margin-top:2px}.side-note{display:none}.side nav{display:flex;overflow:auto;gap:4px;margin:15px 0 0}.side nav a{flex-shrink:0;white-space:nowrap;padding:7px 10px}.side nav a span{display:none}.layout{margin:0;padding:16px}.hero{padding:25px}.hero h1{font-size:29px}.hero p{font-size:13px}.lead-cards{grid-template-columns:1fr;gap:9px}.lead-cards article{padding:14px 18px}.lead-cards b{display:inline;margin-left:10px}.lead-cards p{margin-top:5px}.section{padding:22px 18px}.section-head{gap:10px}h2{font-size:20px}.intro{font-size:14px}.cols,.strengths{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;gap:9px}.flow article{padding:14px}.scenario{padding:18px}.time-row{grid-template-columns:72px 1fr;gap:10px}.time-body{padding-left:16px}.time{font-size:11px}.loop{gap:8px}.loop b{font-size:12px}.table-wrap:not(.wide) table{min-width:520px}.print{font-size:11px}.sources{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{size:A4;margin:17mm}html{scroll-behavior:auto}body{font-size:10pt;background:white;color:#172e3b}.side,.skip,.print,.filters,.count,.footer a{display:none}.layout{margin:0;padding:0;max-width:none}.hero{background:white;color:#172e3b;padding:0;border-radius:0}.hero:after{display:none}.hero h1{font-size:26pt}.hero p,.hero .meta,.eyebrow{color:#52636c}.lead-cards{grid-template-columns:repeat(3,1fr);margin:18px 0}.lead-cards article{padding:12px}.lead-cards b{font-size:13pt}.section{border:0;border-top:1px solid #b9cbd2;border-radius:0;margin:22px 0;padding:20px 0;break-before:page}.section-head{margin-bottom:15px;padding-bottom:12px}h2{font-size:17pt}h3{break-after:avoid}p{orphans:3;widows:3}.scenario-grid{display:block}.scenario{margin:12px 0;padding:16px;break-inside:avoid}.scenario[hidden]{display:block}.scenario summary{display:none}.scenario details::details-content{content-visibility:visible!important;height:auto!important}.table-wrap{overflow:visible;border:0}table,.wide table,.table-wrap:not(.wide) table{min-width:0;width:100%;font-size:9pt}th,td{padding:9px}thead{display:table-header-group}tr,.box,.strength,.time-row{break-inside:avoid}.flow{grid-template-columns:repeat(3,1fr)}.cols,.strengths{grid-template-columns:1fr 1fr}.note{background:#f4f7f8}a{color:inherit} .hero strong{color:inherit}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳转到正文</a>
+<aside class="side"><div class="brand">复兴小智<small>教学实践与推演 · 设计说明</small></div><nav aria-label="阅读目录">
+<a href="#position"><span>01</span>定位与教学目标</a><a href="#scenarios"><span>02</span>课程与情境库</a><a href="#process"><span>03</span>完整课堂过程</a><a href="#lesson"><span>04</span>一堂课怎么运行</a><a href="#roles"><span>05</span>六岗职责与成果</a><a href="#ai"><span>06</span>小智如何参与</a><a href="#assessment"><span>07</span>三类评价与复盘</a><a href="#advantages"><span>08</span>优势与展示方式</a><a href="#pages"><span>09</span>页面与数据关系</a><a href="#delivery"><span>10</span>现状与建设顺序</a><a href="#sources"><span>11</span>资料与核对依据</a>
+</nav><div class="side-note">围绕课程目标组织实践<br>围绕事件变化开展推演<br>围绕个人证据评价学习<br><br>当前实现与设计建议分别标注</div></aside>
+<main id="main" class="layout">
+<header class="hero"><div class="eyebrow">课程实践 / 岗位协同 / 人机协作</div><h1>让每一次应急判断，<br>成为可追溯的学习。</h1><p>复兴小智教学实践与推演设计说明。面向应急管理本科课程，将情境分析、岗位行动、小智辅助与教师评价组织成一堂完整的实践课。</p><div class="hero-bottom"><span class="meta">整理日期：2026.10.07 · 依据当前工作区与本轮设计讨论 · 支持离线阅读</span><button class="print" type="button" id="print">打印 / 保存 PDF</button></div></header>
+<div class="lead-cards"><article><small>教学目标</small><b>练习判断与协同</b><p>解释依据、承担岗位责任、完成交接。</p></article><article><small>小智定位</small><b>辅助与对照</b><p>提供建议，保留人的核查、选择与理由。</p></article><article><small>评价方式</small><b>过程证据支撑</b><p>同时看事件处置、个人学习与辅助效果。</p></article></div>
+
+<section class="section" id="position"><div class="section-head"><span>01</span><h2>定位与教学目标</h2></div>
+<p class="intro">平台以模拟应急事件为载体，让学生在不同岗位上完成“获取信息—判断问题—形成方案—协同行动—反馈核验—复盘改进”。教师组织课堂与评价，小智为学生提供可核查的辅助。</p>
+<div class="cols"><article class="box"><h3>实践：学生完整经历一次岗位履职</h3><p>学生登录自己的账号，阅读任务书，形成独立判断，提交方案或行动成果，与其他岗位交接，接受审核、验收和教师评价。</p></article><article class="box"><h3>推演：在实践中加入变化与分歧</h3><p>通过新线索、信息冲突、资源不足和条件变化，让学生重新判断、调整策略。事件变化可由教师按教学进度注入。</p></article></div>
+<p>课堂设计应兼顾五项能力：<strong>事实与未知的区分、风险识别与决策、岗位履职与协同、AI 建议核查、基于证据的反思改进。</strong>具体课程名称和考核标准由授课教师按本校培养方案确定。</p>
+<div class="note"><strong>两条主线相互嵌套：</strong>教学主线为“教师设计—发布—分岗实践—动态推演—复盘评价—再次练习”；业务主线为“事前筹备—事中处置—事后复盘”。感知现实、协同合作和经验积累贯穿各阶段。</div>
+<p class="muted">推演可以成为教学研究的方法。要回答“小智是否有效”“哪种策略更好”，还需明确比较条件、保留过程记录并开展教师或专家评价，不能由一次演练的分数直接得出结论。</p>
+</section>
+
+<section class="section" id="scenarios"><div class="section-head"><span>02</span><h2>课程驱动的多情境实践库</h2></div>
+<p>建议配置八类情境，每类都包含课程目标、初始资料、阶段变化、岗位任务、提交成果与评价依据。同一案例可以按课程改变训练重点。</p>
+<div class="note amber">当前多人课堂已接入以下<strong>八类基础情境</strong>，可在创建教学活动时选择，并保存模拟资料、课程设置与对应岗位任务书。详细分阶段脚本、自动分支和复合事件演化仍是设计建议。所有案例均为教学模拟，不表示复兴岛发生过对应事故或存在相应危险设施。</div>
+<div class="filters" aria-label="筛选教学情境"><button type="button" data-filter="all" aria-pressed="true">全部情境</button><button type="button" data-filter="natural" aria-pressed="false">气象与自然灾害</button><button type="button" data-filter="operation" aria-pressed="false">设施与活动安全</button><button type="button" data-filter="special" aria-pressed="false">公共卫生与环境</button></div><div class="count" id="scenario-count" role="status">显示 8 个课程情境</div>
+<div class="scenario-grid">
+<article class="scenario" data-category="natural"><div class="scenario-top"><span class="scenario-no">SCENARIO 01</span><span class="pill live">已有基础情境</span></div><h3>强降雨与局部积水</h3><div class="course">风险管理 · 应急预案编制 · 应急资源管理</div><p>排水资料不全，降雨增强，通道出现积水。学生需核实条件、比较替代安排，并说明活动调整的理由。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟活动平面图、天气资料、通道与排水记录、人员和资源清单；明确未知项。</dd><dt>阶段变化</dt><dd>预报变化 → 局部积水照片 → 替代通道受阻 → 验收证据不足。</dd><dt>提交成果</dt><dd>风险清单、应对预案、任务交接、验收理由与改进建议。</dd><dt>评价重点</dt><dd>能否区分照片线索与安全结论，能否说明调整依据与补证要求。</dd></dl></details></article>
+<article class="scenario" data-category="operation"><div class="scenario-top"><span class="scenario-no">SCENARIO 02</span><span class="pill live">已有基础情境</span></div><h3>停电与通信中断</h3><div class="course">应急指挥协调 · 应急资源管理 · 管理信息系统</div><p>照明和通信部分失效，备用资源有限。学生需确定保障顺序、替代联络方式及恢复前的核验条件。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟设施分布、备用资源、联络表、待专业人员核验的设备状态。</dd><dt>阶段变化</dt><dd>局部停电 → 联络不畅 → 两项任务争用资源 → 收到未经核实的恢复消息。</dd><dt>提交成果</dt><dd>资源分配说明、联络与交接记录、任务反馈、恢复条件清单。</dd><dt>评价重点</dt><dd>优先级是否有依据，恢复决定是否依赖必要的专业确认。</dd></dl></details></article>
+<article class="scenario" data-category="operation"><div class="scenario-top"><span class="scenario-no">SCENARIO 03</span><span class="pill live">已接入基础情境</span></div><h3>火情与烟雾报警</h3><div class="course">应急决策与处置 · 应急演练设计</div><p>报警与现场报告不一致，部分人员位置不明。学生需组织信息核实、联络专业力量并完成岗位协同。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟报警记录、区域图、人员信息及联络资源。</dd><dt>阶段变化</dt><dd>收到报警 → 现场反馈矛盾 → 某通道不可用 → 清点信息不一致。</dd><dt>提交成果</dt><dd>核实清单、任务分工、人员信息核对、异常与交接记录。</dd><dt>评价重点</dt><dd>是否及时报告和核实，是否避免将未确认情况当作既成事实。</dd></dl></details></article>
+<article class="scenario" data-category="operation"><div class="scenario-top"><span class="scenario-no">SCENARIO 04</span><span class="pill live">已接入基础情境</span></div><h3>人员拥挤与通道受阻</h3><div class="course">城市公共安全 · 突发事件风险管理</div><p>局部人员聚集，进出信息不完整，部分通道受阻。学生需比较组织调整策略，明确执行与反馈责任。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>场地与通道示意、模拟客流信息、活动安排、岗位分布。</dd><dt>阶段变化</dt><dd>局部聚集 → 通道障碍 → 新人流到达 → 岗位反馈延迟。</dd><dt>提交成果</dt><dd>态势判断、活动组织调整、协同任务、核验与公众沟通记录。</dd><dt>评价重点</dt><dd>方案是否与已知条件相符，是否考虑调整对其他区域的影响。</dd></dl></details></article>
+<article class="scenario" data-category="natural"><div class="scenario-top"><span class="scenario-no">SCENARIO 05</span><span class="pill live">已接入基础情境</span></div><h3>台风与临时设施异常</h3><div class="course">灾害管理 · 预案编制与管理 · 危机沟通</div><p>天气预报变化，临时设施检查尚未完成。学生需提出延期、取消或调整方案，并说明决策触发条件。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟预报、设施巡查记录、活动时间安排、供应保障信息。</dd><dt>阶段变化</dt><dd>预报升级 → 设施异常 → 核验延迟 → 参与人员询问活动安排。</dd><dt>提交成果</dt><dd>触发条件、方案修订、协调记录、经核实的信息发布稿。</dd><dt>评价重点</dt><dd>能否根据变化修订判断，能否解释决策责任与未满足条件。</dd></dl></details></article>
+<article class="scenario" data-category="operation"><div class="scenario-top"><span class="scenario-no">SCENARIO 06</span><span class="pill live">已接入基础情境</span></div><h3>不明异味与疑似泄漏</h3><div class="course">生产安全与应急管理 · 跨部门协同</div><p>使用虚构仓储或物流情境，设置物质不明、影响范围不确定等问题，训练报告、联络、核实和权限判断。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟现场描述、区域信息、资料缺口、专业部门联络关系。</dd><dt>阶段变化</dt><dd>出现异常线索 → 物质信息冲突 → 专业反馈尚未到达 → 外部询问增加。</dd><dt>提交成果</dt><dd>待核事项、专业支援请求、信息交接及决策依据。</dd><dt>评价重点</dt><dd>是否识别专业处置边界，是否避免依据猜测组织危险技术操作。</dd></dl></details></article>
+<article class="scenario" data-category="special"><div class="scenario-top"><span class="scenario-no">SCENARIO 07</span><span class="pill live">已接入基础情境</span></div><h3>集体不适与食品安全疑情</h3><div class="course">公共卫生应急 · 危机沟通与舆情管理</div><p>人数报告不一致、原因尚未确认、公众关注增加。学生负责信息核对、医疗联络、资源协调和信息发布。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟人员报告、时间与地点、联络信息及可调用资源。</dd><dt>阶段变化</dt><dd>零散报告 → 人数口径冲突 → 新线索出现 → 社交平台传播未经证实的原因。</dd><dt>提交成果</dt><dd>事件台账、联络与保障安排、核实记录、公开信息草稿。</dd><dt>评价重点</dt><dd>信息是否准确克制，协调是否及时，是否保留专业诊断边界。</dd></dl></details></article>
+<article class="scenario" data-category="special"><div class="scenario-top"><span class="scenario-no">SCENARIO 08</span><span class="pill live">已接入基础情境</span></div><h3>滨水污染与异常排放</h3><div class="course">环境风险管理 · 灾害治理 · 跨部门协同</div><p>来源不明、监测信息冲突，需要组织调查与联动。学生练习证据追溯、任务协调和恢复跟踪。</p><details><summary>查看教学任务包建议</summary><dl><dt>初始材料</dt><dd>模拟水域位置、报告与采样信息、相关部门职责及待核来源。</dd><dt>阶段变化</dt><dd>发现异常 → 监测结果不一致 → 可能来源增加 → 提出恢复开放请求。</dd><dt>提交成果</dt><dd>证据与待核问题表、部门协同任务、信息说明、恢复条件。</dd><dt>评价重点</dt><dd>能否避免过早归因，能否依据专业反馈与核验结果提出后续安排。</dd></dl></details></article>
+</div>
+<h3>同一情境，多种课程用法</h3><p>以强降雨为例：风险管理课重点提交风险与缺口清单；预案课重点明确启动条件、措施与责任人；资源管理课比较资源配置；危机沟通课编写经核实的通知；绩效评估课分析时间线、交接问题与改进措施。</p>
+<div class="cols"><article class="box"><h3>难度逐级增加 <span class="pill planned">设计建议</span></h3><p>基础：单一事件、材料较完整。进阶：资料缺失、信息冲突或资源不足。综合：多事件叠加、跨岗位协调与持续变化。时长可从单课时练习扩展到多课时综合实训。</p></article><article class="box"><h3>复合情境 <span class="pill planned">设计建议</span></h3><p>例如“强降雨 → 停电 → 通道受阻 → 信息传播混乱”。危机沟通可融入各类事件，作为共同训练维度。专业技术动作采用模拟反馈，重点训练应急管理能力。</p></article></div>
+</section>
+
+<section class="section" id="process"><div class="section-head"><span>03</span><h2>完整课堂过程</h2></div>
+<p>建议以同一课堂、小组、轮次贯通全过程。教师端组织教学，学生端承担岗位，小智辅助贯穿判断与修订，评价复用同一批过程证据。</p>
+<div class="flow"><article><span>01 / 教师设计</span><h3>确定学什么</h3><p>选择课程与情境，设置目标、时长、分组、岗位和评价要求。</p></article><article><span>02 / 发布情境</span><h3>明确已知与未知</h3><p>学生读取任务书、初始材料与自己的提交要求。</p></article><article><span>03 / 独立判断</span><h3>先形成自己的意见</h3><p>每人提交初稿，解释风险、缺口、拟采取行动及依据。</p></article><article><span>04 / 辅助与协同</span><h3>核查建议，完成交接</h3><p>查看小智建议、修订并说明理由，开展编制、审核、执行与验收。</p></article><article><span>05 / 动态推演</span><h3>面对变化重新判断</h3><p>教师注入新信息，学生补证、调整方案、协同反馈。</p></article><article><span>06 / 复盘与再练</span><h3>把问题转化为改进</h3><p>复盘事件与个人表现，教师评价，设置下一轮策略与轮岗。</p></article></div>
+<h3>每个关键决策应形成一个可回看的小循环</h3><div class="loop"><b>当时材料</b><span>→</span><b>个人初判</b><span>→</span><b>小智建议</b><span>→</span><b>采纳或否决理由</b><span>→</span><b>行动与交接</b><span>→</span><b>核验结果</b></div>
+<div class="note amber">现有系统已保存每名学生在课堂中的独立初稿、小智建议、修订成果与理由。按每个阶段、每个关键决策分别保存上述循环，是下一步优化内容；当前教师注入主要追加情境文本，尚未形成完整的自动事件状态演化。</div>
+<p><strong>教学完成与业务结果需要分开看。</strong>学生有依据地提出退回、继续补证、不恢复或不发布经验，也可能体现良好的判断能力。建议在学习评价中认可这些结果，并调整现有正常复盘门槛中“至少发布一条经验”等条件；当前代码尚未完成这项调整。</p>
+</section>
+
+<section class="section" id="lesson"><div class="section-head"><span>04</span><h2>一堂课怎么运行：强降雨示例</h2></div>
+<p>以下为<strong>90 分钟课程设计示例</strong>。教师提前准备模拟材料与六个学生账号；具体节奏可随课程基础、班级人数和材料量调整。</p>
+<div class="timeline">
+<article class="time-row"><div class="time">00–10 分钟</div><div class="time-body"><h3>教师发布任务，学生认领岗位</h3><p>说明本次目标：区分事实与未知，形成有依据的活动调整方案，并完成岗位交接。</p><small>输入：活动资料、场地图、模拟天气、资源与缺项。产出：六人明确各自任务与成果要求。</small></div></article>
+<article class="time-row"><div class="time">10–25 分钟</div><div class="time-body"><h3>六岗分别形成独立判断</h3><p>每人回答“已知什么、还缺什么、需要做什么、依据是什么”。先提交初稿，再按教师设置查看小智建议。</p><small>产出：六份独立初稿；保留初始认识，供后续对照。</small></div></article>
+<article class="time-row"><div class="time">25–40 分钟</div><div class="time-body"><h3>小智辅助编制，学生核查与审核</h3><p>组织岗整理风险预案，审核岗核对事实、推测、措施与责任；发现缺口时退回补证。各岗保存修订成果和理由。</p><small>产出：方案版本、依据、审核意见，以及六人的建议核查记录。</small></div></article>
+<article class="time-row"><div class="time">40–65 分钟</div><div class="time-body"><h3>情境变化推动执行、反馈与调整</h3><p>教师先给出局部积水线索，再加入“替代通道受阻”。执行岗模拟完成任务，提交照片或材料与结果；其他岗位重新核对安排。</p><small>当前可用教师情境注入与任务反馈；变化与阶段任务自动绑定仍待完善。</small></div></article>
+<article class="time-row"><div class="time">65–75 分钟</div><div class="time-body"><h3>独立验收，审查经验候选</h3><p>验收岗核查结果与证据是否符合要求，必要时退回。符合触发条件后由 Agent 提炼候选，经验审核岗核对来源与适用范围。</p><small>不能为完成课堂而补造验收证据或强行发布经验；条件不满足时可用当前提前结束入口保留未完成情况。</small></div></article>
+<article class="time-row"><div class="time">75–90 分钟</div><div class="time-body"><h3>回看分歧，教师评价与提出再练目标</h3><p>先复盘事件处置，再评价每名学生的判断、行动和反思。每人说明下一轮准备改变哪项策略，并引用本轮具体记录。</p><small>产出：课堂总结、六份个人反思与教师评价。建议再练时保留可比较材料并记录轮岗影响。</small></div></article>
+</div>
+<div class="note">一个班级可组织多个六人小组，每组使用独立课堂与记录。创建区支持课程、班级、小组搜索多选及自定义名称，按“班级 × 小组”预览并批量创建课堂，单次最多20间；每间分别关联六岗学生、发布与评价。所选课程共同关联各课堂，不按课程额外复制。学校名册导入、跨课账号分配与服务器多设备体验仍需后续完善和实际验收。</div>
+</section>
+
+<section class="section" id="roles"><div class="section-head"><span>05</span><h2>六岗职责、思考与成果</h2></div>
+<p>当前六个岗位先保留。下表将既有业务职责转成教学任务要求；部分结构化思考字段仍需补充。后续按情境调整岗位名称和任务书，同时保留编制、审核、执行、验收之间的独立性。</p>
+<div class="table-wrap wide"><table><thead><tr><th>岗位</th><th>使用哪些信息</th><th>需要作什么判断</th><th>提交与交接成果</th></tr></thead><tbody>
+<tr><td>组织与调度岗</td><td>情境、活动资料、人员资源、待核问题及其他岗位反馈</td><td>当前风险与优先事项是什么？如何分配任务？什么时候需要调整或升级？</td><td>风险与方案初稿、修订理由、任务分工、资源安排及交接依据</td></tr>
+<tr><td>方案审核岗</td><td>当前方案版本、来源材料、关键缺项与编制说明</td><td>事实、推测与建议是否区分？措施是否有依据、有人负责、能执行？</td><td>有理由的批准或退回意见、具体补证与修改要求</td></tr>
+<tr><td>保安执行岗</td><td>本人任务、SOP、区域材料、验收要求与经审核方案</td><td>发现什么问题？现场线索是否改变任务条件？是否需要升级报告？</td><td>步骤完成记录、照片或模拟材料、结果说明、异常与交接信息</td></tr>
+<tr><td>保洁执行岗</td><td>环境巡查或保障任务、作业范围、资源和完成标准</td><td>哪些问题能够处理？哪些需要其他岗位或专业力量介入？</td><td>处理记录、前后证据、未解决问题及协作请求</td></tr>
+<tr><td>独立验收岗</td><td>任务标准、步骤、附件、执行结果与异常处理记录</td><td>证据是否充分？是否仅完成了步骤但尚未满足结果要求？</td><td>通过或退回理由、补做要求与后续复验结果</td></tr>
+<tr><td>经验审核岗</td><td>Agent 提炼的候选、来源任务、核验结果与适用条件</td><td>结论能否被来源支持？适用范围是什么？是否应修改、退回或发布？</td><td>候选修改、审核理由、适用边界与版本记录</td></tr>
+</tbody></table></div>
+<div class="cols"><article class="box"><h3>教师的职责</h3><p>设置课程与评价要求，组织账号和分组，发布情境、控制节奏，观察过程，指导复盘并评价学生。管理员负责开通独立教师账号。</p></article><article class="box"><h3>岗位随情境调整</h3><p>例如停电情境增加设施联络、备用资源与现场秩序任务，雨情增加现场排查与排水联络要求。计划用情境任务书体现差异，避免所有案例机械套用相同操作。</p></article></div>
+</section>
+
+<section class="section" id="ai"><div class="section-head"><span>06</span><h2>小智如何参与，责任如何保留</h2></div>
+<p>小智承担资料整理、初稿生成、按岗建议和经验候选提炼。学生需要查证建议与材料的对应关系，解释接受、修改或否决的理由；教师评价学习表现。</p>
+<div class="table-wrap wide"><table><thead><tr><th>环节</th><th>小智或规则工具的输入与输出</th><th>人的职责</th><th>当前边界</th></tr></thead><tbody>
+<tr><td>资料与任务准备</td><td>输入活动和岗位资料；规则工具生成核实项、缺口和待办提示</td><td>核实资料真实性、安排补证、确定责任与完成要求</td><td>规则提示与模型判断分别说明；有来源不等于已验真</td></tr>
+<tr><td>风险与预案编制</td><td>输入相关资料与已核信息；Agent 生成风险报告和预案初稿</td><td>修改内容、核对事实与建议；另一位有权人员审核当前版本</td><td>生成成功不等于审核通过或现场可执行</td></tr>
+<tr><td>岗位教学辅导</td><td>输入本课堂情境、岗位和学生初稿；TeachingCoach 给出观察、问题与建议</td><td>保留独立初稿，核查建议，提交修订成果和理由</td><td>已接入模型调用与成果快照；尚未覆盖每个关键决策的独立记录</td></tr>
+<tr><td>执行与验收</td><td>规则工具汇总任务、SOP、照片关联与待办</td><td>完成模拟行动与反馈，独立核查证据并验收</td><td>照片上传不等于已自动识别现场；不由 AI 自动批准验收</td></tr>
+<tr><td>经验积累</td><td>符合条件的任务验收后，Agent 整理经验候选与来源</td><td>专门经验审核岗核对、改写、发布或退回</td><td>未经审核的候选不能直接作为可用经验</td></tr>
+</tbody></table></div>
+<div class="note"><strong>教学中最值得保留的内容：</strong>学生原来如何判断、小智建议了什么、学生具体改了什么、为什么这样改，以及实际交接后发生了什么。它们共同构成课堂学习与辅助效果评价的证据。</div>
+<p>小智协同实验室用于说明协同机制、查看模板配置与辅助效果对照。当前模板启停、编辑和版本操作作用于浏览器教学配置；自定义提示词尚未驱动后端真实 Agent 动态执行，不能宣称已支持生产流程任意编排。</p>
+</section>
+
+<section class="section" id="assessment"><div class="section-head"><span>07</span><h2>三类评价，各回答一个问题</h2></div>
+<div class="table-wrap"><table><thead><tr><th>评价对象</th><th>核心问题</th><th>使用的证据与产出</th></tr></thead><tbody><tr><td>事件处置复盘</td><td>这次事件处置得怎么样？</td><td>方案、任务、交接、异常和验收时间线；形成事件问题、原因与整改建议</td></tr><tr><td>学生学习评价</td><td>这名学生掌握了什么？</td><td>本人初稿、修订、行动、审核意见与反思；教师给出分项成绩和改进建议</td></tr><tr><td>小智辅助效果评价</td><td>小智在哪些方面提供了帮助，又有哪些错误与遗漏？</td><td>建议、输入材料与前后成果快照；教师记录质量变化、错误、边界及评价理由</td></tr></tbody></table></div>
+<h3>个人评价沿用现有四个维度，每项 25 分</h3><div class="cols"><article class="box"><h3>事实与证据</h3><p>是否区分事实、未知和推测；引用的资料是否支持判断；补证是否解决关键缺口。</p></article><article class="box"><h3>判断与岗位履职</h3><p>是否履行岗位责任，明确决策依据，解释批准、退回、执行或暂缓的原因。</p></article><article class="box"><h3>协作与交接</h3><p>是否将正确的信息和成果交给正确的人；是否发现异常并说明后续责任。</p></article><article class="box"><h3>反思与改进</h3><p>能否引用自己的记录，解释问题并提出下一轮可检验的改进。</p></article></div>
+<p>现有教师评分需要引用该学生的课堂行动记录。成绩发布后学生只能查看自己的评价；分数由教师判断，不按点击次数或任务数量自动生成。</p>
+<h3>再次练习怎样比较</h3><p>先明确本轮策略，例如“先补证再派单”；下一轮尽量保持情境和评价口径可比较，并记录岗位轮换、材料变化与练习熟悉程度。可观察依据完整性、退回原因、交接质量等；没有记录的数据保留未知。</p>
+<div class="note amber">当前已支持关联下一轮、轮岗及个人成果对照，也有教师小智效果评价。尚未开展真实师生课堂效果验证。初稿与终稿的提升、第二轮分数提高或接口响应变快，都不能单独证明 AI 带来的因果效果或实际节时。</div>
+</section>
+
+<section class="section" id="advantages"><div class="section-head"><span>08</span><h2>平台优势，以及如何展示</h2></div>
+<p>可展示的价值应落在真实记录与具体机制上。以下是平台的设计特点与可核对证据，不把尚未开展的教学实测包装成效果结论。</p>
+<div class="strengths">
+<article class="strength"><h3>从课程知识走向岗位判断</h3><p>把风险、预案、资源和沟通知识放进同一事件，让学生解释决策，并看到它如何影响其他岗位的工作。</p><small>展示方式：并排展示任务书、学生判断及后续交接；更多课程情境仍需扩充。</small></article>
+<article class="strength"><h3>多人协同具有明确责任</h3><p>六岗独立账号形成编制、审核、执行、验收与经验审核的接力，每个成果可追溯到人员和版本。</p><small>展示方式：演示一次退回补证，再由不同人员核查通过。</small></article>
+<article class="strength"><h3>看见学生怎样使用 AI</h3><p>保留初稿、小智建议、修订与理由，教师能观察学生是否核实依据、识别错误并作出自己的判断。</p><small>展示方式：展示同一学生的前后成果，以及对某条建议的采纳或否决理由。</small></article>
+<article class="strength"><h3>学习评价有过程依据</h3><p>个人行动、提交成果和反思进入教师评价，支持解释“为什么给这个分”和“下一步怎样改进”。</p><small>展示方式：从评分中的依据跳回具体学生行动与成果记录。</small></article>
+<article class="strength"><h3>经验经审核后再复用</h3><p>候选由 Agent 整理，专人核对来源和适用范围。学生需要思考经验何时适用、何时不能推广。</p><small>展示方式：对照候选原稿、审核修改、发布范围与来源记录。</small></article>
+<article class="strength"><h3>同一批过程记录支持持续改进</h3><p>事件复盘、学生评价和小智效果评价关注不同问题，能够分别改进方案、学习策略与辅助方法。</p><small>展示方式：从一个课堂切换三个观察角度；统一旧推演与多人课堂的数据仍是建设重点。</small></article>
+</div>
+<h3>建议的五分钟演示顺序</h3><div class="loop"><b>教师选情境与目标</b><span>→</span><b>学生独立初判</b><span>→</span><b>核查小智建议</b><span>→</span><b>跨岗退回与补证</b><span>→</span><b>教师引用依据评价</b></div>
+<p class="muted">未来若要量化“学习提升”“准确度”或“节省时间”，需先定义评价口径，采集真实课堂或专家对照数据，并报告样本、材料条件、模型版本与适用范围。</p>
+</section>
+
+<section class="section" id="pages"><div class="section-head"><span>09</span><h2>页面之间怎样连接</h2></div>
+<div class="table-wrap wide"><table><thead><tr><th>页面</th><th>主要使用者与任务</th><th>向下一步交付什么</th></tr></thead><tbody><tr><td>活动管理 · 教学活动</td><td>教师关联课程、目标、时长、小组与岗位，发布情境</td><td>课堂上下文、学生名单、初始材料与任务要求</td></tr><tr><td>应急决策中心</td><td>学生围绕情境开展资料核实、风险与方案编制及决策</td><td>待审核方案、风险判断、版本与任务依据</td></tr><tr><td>岗位协同工作台</td><td>各岗审核、执行、反馈、验收与经验审核</td><td>个人行动、附件、理由、交接和结果记录</td></tr><tr><td>事后复盘</td><td>教师与学生回看事件处置，分析问题与改进</td><td>事件时间线、问题分析、整改与策略改进</td></tr><tr><td>学习评价</td><td>教师按人核对成果、行动与反思，评价学习表现</td><td>个人评价、具体反馈与下一轮练习目标</td></tr><tr><td>小智协同实验室</td><td>管理员查看协同机制、教学模板与辅助效果对照</td><td>辅助方式的观察与改进依据；与课堂成绩分开解释</td></tr></tbody></table></div>
+<h3>贯通这些页面的共同对象</h3><p><strong>课程、课堂、小组、轮次、岗位、学生、任务、成果版本、行动、证据与评价。</strong>这些对象的关联让我们能够回答“谁在什么材料条件下作出判断，交给了谁，发生了什么，教师如何评价”。这是业务本体思路在教学中的具体落点。</p>
+<div class="note amber">现有多人课堂已通过页面入口串联多项流程，但旧单机岗位推演、疏散演示与多人课堂仍各存数据，岗位目录和评分口径也不同。后续应统一课堂与轮次上下文；旧演示分数不能直接转成正式学生成绩。</div>
+</section>
+
+<section class="section" id="delivery"><div class="section-head"><span>10</span><h2>当前实现与下一步建设</h2></div>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>当前状态</th><th>还需完善的内容</th></tr></thead><tbody>
+<tr><td>教师组织与分岗登录</td><td><span class="pill live">已具备</span></td><td>已有课程设置、教师账号、六岗学生与活动隔离；批量名册和大班组织仍需扩展</td></tr>
+<tr><td>独立判断与小智辅助</td><td><span class="pill live">已具备基础闭环</span></td><td>已有初稿、建议、修订和理由；需要按阶段、按关键决策细化</td></tr>
+<tr><td>教师课堂控制</td><td><span class="pill live">已具备基础能力</span></td><td>已有暂停、继续、提前结束及文本情境注入；尚无完整自动分支演化</td></tr>
+<tr><td>课程情境库</td><td><span class="pill live">八类基础情境已接入</span></td><td>已配置模拟材料、课程目标与情境化岗位任务；分阶段脚本、自动分支与复合情境仍待完善</td></tr>
+<tr><td>教师评价与再次练习</td><td><span class="pill live">已具备</span></td><td>已有证据评分、个人反思、关联下一轮、轮岗及前后对照；真实课堂效果仍待验证</td></tr>
+<tr><td>正常复盘与学习完成</td><td><span class="pill partial">规则需调整</span></td><td>当前正常复盘需完成业务门槛且至少发布一条经验；应支持有依据的不发布、退回等学习结果</td></tr>
+<tr><td>模板优化与实验室</td><td><span class="pill partial">范围需区分</span></td><td>教学模板可编辑、停用、恢复和保留版本；尚未驱动真实后端 Agent 动态编排</td></tr>
+<tr><td>课堂可用性与成效</td><td><span class="pill planned">需实际验收</span></td><td>已有隔离本机验证；服务器多设备按部署计划开展，实际师生与模型效果评价待采集</td></tr>
+</tbody></table></div>
+<div class="priority"><article><div><h3>先统一课堂主线和完成规则</h3><p>统一课堂、小组、岗位和轮次的上下文；明确正常完成与提前结束的记录含义，避免通过强行发布经验换取结课。</p></div></article><article><div><h3>先把雨／电案例做成完整动态课程任务包</h3><p>补齐阶段材料、岗位差异、决策点、成果要求与评分依据，验证一堂课完整跑通。</p></div></article><article><div><h3>完善其他情境的分阶段任务与复合演练</h3><p>八类基础情境已可创建课堂。下一步优先补火情与拥挤的动态脚本，再细化其他情境的分支、反馈与复合事件，避免将基础材料接入等同于完整仿真。</p></div></article><article><div><h3>开展真实授课与辅助效果评价</h3><p>在部署和多设备验收后，用真实课堂记录检验任务是否清楚、交接是否顺畅、教师能否形成六份有依据的个人评价，再优化小智与课程设计。</p></div></article></div>
+<p><strong>首轮验收目标：</strong>教师能发布一堂课，六名学生能独立登录并承担岗位，完成初判、辅助、协同与反馈；教师能够回看六人的过程证据并给出个人评价。未完成和存在分歧的结果也应被如实保留。</p>
+</section>
+
+<section class="section" id="sources"><div class="section-head"><span>11</span><h2>资料与核对依据</h2></div>
+<p>课程映射参考高校公开资料，情境、时间安排和教学任务为本项目设计建议。本文不是全国统一课程标准，也不代表已经完成特定学校的教学适配验收。</p>
+<ol class="sources"><li><a href="https://spa.nwu.edu.cn/info/1376/6732.htm" target="_blank" rel="noopener noreferrer">西北大学公共管理学院：应急管理课程建设介绍</a>。用于核对本科课程中风险、预案、资源、决策、沟通、演练与评价等方向。</li><li><a href="https://ssem.imust.edu.cn/info/1006/1064.htm" target="_blank" rel="noopener noreferrer">内蒙古科技大学：应急管理专业培养方案（2024）</a>。用于参考管理类本科的培养定位及风险、协调、决策与恢复相关能力。</li><li>本项目当前教学服务、接口、课堂页面及教师学生指南；以 2026 年 10 月 7 日工作区为核对范围。本文件已同步八类基础情境接入和创建页面更新；自动分支推演等建议仍未实施。</li></ol>
+<details class="code-evidence"><summary>展开实现核对位置（供开发人员查阅）</summary><ul><li><code>代码/backend/app/services/teaching.py</code>：现有六岗、两类情境、任务书及权限。</li><li><code>代码/backend/app/api/teaching.py</code>：课堂设置、控制、行动、学习成果、评价与下一轮。</li><li><code>代码/frontend/src/workbench/TeachingClassroomView.vue</code>、<code>TeachingLearningPanel.vue</code>、<code>TeachingExtensionPanel.vue</code>：课堂与学习交互。</li><li><code>代码/frontend/src/showcase/practice/</code>：旧单机实践、规则推演及本地对照。</li><li><code>文档/教师与学生课堂实践指南.md</code>：已有课堂操作与评价说明。</li></ul></details>
+</section>
+<footer class="footer">复兴小智 · 教学实践与推演设计说明<br>以课程目标组织实践，以过程证据支持评价。<br><a href="#main">返回顶部 ↑</a></footer>
+</main>
+<script>
+const navLinks=[...document.querySelectorAll('.side nav a')],sections=[...document.querySelectorAll('.section')];
+function mark(){let current=sections[0];for(const s of sections){if(s.getBoundingClientRect().top<160)current=s}for(const link of navLinks){const active=link.hash==='#'+current.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')}}
+window.addEventListener('scroll',mark,{passive:true});mark();
+const filters=[...document.querySelectorAll('[data-filter]')],cases=[...document.querySelectorAll('.scenario')];
+for(const button of filters)button.addEventListener('click',()=>{for(const item of filters)item.setAttribute('aria-pressed',String(item===button));let count=0;for(const card of cases){card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter;if(!card.hidden)count++}document.querySelector('#scenario-count').textContent='显示 '+count+' 个课程情境'});
+let printState=[];
+window.addEventListener('beforeprint',()=>{printState=[...document.querySelectorAll('.scenario details')].map(el=>({el,open:el.open}));for(const {el} of printState)el.open=true});
+window.addEventListener('afterprint',()=>{for(const {el,open} of printState)el.open=open;printState=[]});
+document.querySelector('#print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>

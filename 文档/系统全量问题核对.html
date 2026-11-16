@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统全量问题核对 · 阅读版</title><style>
+:root{--ink:#203249;--muted:#66758a;--line:#dce5ed;--accent:#176e88}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#f2f5f9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.85}header{padding:42px 48px 32px;background:linear-gradient(120deg,#102b45,#125367);color:white}header .title{font-size:32px;letter-spacing:1px;margin:0}header p{opacity:.78;margin:8px 0 0}#TOC{position:fixed;left:0;top:0;bottom:0;width:280px;padding:30px 20px;background:#102b45;color:#d8e9f1;overflow:auto;font-size:13px}#TOC:before{content:'问题核对 · 阅读目录';display:block;font-size:19px;font-weight:700;color:white;margin-bottom:22px}#TOC ul{padding-left:14px;list-style:none}#TOC>ul{padding:0}#TOC li{margin:12px 0}#TOC a{color:inherit;text-decoration:none;display:block;line-height:1.65}#TOC a:hover{color:#73d9e9}body{padding-left:280px}main{max-width:1150px;margin:24px auto;padding:0 32px 60px}.notice{background:#fff7e7;border-left:4px solid #dca53d;padding:14px 20px;border-radius:6px;font-size:13px;color:#6c542b}article{background:white;border:1px solid var(--line);padding:28px 38px;margin-top:24px;border-radius:14px;box-shadow:0 8px 28px #213b5710}article>h1{font-size:26px}h2{font-size:23px;border-top:1px solid var(--line);padding-top:28px;margin-top:40px}h3{font-size:19px;color:var(--accent);margin-top:32px}p{margin:14px 0}li{margin:12px 0}li>p{margin:8px 0}blockquote{margin:20px 0;padding:12px 20px;border-left:4px solid #8bb7c5;background:#f1f7f9;color:#52667c;font-size:14px}blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}a{color:var(--accent);overflow-wrap:anywhere}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.87em;background:#edf2f7;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}pre{background:#102b45;color:#e1eff5;padding:18px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit;padding:0}table{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}th{background:#eaf2f6;text-align:left}td,th{padding:11px 13px;border:1px solid var(--line);vertical-align:top}tr:nth-child(even) td{background:#f8fafc}del{color:#8290a1}hr{border:0;border-top:1px solid var(--line);margin:30px 0}.toolbar{display:flex;justify-content:flex-end;margin-bottom:14px}button{background:#176e88;color:#fff;border:0;border-radius:7px;padding:9px 18px;cursor:pointer;font:inherit;font-size:13px}strong{color:#142f48}header strong{color:white}.severity{font-weight:700}.critical{color:#b42338}.high{color:#b96616}.medium{color:#256b99}.low{color:#617287}footer{color:var(--muted);font-size:12px;margin-top:24px}@media(min-width:1600px){main{max-width:1250px}}@media(max-width:1000px){body{padding:0}#TOC{position:static;width:auto;max-height:320px;padding:22px}header{padding:28px}main{padding:0 16px 40px}article{padding:20px}table{display:block;overflow:auto}}@media print{body{padding:0;background:white;font-size:10pt}#TOC,.toolbar{display:none}header{background:white;color:#142f48;padding:0 0 12px}header p{color:#66758a}main{padding:0;margin:0;max-width:none}article{border:0;box-shadow:none;padding:0}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}a{color:inherit;text-decoration:none}.notice{background:white}table{font-size:9pt} @page{size:A4;margin:18mm}}
+</style></head>
+<body><nav id="TOC" aria-label="文档目录"><ul>
+<li><a href="#系统全量问题核对"
+id="toc-系统全量问题核对">系统全量问题核对</a>
+<ul>
+<li><a href="#一最需要优先处理的问题跨模块汇总"
+id="toc-一最需要优先处理的问题跨模块汇总">一、最需要优先处理的问题（跨模块汇总）</a></li>
+<li><a href="#二按模块详细列表"
+id="toc-二按模块详细列表">二、按模块详细列表</a>
+<ul>
+<li><a href="#二1-后端-api--核心--工作流appcoreappworkflowsappapipy"
+id="toc-二1-后端-api--核心--工作流appcoreappworkflowsappapipy">二.1 后端
+API / 核心 /
+工作流（<code>app/core/*</code>、<code>app/workflows/*</code>、<code>app/api/*.py</code>）</a></li>
+<li><a
+href="#二2-后端-服务--agent--数据模型appservicesappagentsappmodelsappevaluationappmcp"
+id="toc-二2-后端-服务--agent--数据模型appservicesappagentsappmodelsappevaluationappmcp">二.2
+后端 服务 / Agent /
+数据模型（<code>app/services/*</code>、<code>app/agents/*</code>、<code>app/models/*</code>、<code>app/evaluation/*</code>、<code>app/mcp/*</code>）</a></li>
+<li><a
+href="#二3-前端-工作台真实业务系统srcworkbenchsrcroutersrcapisrcstores"
+id="toc-二3-前端-工作台真实业务系统srcworkbenchsrcroutersrcapisrcstores">二.3
+前端
+工作台（真实业务系统，<code>src/workbench/*</code>、<code>src/router/*</code>、<code>src/api/*</code>、<code>src/stores/*</code>）</a></li>
+<li><a href="#二4-前端-展示层srcshowcase教学模块-practice-除外"
+id="toc-二4-前端-展示层srcshowcase教学模块-practice-除外">二.4 前端
+展示层（<code>src/showcase/*</code>，教学模块 <code>practice/</code>
+除外）</a></li>
+<li><a href="#二5-教学演练模块showcasepractice"
+id="toc-二5-教学演练模块showcasepractice">二.5
+教学演练模块（<code>showcase/practice/*</code>）</a></li>
+</ul></li>
+<li><a href="#三业务流程贯通性分析事前--事中--事后"
+id="toc-三业务流程贯通性分析事前--事中--事后">三、业务流程贯通性分析（事前
+/ 事中 / 事后）</a>
+<ul>
+<li><a href="#事前活动级提前准备"
+id="toc-事前活动级提前准备">事前（活动级提前准备）</a></li>
+<li><a href="#事中ai生成方案任务--分派执行两段本该衔接实际断在权限层"
+id="toc-事中ai生成方案任务--分派执行两段本该衔接实际断在权限层">事中（AI生成方案任务
+→ 分派执行，两段本该衔接，实际断在权限层）</a></li>
+<li><a href="#事后复盘--经验" id="toc-事后复盘--经验">事后（复盘 /
+经验）</a></li>
+<li><a href="#结论" id="toc-结论">结论</a></li>
+</ul></li>
+<li><a href="#四未实现的业务能力清单不是bug是功能空白"
+id="toc-四未实现的业务能力清单不是bug是功能空白">四、未实现的业务能力清单（不是bug，是功能空白）</a></li>
+<li><a href="#五汇总表" id="toc-五汇总表">五、汇总表</a></li>
+</ul></li>
+</ul></nav><header><p class="notice" id="latest-review-notice">2026-10-07 已完成最新源码复核：<a href="系统全量问题复核-20261007.html">查看新版问题状态与修改顺序</a>。本页正文为历史清单，部分结论已过时。</p><h1 class="title">系统全量问题核对</h1><p>后端 · Agent · 岗位工作台 · 展示层 · 教学演练</p></header><main><div class="toolbar"><button onclick="window.print()">打印 / 保存为 PDF</button></div><div class="notice">阅读说明：本页为原 Markdown 文档的格式转换，保留原文问题、严重度、统计与修复标注，未重新核验代码。部分前后章节的修复状态与结论尚未同步，请结合原文日期及实际代码确认。</div><article><h1
+id="系统全量问题核对">系统全量问题核对</h1>
+<blockquote>
+<p>核对时间：2026-09-30。范围：<code>代码/backend</code>、<code>代码/frontend</code>（当前实际在跑的
+2026-09-30
+版本），逐文件静态代码审查，只读不改。方法：拆成4个模块，分别用只读子任务核对，本文档汇总全部结果。教学演练模块（<code>showcase/practice/</code>）的核对内容原先单独存于
+<code>教学模块问题核对.md</code>，现已全文合并进本文二.5节，两份文档内容一致。</p>
+<p>说明：以下问题均为代码可验证的具体缺陷（附文件+行号+触发场景），不是风格偏好或推测。严重度标注为
+<strong>严重/高/中/低</strong>，按此顺序排列。</p>
+</blockquote>
+<hr />
+<h2
+id="一最需要优先处理的问题跨模块汇总">一、最需要优先处理的问题（跨模块汇总）</h2>
+<ol type="1">
+<li><del><strong><span class="severity critical">[严重]</span>
+非管理员账号事实上无法驱动核心业务流程。</strong></del> <strong>✅
+已修复（2026-09-30）</strong>：<code>app/core/auth.py</code> 的
+<code>legacy_access</code> 权限网关只放行了
+<code>/api/activities</code>（GET/PUT）、<code>/api/risk-reports/*</code>、<code>/preparations/*</code>
+给
+coordinator/reviewer，<code>/api/events*</code>、<code>/api/plans*</code>、<code>/api/tasks*</code>、<code>/api/reports*</code>
+原先全部要求
+<code>role=='admin'</code>。已改成按职责放行（录入/分析/生成=coordinator，confirm类确认=reviewer，只读=coordinator或reviewer），已用真实账号（<code>diaodu</code>协同调度、<code>shenhe</code>审核）实机验证：协同调度能创建/触发真实LLM分析事件，审核能确认，协同调度不能越权确认，执行人无权限读取。<code>knowledge</code>/<code>roles</code>/<code>scenes</code>/<code>executions</code>
+维持admin专属未动。（详见二.1 第1条）</li>
+<li><del><strong><span class="severity critical">[严重]</span> 任务执行入口 100% 必然失败。</strong></del>
+<strong>✅
+已修复（2026-09-30）</strong>：<code>app/api/executions.py</code> 的
+<code>_get_task_and_execution</code> 每条代码路径都以 <code>raise</code>
+结束，从不返回值，<code>_transition</code>（含状态机/依赖校验逻辑）和
+<code>update_execution</code>
+是完全不可达的死代码。已删除不可达分支，保留5个路由但直接调用简化后的
+<code>_deprecated()</code>
+函数，对外行为（报错内容/优先级）完全不变，已用真实task_id实机验证返回正确的
+<code>EVENT_CLOSED</code>/<code>WORKBENCH_REQUIRED</code>
+等业务错误而非500崩溃。（详见二.1 第5条）</li>
+<li><strong><span class="severity critical">[严重]</span> Agent
+调用会强制提交调用方的整个数据库事务，破坏原子性。</strong>
+<code>app/agents/base.py</code> 的 <code>Agent.run()</code>
+在成功、失败、校验失败三条路径上都无条件
+<code>self.db.commit()</code>，而 <code>self.db</code>
+是调用方传入的同一个 session——如果调用方在调用 Agent
+之前已经暂存了其它待验证的写入（比如先 <code>db.add(event)</code>
+再调用分析
+Agent），这些写入会在业务逻辑还没走完时就被提前、永久落库。（详见二.2
+第1条）</li>
+<li><strong><span class="severity critical">[严重]</span> 事件状态可以被"倒退"，绕过关闭冻结。</strong>
+<code>app/api/events.py</code> 的 <code>analyze_event</code> 没有像
+<code>confirm_event</code>/<code>close_event</code>
+那样检查当前状态，可以对一个已经
+<code>PLAN_CONFIRMED</code>/<code>EVENT_CLOSED</code>
+的事件重新调用分析接口，把状态强行拉回
+<code>EVENT_ANALYZING</code>，从而让本应被冻结的方案编辑、任务创建、执行动作重新变得可操作。（详见二.1
+第2条）</li>
+<li><strong><span class="severity critical">[严重]</span>
+真实活动的风险筹备数据（含人员联系方式）被缓存进教学演示用的浏览器
+localStorage。</strong> <code>RiskReportView.vue</code> 对真实活动和
+<code>demo</code> 活动共用同一个 <code>showcase/store.js</code> 里的
+<code>state.preActivity</code>/<code>state.preparationDrafts</code>，这个对象被整体深度监听并写入
+<code>localStorage</code>（key
+<code>fuxing-showcase-v1</code>）——真实活动的敏感草稿因此以明文形式留在浏览器本地，不随登出清除，且和纯教学数据混在同一个存储对象里。（详见二.4
+第1条）</li>
+<li><strong><span class="severity high">[高]</span>
+登录态被"任意错误"污染，可能无预警地把用户踢回登录页。</strong>
+<code>src/workbench/auth.js</code> 的 <code>loadIdentity()</code>
+只特殊处理 HTTP 401，其它任何失败（网络抖动、后端瞬时
+500）都会被路由守卫当成"未登录"处理，用户会在会话仍然有效的情况下被直接弹回
+<code>/login</code>，且因为请求带
+<code>silent:true</code>，连报错提示都没有。（详见二.3 第1条）</li>
+<li><strong><span class="severity high">[高]</span>
+"退出登录"按钮没有错误处理，失败时会话被"半清除"。</strong>
+<code>WorkbenchView.vue</code> 的 <code>logout()</code> 没有
+try/catch，一旦 <code>POST /api/auth/logout</code>
+因网络问题失败，<code>sessionStorage</code> 清理和跳转
+<code>/login</code>
+两行代码都不会执行，用户会停留在"看起来还登录着"但点击已经失效的页面上。（详见二.3
+第2条）</li>
+<li><strong><span class="severity high">[高]</span> 两个 showcase 页面会在 <code>activity=demo</code>
+时打真实后端接口。</strong>
+<code>ActivityCenterView.vue</code>、<code>OntologyView.vue</code>
+没有像其它同类页面那样过滤 <code>'demo'</code> 伪活动
+id，会向真实后端发起
+<code>GET /api/workbench/activity-center/demo</code>
+等请求（只读，不写坏数据，但违反"教学演示与真实活动隔离"的设计原则）。（详见二.4
+第2、3条）</li>
+</ol>
+<hr />
+<h2 id="二按模块详细列表">二、按模块详细列表</h2>
+<h3 id="二1-后端-api--核心--工作流appcoreappworkflowsappapipy">二.1 后端
+API / 核心 /
+工作流（<code>app/core/*</code>、<code>app/workflows/*</code>、<code>app/api/*.py</code>）</h3>
+<p><strong>严重/高</strong></p>
+<ol type="1">
+<li><del><code>app/core/auth.py:49-70</code>（<code>legacy_access</code>）</del>
+<strong>✅ 已修复</strong>——见上文汇总第1条。修复前与
+<code>document_reviews.py</code> 的 <code>decide()</code>（reviewer
+可直接确认方案/报告）形成矛盾：确认环节按职责放行，生成环节却完全不可达；现已统一为按职责放行。</li>
+<li><code>app/api/events.py:113-134</code>（<code>analyze_event</code>）——见上文汇总第4条。<strong>（尚未修复）</strong></li>
+<li><code>app/api/knowledge.py:39-42</code>（<code>upload_document</code>）——异常处理把原始异常文本直接拼进返回给前端的错误信息（<code>f"文档解析失败: {exc}"</code>），可能泄露内部路径/库报错细节。</li>
+<li><code>app/api/activities.py:33-54</code>（<code>get_activity</code>/<code>update_activity</code>）——<code>Activity</code>
+模型没有 <code>revision</code> 字段，<code>update_activity</code>
+是纯粹的"读→setattr→commit"，与本项目其它可变资源（WorkItem/Experience/ActivityCheck/ExternalDocument/Plan/Report）统一使用的
+CAS 并发控制不一致，两个并发 <code>PUT</code>
+请求会发生静默的"丢失更新"。</li>
+<li><del><code>app/api/executions.py:17-28</code>（<code>_get_task_and_execution</code>）</del>
+<strong>✅ 已修复</strong>——见上文汇总第2条。</li>
+<li><code>app/api/auth.py:44-47</code>（<code>setup</code>）与
+<code>app/api/auth.py:60-70</code>（登录限流）——两处都直接信任
+<code>request.client.host</code> 作为真实客户端
+IP。如果部署在反向代理后面（常见生产拓扑），代理的回环地址会让远程请求"看起来"来自本机，绕过
+<code>LOCAL_SETUP_ONLY</code>
+限制；登录限流也会把代理后所有用户合并计数，一个人就能把其他所有人的登录尝试额度耗尽。全文件没有任何
+<code>X-Forwarded-For</code>/可信代理处理逻辑。</li>
+</ol>
+<p><strong>中/低</strong></p>
+<ol start="7" type="1">
+<li><code>app/core/auth.py:56</code> 与
+<code>app/api/activity_center.py:35</code>——同样是"读取活动信息"，<code>legacy_access</code>
+只放行 coordinator，<code>activity_center.py</code> 放行 coordinator 或
+reviewer，两处口径不一致（可能是遗漏而非有意设计）。</li>
+<li><code>app/api/external_data.py:85-92</code>（<code>documents</code>）——每次列表请求都把每条文档最多20万字符的全文都读出来，在
+Python 里做子串过滤和分页，而不是下推到
+SQL；活动导入文档一多会明显变慢。</li>
+<li><code>app/api/assistance.py:109</code>——<code>heads={...max(...) for d in docs}</code>
+对每个文档都重新扫一遍全部文档取最大版本号，O(n²)，收件箱列表页的小性能隐患。</li>
+<li><code>app/api/tasks.py:27-58</code>（<code>generate_tasks</code>）——"查询→检查已确认→删除→插入"这套流程没有加锁/CAS，是全代码库里唯一一个有版本概念但完全没有并发保护的生成类接口（不过因为受限于问题1，目前只有admin能到达，实际风险较低）。</li>
+<li><code>main.py:71-78</code>（<code>check_request_origin</code>
+中间件）——只在请求带了 <code>Origin</code>
+头且不在白名单时才拦截；完全不带 <code>Origin</code>
+头的请求会直接放行，是"软"校验而非真正的白名单机制（当前主要防线是
+<code>SameSite=lax</code> cookie，这条只是提醒其存在绕过空间）。</li>
+</ol>
+<p><strong>已核对、确认无问题</strong>：<code>app/core/config.py</code>、<code>database.py</code>、<code>exceptions.py</code>、<code>response.py</code>、<code>app/workflows/states.py</code>、<code>activity_center.py</code>（现场核验/保存流程、成员范围限定均正确）、<code>activity_quality.py</code>（自审校验/CAS/revision均正确落实）、<code>document_reviews.py</code>、<code>risk_validation.py</code>、<code>preparations.py</code>、<code>scenes.py</code>、<code>roles.py</code>。</p>
+<hr />
+<h3
+id="二2-后端-服务--agent--数据模型appservicesappagentsappmodelsappevaluationappmcp">二.2
+后端 服务 / Agent /
+数据模型（<code>app/services/*</code>、<code>app/agents/*</code>、<code>app/models/*</code>、<code>app/evaluation/*</code>、<code>app/mcp/*</code>）</h3>
+<p><strong>严重/高（数据完整性/事务）</strong></p>
+<ol type="1">
+<li><code>app/agents/base.py:81,92,97</code>——见上文汇总第3条。</li>
+<li><code>app/models/plan.py</code>（<code>PlanVersion</code>）、<code>app/models/report.py</code>（<code>ReportVersion</code>）——都没有像
+<code>app/models/preparation.py:14</code>（<code>PreparationVersion</code>
+有
+<code>UniqueConstraint("activity_id","number")</code>）那样加唯一约束，版本号靠
+<code>max(version_number)+1</code>
+计算（<code>version_service.py:15-24</code>），两个并发的"保存版本/重新生成"请求会各自算出同一个下一版本号并都插入成功，悄悄破坏版本审计历史。</li>
+<li><code>app/services/external_data.py:32</code>（<code>doc_valid</code>）——<code>datetime.fromisoformat(row.valid_until)&gt;datetime.now(timezone.utc)</code>
+没有异常保护（对比 <code>activity_checks.py:9-11</code> 同类比较专门
+<code>except (ValueError,TypeError)</code>
+兜底）。<code>ExternalDocument.valid_until</code> 是无格式约束的
+<code>String(40)</code>，一旦存进一条不带时区的 ISO
+字符串，比较时会直接抛 <code>TypeError</code>，导致
+<code>published()</code>→<code>external_sources()</code>/<code>reference_library.search()</code>
+崩溃，殃及活动草稿上下文接口和
+<code>/external/knowledge/search</code>。</li>
+</ol>
+<p><strong>正确性问题</strong></p>
+<ol start="4" type="1">
+<li><code>app/agents/report_generator.py:119-121</code>——只把
+<code>task_statistics</code>
+强制覆盖为系统计算值，<code>role_statistics</code> 没有做同样处理，尽管
+prompt
+里明确告诉模型"两者都必须原样使用系统计算结果，不得修改"。大模型完全可能篡改岗位级统计数字，最终报告里会混入虚构的
+<code>role_statistics</code>
+而系统对外仍宣称"全部为系统计算，不可由模型编辑"。</li>
+<li>引用校验口径不统一——<code>app/agents/risk_report_generator.py:15-19</code>
+专门覆盖 <code>_parse_and_validate</code>，拒绝任何引用了未提供来源 ID
+的风险项（<code>INVALID_SOURCE</code>），而
+<code>PlanGeneratorAgent</code>/<code>TaskGeneratorAgent</code>/<code>ReportGeneratorAgent</code>/<code>EventAnalyzerAgent</code>
+都没有覆盖这个校验，方案生成时模型可以编造一个不存在的
+<code>document_id</code> 作为引用，照样能通过 schema
+校验并被保存为"可追溯引用"。</li>
+<li><code>app/services/activity_checks.py:64-74</code>——用一个覆盖全部规则和场地字段的全局
+SHA-256
+指纹判断"是否需要重置"，导致修改一个不相关字段（比如场景描述的错别字）会把<strong>所有</strong>核验项（容量、通道、人员、资源……）全部重置为待核验，之前已经审核通过的记录被无差别作废。另外：一旦某条件触发过一次（比如人数达标触发"人群管控"检查），即使后续把人数改回阈值以下，这条检查也不会退场，会一直卡住
+<code>approval_checks()</code> 直到人工手动核实。</li>
+<li><code>app/services/external_data.py:39-41</code>——天气覆盖范围判断用字符串直接比较
+Open-Meteo 返回的上海本地时间字符串和活动
+<code>DateTime(timezone=True)</code> 字段的
+<code>isoformat()</code>，两者时区基准未必一致，<code>covers</code>
+结果可能悄悄算错，进而影响风险报告 prompt
+里天气数据是否被判定为"可用"。</li>
+</ol>
+<p><strong>数据模型/一致性缺口</strong></p>
+<ol start="8" type="1">
+<li><code>app/models/workspace.py</code> 里的
+<code>Experience</code>/<code>WorkItem</code>/<code>ActivityCheck</code>/<code>ActivityFinding</code>
+都没有像
+<code>activity.py</code>/<code>plan.py</code>/<code>report.py</code>/<code>task.py</code>
+那样声明状态枚举常量，经验发布/撤回等状态字面量散落在各个 service
+里，没有模型层的唯一真源防止拼写漂移。</li>
+<li><code>app/models/task.py:17-20</code>——<code>TASK_STATUSES</code>
+有6个值（含默认值 <code>pending_confirm</code>），但
+<code>TASK_TRANSITIONS</code> 只给
+<code>not_started</code>/<code>in_progress</code>
+定义了出边，<code>pending_confirm</code>
+状态下如果有通用状态机代码按这张表校验下一步，会查不到任何合法跳转。</li>
+</ol>
+<p><strong>已知未完成/低风险</strong></p>
+<ol start="10" type="1">
+<li><code>document_service.py</code>（向量索引回写）、<code>export_service.py</code>（PDF导出）都是显式标注的未实现
+TODO/stub，不是隐藏问题，但确认"PDF导出"和"向量检索索引"目前都是空实现，与部分材料/UI可能暗示的能力不符。</li>
+<li><code>experience_service.py:55-61</code>（<code>recover_interrupted</code>）文档里自己说明只适用于"本地单进程部署"，每次进程重启都会强制失败所有
+<code>queued</code>/<code>generating</code>
+状态的经验记录——如果未来用多worker/多进程共享同一个数据库部署，会误杀其它进程正在跑的任务，因为没有按进程/任务归属做区分。</li>
+</ol>
+<p><strong>已核对、确认无问题</strong>：<code>activity.py</code>、<code>agent_run.py</code>、<code>audit_log.py</code>、<code>event.py</code>、<code>knowledge.py</code>、<code>preparation.py</code>、<code>risk_evaluation.py</code>、<code>user.py</code>、<code>assistance.py</code>（service/model）、<code>risk_cases.py</code>、<code>mcp/__init__.py</code>、<code>rag_service.py</code>、<code>reference_library.py</code>、<code>risk_validation.py</code>（service）、<code>document_service.py</code>（除已提到的TODO外）。</p>
+<hr />
+<h3
+id="二3-前端-工作台真实业务系统srcworkbenchsrcroutersrcapisrcstores">二.3
+前端
+工作台（真实业务系统，<code>src/workbench/*</code>、<code>src/router/*</code>、<code>src/api/*</code>、<code>src/stores/*</code>）</h3>
+<p><strong>高</strong></p>
+<ol type="1">
+<li><code>src/workbench/auth.js:4-8</code> +
+<code>src/router/index.js:29-33</code>——见上文汇总第6条。<code>loadIdentity()</code>
+只把 401
+当"未登录"，其它任何错误（网络抖动、后端瞬时500）都会被路由守卫的
+<code>catch{return '/login'}</code> 一并处理成登出，且请求是
+<code>silent:true</code>，用户毫无提示地被踢回登录页，丢失当前操作位置。</li>
+<li><code>src/workbench/WorkbenchView.vue:79</code>——见上文汇总第7条。<code>logout()</code>
+没有 try/catch，网络失败时会话"半清除"。</li>
+</ol>
+<p><strong>中</strong></p>
+<ol start="3" type="1">
+<li><code>src/stores/app.js</code> 整个 Pinia
+store（<code>ensureRoles()</code>/<code>roleName()</code>）确认是死代码——全仓库除自身定义外没有任何地方引用；<code>api/roles.js</code>
+的 <code>listRoles</code> 也只被范围外的 showcase
+代码用到。需要确认这是否是给某个"已消失的角色管理页面"留下的遗留代码。</li>
+</ol>
+<p><strong>已排查、确认不是问题</strong>（记录以免重复排查）：</p>
+<ul>
+<li><code>WorkbenchView.vue</code> 的
+<code>reviewDecision()</code>/<code>documentDecision()</code> 没有像
+<code>experienceDecision()</code>/<code>ActivityQuality.vue</code>/任务
+<code>action()</code> 那样带 <code>revision</code>
+字段，看起来像并发漏洞，但后端对应接口（<code>workspace.py:370-388</code>、<code>document_reviews.py:57-99</code>）用的是原子的
+<code>status</code> 列 CAS 或 <code>version_id</code> 相等判断，不依赖
+<code>revision</code>，所以不是真的并发漏洞。</li>
+<li>全范围内没有 <code>v-html</code>，没有 XSS 向量。</li>
+<li><code>WorkbenchView.vue:12</code> 的 <code>activityId</code> ref
+只在 setup
+时初始化一次，看起来像"切换活动后不刷新"的陈旧数据风险，但代码里没有任何路径会在不整体重新挂载组件的情况下切换活动，不可复现，不算问题。</li>
+<li><code>/showcase/*</code>
+相关路由守卫的口径经逐行核对与实际UI链接生成逻辑一致，没有发现缺口。</li>
+</ul>
+<p><strong>已核对、确认无问题</strong>：<code>ActivityQuality.vue</code>、<code>AssistantPanel.vue</code>、<code>BrainIdentity.vue</code>、<code>ExternalData.vue</code>、<code>WeatherMap.vue</code>、<code>workbench.css</code>、<code>views/KnowledgeAdminView.vue</code>、<code>views/DashboardView.vue</code>（自称演示画布，无后端调用）、<code>api/knowledge.js</code>。</p>
+<blockquote>
+<p>说明：<code>src/views/</code> 下除
+<code>KnowledgeAdminView.vue</code>/<code>DashboardView.vue</code>
+外的其余页面（ActivityDetailView等）以及
+<code>src/api/{activities,events,executions,plans,reports,scenes,tasks}.js</code>，经核实只被
+<code>showcase/IncidentWorkspace.vue</code>
+使用，属于展示层而非真实业务系统，问题归入下一节。</p>
+</blockquote>
+<hr />
+<h3 id="二4-前端-展示层srcshowcase教学模块-practice-除外">二.4 前端
+展示层（<code>src/showcase/*</code>，教学模块 <code>practice/</code>
+除外）</h3>
+<p><strong>严重（数据隔离/隐私）</strong></p>
+<ol type="1">
+<li><code>RiskReportView.vue</code>（16-17、20、45、56、116-118行）+
+<code>showcase/store.js</code>（1、9、14行）+
+<code>preparation.js</code>（40-48行）——见上文汇总第5条。真实活动和
+<code>demo</code> 活动共用同一个会被整体序列化进
+<code>localStorage</code>（key <code>fuxing-showcase-v1</code>）的
+<code>state.preActivity</code>/<code>state.preparationDrafts</code>
+对象，真实活动的人员联系方式、风险描述等敏感草稿和服务端版本数据因此明文留存在浏览器本地，不随登出清除，且与纯教学演示数据混在同一个对象图里。另外
+<code>store.js:21</code> 的 <code>decisionKnowledge()</code>
+能否正确排除真实数据，完全依赖后端返回的版本对象永远不会把
+<code>contextKey</code> 设成字面量
+<code>'demo'</code>——这一点客户端没有任何强制校验。</li>
+</ol>
+<p><strong>中（演示/真实隔离）</strong></p>
+<ol start="2" type="1">
+<li><code>ActivityCenterView.vue</code>（6-7、14行）——没有像
+<code>ActivityIncidentView.vue</code>（<code>if(!id||id==='demo')return</code>）那样过滤
+<code>'demo'</code> 伪活动 id，会向真实后端发
+<code>GET /api/workbench/activity-center/demo</code>。可从"决策中心"默认页（<code>activity=demo</code>）点击侧边栏"活动中心"直接触发。</li>
+<li><code>OntologyView.vue</code>（7、30-31行）——同样没有过滤
+<code>'demo'</code>，会一次性触发4个真实接口请求（<code>activity-center/demo</code>、<code>tasks?activity_id=demo</code>、<code>activities/demo/preparations</code>、<code>experiences?activity_id=demo</code>）。均为只读GET，不会写坏数据，但明显是复制粘贴遗漏——同类页面（<code>ActivityIncidentView</code>、<code>LibraryView</code>、<code>PerceptionView</code>、<code>DecisionLoop</code>、<code>ExperiencePhaseView</code>）都正确做了过滤，唯独这两个没做。</li>
+</ol>
+<p><strong>低</strong></p>
+<ol start="4" type="1">
+<li><code>LibraryView.vue:20</code>（<code>useItem</code>）——在真实活动上下文里点击教学场景卡片的"用于决策实验"，会顺带重置共享的演示引擎状态（<code>state.eventText</code>等），虽然因为路由逻辑的原因目前不会真的显示出来（真实活动会路由到
+<code>ActivityIncidentView</code>
+而非演示视图），但这是一次"无意义但会污染共享状态"的副作用，如果未来路由逻辑变化会暴露出来。</li>
+<li><code>RiskReportView.vue:202</code>（"补齐活动预案"按钮）——用的是上次保存时的快照
+<code>workspace.source</code>，不是当前正在编辑的
+<code>draft</code>，如果用户已经改了草稿但还没保存，点这个按钮生成的方案文本会和界面上显示的风险字段对不上，可能误导审核。</li>
+</ol>
+<p><strong>已核对、确认无问题</strong>：<code>ActivityIncidentView.vue</code>、<code>DecisionLoop.vue</code>、<code>ExperiencePhaseView.vue</code>、<code>LibraryView.vue</code>（除上述4）、<code>PerceptionView.vue</code>（均正确过滤/排除
+<code>demo</code>）；<code>RiskValidationPanel.vue</code>（"不能审核自己提交的"规则在UI层正确落实，且只在真实活动下才会挂载）；全范围无
+<code>v-html</code>；<code>businessOntology.js</code>、<code>data.js</code>、<code>incidentWorkflow.js</code>、<code>publicSources.js</code>、<code>weatherAlerts.js</code>、<code>webmcp.js</code>、<code>Icon.vue</code>、<code>FuxingMap.vue</code>、<code>OntologyAboutView.vue</code>、<code>DecisionDocument.vue</code>、<code>incidentWorkspace.css</code>、<code>riskReport.css</code>
+均无功能性问题。</p>
+<blockquote>
+<p><code>ShowcaseView.vue</code>、<code>DecisionCenterView.vue</code>、<code>DecisionView.vue</code>、<code>showcase/store.js</code>、<code>showcase/engine.js</code>
+已在此前会话中核对过，问题参见对话历史（方案版本池全账号共享未按班级隔离、<code>state.versions</code>无上限增长且无清理入口，详见
+<a href="file:///Users/zhou/Desktop/%E6%95%99%E5%AD%A6%E6%A8%A1%E5%9D%97%E9%97%AE%E9%A2%98%E6%A0%B8%E5%AF%B9.md">教学模块问题核对.md</a> 第三节）。</p>
+</blockquote>
+<hr />
+<h3 id="二5-教学演练模块showcasepractice">二.5
+教学演练模块（<code>showcase/practice/*</code>）</h3>
+<blockquote>
+<p>核对依据：<code>代码/frontend/src/showcase/practice/</code>（<code>engine.js</code>、<code>store.js</code>、<code>PracticeView.vue</code>、<code>planLink.js</code>、<code>research.js</code>）与
+<code>代码/frontend/src/showcase/store.js</code>、<code>DecisionView.vue</code>、<code>代码/backend/app/core/auth.py</code>。原始版本单独存于
+<a
+href="file:///Users/zhou/Desktop/%E6%95%99%E5%AD%A6%E6%A8%A1%E5%9D%97%E9%97%AE%E9%A2%98%E6%A0%B8%E5%AF%B9.md">教学模块问题核对.md</a>，此处合并全文，两份文档内容一致。</p>
+</blockquote>
+<p><strong>背景：用户提出的三点原始描述</strong></p>
+<ol type="1">
+<li>教学与真实业务隔离不够完整。首次课堂应使用独立教学数据库和模拟材料，避免学生操作影响真实活动。</li>
+<li>过程记录与学生评价尚未打通。已有业务留痕，但还不能自动汇总为每个学生的决策质量、证据完整性、协作表现和成绩。</li>
+<li>缺少班级、小组、轮岗和教师控制。暂时需要教师手动组织；部分事中操作仍由管理员完成，多设备访问也需要配置。</li>
+</ol>
+<p><strong>核对结论</strong></p>
+<p><strong>1.
+教学与真实业务隔离——部分不属实，实际隔离已经做得比较到位</strong></p>
+<ul>
+<li>教学演练全部状态（<code>practice/store.js</code>）存于
+<code>localStorage</code>（key:
+<code>fuxing-practice-v1:{用户id}</code>），从不写入后端数据库。</li>
+<li>开课前必须选择的"已审核教学方案"，来源是 <a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/store.js#L9">showcase/store.js:9</a>
+同样纯本机 <code>localStorage</code> 的"决策中心"演示状态（key:
+<code>fuxing-showcase-v1</code>），走的是 <code>activity=demo</code>
+分支（见 <a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/PracticeView.vue#L14">PracticeView.vue:14</a>）；审核动作
+<code>approveVersion()</code>（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/store.js#L25">store.js:25</a>）也只是本机填一个"演示审核人"姓名，不经过真实业务的
+<code>/api/workbench/preparations</code> 接口和双人审核。</li>
+<li>代码里已经诚实自曝：<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/PracticeView.vue#L38">PracticeView.vue:38</a>
+原文写着"由一台设备登记学生岗位行动……未接入班级账号、多人同步或正式成绩发布。<strong>教学数据与真实活动隔离</strong>。"</li>
+<li>数据层隔离其实已经完整；没做到的是"操作层"隔离——学生和管理员必须共用同一个已登录的管理员账号、同一台设备，没有独立身份。这更接近第3条问题，不是数据泄露风险。</li>
+</ul>
+<p><strong>2.
+过程记录与学生评价尚未打通——不完全属实，单场演练内已经打通，缺的是跨场次持久化</strong></p>
+<ul>
+<li><a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/engine.js#L65">engine.js:65</a>
+的 <code>evaluate()</code>
+已经把每个学生的行动记录（是否按时提交、匹配的评分维度）自动汇总成规则分（60%），叠加教师手填的复盘分（40%），算出
+<code>total</code>/<code>final</code>——这条自动化链路真实存在、能跑。</li>
+<li>真正缺口是<strong>没有持久化和跨场次汇总</strong>：结果只活在浏览器
+<code>localStorage</code>，导出方式只有"下载 Markdown
+研究报告"（<code>research.js</code>），没有正式成绩单/学籍系统，也没有跨班级、跨场次的成绩看板。教师评分环节仍是文本框填"教师姓名"，不是登录鉴权。</li>
+</ul>
+<p><strong>3. 缺少班级、小组、轮岗和教师控制——属实</strong></p>
+<ul>
+<li><code>代码/backend/app/core/auth.py</code> 里没有任何
+teacher/教师相关概念，全仓库唯一提到"教师账号"的地方就是上面那条自曝免责声明本身。</li>
+<li>六个岗位的"学生身份"是同账号下手填姓名/学号（<code>roster</code>
+字段），不登录，角色切换不是独立会话。</li>
+<li>没有"班级""轮岗"数据结构；状态全在客户端
+<code>reactive</code>+<code>localStorage</code>，天然不支持"多设备同步"（没有
+WebSocket/后端同步）。</li>
+</ul>
+<p><strong>提出的课堂流程 vs 现状</strong></p>
+<p>流程：教师发布模拟情境 → 学生分岗登录 → 编制与审核 → 执行与反馈 →
+验收 → 经验审核 → 教师带领复盘</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师发布模拟情境</td>
+<td>有（决策中心 <code>activity=demo</code> 分支 +
+场景选择），但"教师"其实是管理员账号</td>
+</tr>
+<tr>
+<td>学生分岗登录</td>
+<td><strong>没有</strong>——目前是填名字，不登录，是与现状冲突最大的一步</td>
+</tr>
+<tr>
+<td>编制与审核</td>
+<td>有，但审核是本机演示审核，非真实业务双人审核</td>
+</tr>
+<tr>
+<td>执行与反馈</td>
+<td>有（<code>recordAction</code>/<code>decide</code>/<code>tick</code>），已实现且规则严谨</td>
+</tr>
+<tr>
+<td>验收</td>
+<td><strong>没有对应实现</strong>——教学侧没有"验收"动作，只有教师复核评分</td>
+</tr>
+<tr>
+<td>经验审核</td>
+<td><strong>没有</strong>——<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/PracticeView.vue#L72">PracticeView.vue:72</a>
+明确写"不提供人工发布经验入口……此草稿不会进入正式知识库"</td>
+</tr>
+<tr>
+<td>教师带领复盘</td>
+<td>有（结构化复盘草稿 + 两轮对比），但教师是代录身份</td>
+</tr>
+</tbody>
+</table>
+<p><strong>进一步核对新发现的两个问题（原始描述未覆盖）</strong></p>
+<p><strong>4.
+教学方案版本池是全账号共享的，没有按班级/场次隔离</strong></p>
+<p><code>state.versions</code>（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/store.js#L9">store.js:9</a>）是同一登录账号下全局唯一的方案版本列表，不区分是哪次课堂、哪个班创建。教学模块选方案时（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/PracticeView.vue#L12">PracticeView.vue:12-13</a>）只按"场景类型"（强降雨/停电）过滤：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> availablePlans<span class="op">=</span><span class="fu">computed</span>(()<span class="kw">=&gt;</span>state<span class="op">.</span><span class="at">versions</span><span class="op">.</span><span class="fu">filter</span>(v<span class="kw">=&gt;</span>v<span class="op">.</span><span class="at">scenarioId</span><span class="op">===</span>planScenario[scenarioId<span class="op">.</span><span class="at">value</span>]))</span></code></pre></div>
+<p>如果同一台设备/同一账号同一天上两个班、场景类型相同，两个班的方案版本会混在同一个下拉列表里，互相可见也可能被误选。这比"缺少班级"更具体：不只是没有班级账号，方案数据本身也没有按班级分组。</p>
+<p><strong>5.
+版本数据只增不减，存储配额提示的"清理"办法在界面上并不存在</strong></p>
+<p><code>generateVersion()</code>/<code>reviseVersion()</code>（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/store.js#L23">store.js:23-24</a>）每次都是
+<code>state.versions.unshift(v)</code>，没有任何上限或清理逻辑（对比
+<code>runHistory</code>/<code>reports</code> 都有
+<code>.slice(0,20)</code>/<code>.slice(0,30)</code>
+封顶）。存储报错提示（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/store.js#L14">store.js:14</a>）写的是"本地存储空间不足，请导出报告后<strong>清理实验</strong>"——但
+<code>store.js</code>、<code>practice/store.js</code>、<code>DecisionView.vue</code>、<code>PracticeView.vue</code>
+里没有任何删除/清空版本或演练记录的按钮。用满一学期、反复生成方案，浏览器
+localStorage（一般几MB配额）迟早写满，届时唯一能做的是清空整个浏览器存储（连历史全部抹掉），而不是提示里说的"清理"。这是一个真实的长期数据丢失风险点。</p>
+<p><strong>结论摘要</strong></p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>问题</th>
+<th>属实程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>教学与真实业务隔离不够完整</td>
+<td>数据层已隔离，操作层（共用账号/设备）确有欠缺</td>
+</tr>
+<tr>
+<td>2</td>
+<td>过程记录与学生评价未打通</td>
+<td>单场内已打通，缺跨场次持久化和正式成绩系统</td>
+</tr>
+<tr>
+<td>3</td>
+<td>缺少班级/小组/轮岗/教师控制</td>
+<td>属实</td>
+</tr>
+<tr>
+<td>4</td>
+<td>方案版本池未按班级隔离</td>
+<td>属实（新发现）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>版本数据无上限、无清理入口</td>
+<td>属实（新发现）</td>
+</tr>
+</tbody>
+</table>
+<p>课堂流程里现状明显缺失的两步：<strong>学生分岗登录</strong>、<strong>经验审核</strong>。</p>
+<hr />
+<h2
+id="三业务流程贯通性分析事前--事中--事后">三、业务流程贯通性分析（事前 /
+事中 / 事后）</h2>
+<blockquote>
+<p>与上面按模块列的具体缺陷不同，这一节回答的是"业务流程本身是否真的贯通"——核对发现系统里其实有<strong>两条并行的事件处置链路</strong>，设计上应该衔接，但在权限层被切断了。</p>
+</blockquote>
+<h3 id="事前活动级提前准备">事前（活动级提前准备）</h3>
+<ul>
+<li>真实链路：<code>preparations.py</code> 的
+<code>PreparationVersion</code>（按 <code>activity_id</code> 建版本，<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/backend/app/models/preparation.py#L14">preparation.py:14</a>
+有唯一约束防重复版本号），提交→双人审核（提交人≠审核人，已验证正确）。这条本身没问题。</li>
+<li>已知缺陷：<code>activity_checks.py</code>
+全局指纹一改全清零（二.2第6条）；<code>ExternalDocument</code>
+裸比较可能崩溃（二.2第3条）；<code>RiskReportView.vue</code>"补齐活动预案"用旧快照（二.4第5条）；以及最严重的——真实活动的事前筹备数据被前端缓存进了教学演示用的
+<code>localStorage</code>（二.4第1条，含人员联系方式，不随登出清除）。</li>
+</ul>
+<h3
+id="事中ai生成方案任务--分派执行两段本该衔接实际断在权限层">事中（AI生成方案任务
+→ 分派执行，两段本该衔接，实际断在权限层）</h3>
+<p>数据库和API层面其实<strong>设计了完整的衔接</strong>：</p>
+<ul>
+<li><code>workspace.py:129-136</code>（<code>GET /unassigned-tasks</code>）直接查询
+<code>Task</code>/<code>Plan</code>/<code>Event</code>（AI流程生成的任务），过滤出"已确认方案里还没人分派"的任务，给协同调度看。</li>
+<li><code>workspace.py:138-159</code>（<code>POST /tasks</code>
+创建真实派工单 <code>WorkItem</code>）明确支持
+<code>source_task_id</code>——协同调度可以选择关联一个AI生成的
+<code>Task</code>，代码会连着校验
+<code>Task</code>→<code>Plan</code>→<code>Event</code> 三层状态（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/backend/app/api/workspace.py#L147">workspace.py:147-151</a>），并且<strong>强制</strong>用AI生成任务的内容覆盖手填内容（注释写"Generated
+task requirements are authoritative"）。</li>
+</ul>
+<p>设计意图很清楚：<strong>事件分析→方案生成→任务生成这一段该由AI（<code>event_analyzer</code>/<code>plan_generator</code>/<code>task_generator</code>
+三个Agent）来做，协同调度只负责把生成好的任务挑出来派给执行人</strong>。</p>
+<p><strong>但这条链路的起点——创建事件、生成方案、生成任务（<code>/api/events</code>、<code>/api/plans</code>、<code>/api/tasks</code>）——被
+<code>legacy_access</code> 权限网关整体锁给了
+<code>role=='admin'</code>（二.1第1条）。</strong>
+协同调度账号根本没有入口去触发AI分析和方案生成，只能等一个真管理员账号先在别的界面（<code>/showcase/incidents/*</code>，同样是admin-only路由）把事件、方案、任务都生成完，协同调度这边才会在
+<code>/unassigned-tasks</code> 里看到东西可派。</p>
+<blockquote>
+<p><strong>修正</strong>：这和 <code>用户角色与操作说明.md</code>
+里"coordinator：录入事件、生成方案"这条描述矛盾——那条是早前读
+<code>workspace.py</code> 派工逻辑时推断的，这次往上游查到
+<code>legacy_access</code>
+才发现"录入事件、生成方案"这一步实际上协同调度做不了，需要更正该文档。</p>
+</blockquote>
+<p>至于"执行"这一步：<code>executions.py</code>（旧的直接执行入口，二.1第5条）虽然100%必现失败，但代码注释写"旧执行入口已停用"，真实执行走的是
+<code>WorkItem</code> 的 <code>work_action</code>（在
+<code>workspace.py</code>
+里，这条是通的，已验证）——这个死代码更像是没清理干净的废弃入口，只要没有UI还在调用它，实际影响比"严重"低一档；需要再确认
+<code>/showcase/incidents/:id/execution</code>（<code>execution-panel</code>
+路由）是否还挂着会调用它的组件。</p>
+<p>另外：<code>analyze_event</code>
+缺状态校验能把已关闭事件的状态"倒退"（二.1第2条），发生在事中/事后交界处。</p>
+<h3 id="事后复盘--经验">事后（复盘 / 经验）</h3>
+<ul>
+<li>WorkItem 验收通过 → 自动进入候选经验队列 → <code>knowledge</code>
+职责审核发布/撤回，这条链路正确、已验证可用（不依赖AI事件链）。</li>
+<li>AI流程自己的"复盘报告"（<code>report_generator.py</code>/<code>reports.py</code>）同样被
+<code>legacy_access</code> 锁给admin；且 <code>role_statistics</code>
+字段没有像 <code>task_statistics</code>
+一样强制回写系统计算值（二.2第4条），存在模型编造岗位统计数字混入正式报告的风险。</li>
+<li><code>ReportVersion</code>/<code>PlanVersion</code>
+都没有唯一约束防并发重复版本号，<code>PreparationVersion</code>
+有——三个阶段的版本治理标准不统一（二.2第2条）。</li>
+</ul>
+<h3 id="结论">结论</h3>
+<p>真正能被协同调度/执行/审核/经验四种职责账号走通的，其实只有"人工派工→执行→验收→经验"这一段（不含AI生成方案任务）；AI驱动的"事件理解→方案生成→任务生成→复盘报告"这条系统对外宣传的旗舰能力，实际上被锁死为admin专属，且执行环节还有一段死代码——这条链路目前谁都跑不完整。</p>
+<hr />
+<h2
+id="四未实现的业务能力清单不是bug是功能空白">四、未实现的业务能力清单（不是bug，是功能空白）</h2>
+<blockquote>
+<p>这些不是"代码写错了"，而是这块业务能力压根没做。与上面的缺陷列表分开记录。</p>
+</blockquote>
+<ol type="1">
+<li><strong>多人同步教学实践</strong>——六个岗位是一个人在一台设备上手填名字、依次切换角色点击，不是六个学生各自设备同时在线协作。整个
+<code>practice/</code> 模块没有任何服务端状态、没有
+WebSocket/实时同步，纯本机
+<code>localStorage</code>，天然做不到"多用户同时在线"。</li>
+<li><strong>AI驱动的"事件→方案→任务→报告"全流程，对真实职责账号形同虚设</strong>——不是权限"锁错了"层面的bug，而是这条本应是系统核心卖点的能力，在真实多角色协同场景里根本没打通到协同调度/执行人手上（详见上文"三、业务流程贯通性分析"），"人机协同处置"这个课题的核心目标目前只有demo级别的验证，没有真正在业务流程里跑起来。</li>
+<li><strong>教学经验无法沉淀进真实知识库</strong>——教学侧的"经验入库"环节完全空缺（<a
+href="file:///Users/zhou/Desktop/%E9%87%8F%E5%AD%90%E5%9F%8E%E5%B8%82%E5%B9%B3%E5%8F%B0/%E4%BB%A3%E7%A0%81/frontend/src/showcase/practice/PracticeView.vue#L72">PracticeView.vue:72</a>
+自己写明），教学场景积累的经验教训没有反哺渠道。</li>
+<li><strong>教学侧没有"验收"环节</strong>——业务流程六步里有验收，教学模拟直接跳过了这一步。</li>
+<li><strong>班级/轮岗/教师账号体系</strong>——见二.5第3条。</li>
+<li><strong>RAG检索仍是关键词匹配，不是真正的向量检索</strong>；<strong>PDF导出、向量索引写回</strong>都是显式占位（二.2第10条），没写。</li>
+<li><strong>第二场景/多场景的业务侧覆盖</strong>——<code>PROJECT.md</code>
+里"一期只做东侧通道故障单一分支"，教学侧虽然有强降雨/停电两个场景，但真实AI事件处置那条线目前只验证过单一场景，没有确认能否切场景复用。</li>
+</ol>
+<p><strong>关于"多个用户教学实践"这个方向的初步思路</strong>：要做实，本质上是要把教学模块从"纯前端localStorage小工具"升级成"有后端状态的多人实时系统"——较轻量的路子是给教学演练加一张服务端表（不需要真正的账号登录，用房间码/演练码+岗位选择即可，类似"谁先点谁占坑"），配合轮询（低频、够用，比长连接省事）而非WebSocket。主要取舍：一旦教学状态从localStorage搬到后端，"教学数据与真实活动完全隔离"这条现有优势需要重新设计边界（比如单独一张表、不复用现有业务库），工作量比现在的纯前端方案大一截，但也是唯一能真正支持"六个学生各自设备同时上课"的路子。这个方向还没有具体设计，需要进一步讨论再决定是否启动。</p>
+<hr />
+<h2 id="五汇总表">五、汇总表</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>严重</th>
+<th>高</th>
+<th>中</th>
+<th>低</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后端 API/核心/工作流</td>
+<td>2</td>
+<td>4</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>后端 服务/Agent/模型</td>
+<td>3</td>
+<td>2</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>前端 工作台</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>前端 展示层</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>教学演练模块</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>共计 <strong>35
+条具体问题</strong>，其中"严重"5条集中在：核心业务流程权限网关、任务执行入口死代码、Agent事务边界、事件状态回退、真实数据泄露进本地存储。<strong>2026-09-30
+更新</strong>：前两条（核心业务流程权限网关、任务执行入口死代码）已修复并实机验证，见一.1/一.2的删除线标注。建议优先处理顺序：剩余"严重"三条（Agent事务边界、事件状态回退、真实数据泄露进本地存储）优先，再看高优先级项，中低优先级（含教学模块的5条，性质偏"功能缺口"而非"缺陷"）可以按开发节奏排期。</p></article><footer>来源：系统全量问题核对.md · HTML 阅读版 · 支持离线阅读</footer></main></body></html>

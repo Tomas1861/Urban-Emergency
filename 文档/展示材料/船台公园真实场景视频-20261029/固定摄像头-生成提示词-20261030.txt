@@ -1,0 +1,11 @@
+复兴岛船台公园｜固定摄像头安全演练短片（单镜头，10秒，16:9，720p）
+
+Use the supplied reference frame as the exact location and opening composition. Depict the same real Fuxing Island Slipway Park work area in Shanghai: preserve the blue heritage crane, tree line, pavement, buildings, fences, and their relative positions. Do not invent docks, vessels, buildings, signs, or other landmarks.
+
+One continuous daylight fixed-CCTV shot, 10 seconds, natural clear visibility, realistic surveillance-camera compression and mild wide-angle distortion, restrained neutral color. The camera is bolted in place: no pan, tilt, zoom, cuts, or image push-in. Keep the background geometry stable.
+
+Inside a clearly separated temporary work zone, two anonymous synthetic workers move naturally. One wears a yellow hard hat; the other does not. They lift and reposition a small carton beside a pallet; the cartons slightly obstruct the marked walkway. Their steps, balance, hands, and contact with the cartons remain physically plausible. A few distant visitors walk naturally in the background; nearby leaves move slightly. Keep clothing and person count consistent; no identifiable faces.
+
+This is a fictional safety-training drill, not real incident evidence. Show the camera footage only. Do not generate HUD, bounding boxes, labels, timestamps, coordinates, subtitles, logos, flames, smoke, music, or narration; add readable Chinese/English detection overlays in post-production after checking the generated motion.
+
+Negative constraints: no still-image animation, no artificial camera movement, no teleporting, no morphing, no extra limbs, no duplicate people, no gibberish text, no sci-fi interface.

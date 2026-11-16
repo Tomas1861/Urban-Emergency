@@ -1,0 +1,6 @@
+.chapter-*.mp4
+.trim-*.mp4
+.concat.txt
+素材/*.wav
+素材/播报配音/*.wav
+系统界面/debug-*.png

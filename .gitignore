@@ -34,3 +34,6 @@ build/
 *.docx
 ~$*
 *.pptx
+
+# Local account sheet with plaintext dev passwords
+代码/账号与Agent一览.html
