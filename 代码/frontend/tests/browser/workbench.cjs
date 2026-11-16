@@ -14,7 +14,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   browser=await chromium.launch({channel:'chrome',headless:true});const errors=[]
   async function context(viewport={width:1440,height:1000}){
    const c=await browser.newContext({viewport})
-   await c.route(/^http:\/\/127\.0\.0\.1:(8000|5173)\/api\//,async route=>{try{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|5173)/,api)});await route.fulfill({response})}catch{}})
+   await c.route(/^http:\/\/127\.0\.0\.1:(8000|5173)\/api\//,async route=>{try{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|5173)/,api),timeout:180000});await route.fulfill({response})}catch{}})
    const p=await c.newPage();lastPage=p;p.on('pageerror',e=>{if(!/WebGL context/.test(e.message))errors.push(e.message)});return {c,p}
   }
   async function call(c,method,url,data){const r=await c.request.fetch(api+url,{method,data});assert.ok(r.ok(),await r.text());return (await r.json()).data}

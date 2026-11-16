@@ -16,7 +16,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   for(let n=0;n<100;n++){try{if((await fetch(api+'/api/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
   browser=await chromium.launch({channel:'chrome',headless:true});const errors=[]
   async function context(mobile=false){const c=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000}})
-   await c.route(/^http:\/\/127\.0\.0\.1:(8000|8001|5173)\/api\//,async route=>{try{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|8001|5173)/,api)});await route.fulfill({response})}catch{}})
+   await c.route(/^http:\/\/127\.0\.0\.1:(8000|8001|5173)\/api\//,async route=>{try{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|8001|5173)/,api),timeout:180000});await route.fulfill({response})}catch{}})
    const p=await c.newPage();p.on('pageerror',e=>{if(!/WebGL context/.test(e.message))errors.push(e.message)});return {c,p}}
   async function call(x,method,url,data){const r=await x.c.request.fetch(api+url,{method,data});assert.ok(r.ok(),await r.text());return (await r.json()).data}
   async function login(name,mobile=false){const x=await context(mobile);await x.p.goto(ui+'/login');await x.p.getByLabel('账号',{exact:true}).fill(name);await x.p.getByLabel('密码',{exact:true}).fill(password);await x.p.getByRole('button',{name:'登录工作台 →'}).click();await x.p.waitForURL('**/teaching');return x}

@@ -8,13 +8,15 @@ from app.main import app
 
 SAMPLE=dict(people=2,counts={'人员':2},detections=[],suspected_falls=[],width=10,height=10,ms=5,model={})
 
+ANALYSIS=dict(model='Qwen/Qwen3.8-27B',ms=28000,summary='配电箱门敞开',observations=['电缆浸在积水中'],risks=['触电'],verify=['是否带电'],roles=['设施保障','站长'])
+
 class FakeClient:
- calls=[]
+ calls=[];status=200
  def __init__(self,*a,**k):pass
  async def __aenter__(self):return self
  async def __aexit__(self,*a):return False
  async def post(self,url,content=None,headers=None):
-  FakeClient.calls.append((url,len(content),headers));return httpx.Response(200,json=SAMPLE)
+  FakeClient.calls.append((url,len(content),headers));return httpx.Response(FakeClient.status,json=ANALYSIS if url.endswith('/analyze') else SAMPLE)
 
 class PerceptionTests(unittest.TestCase):
  setUp=wb.WorkbenchTests.setUp
@@ -43,3 +45,27 @@ class PerceptionTests(unittest.TestCase):
   r=admin.post('/api/perception/detect',content=b'jpegbytes',headers={'content-type':'image/jpeg'})
   self.assertEqual((r.status_code,r.json()['code']),(503,'PERCEPTION_UNAVAILABLE'))
   self.assertFalse(admin.get('/api/perception/status').json()['data']['available'])
+ def test_analyze_forwards_and_filters_roles(self):
+  self.configure();FakeClient.calls=[];FakeClient.status=200
+  with patch('app.api.perception.httpx.AsyncClient',FakeClient):
+   r=self.clients['dispatch'].post('/api/perception/analyze',content=b'jpegbytes',headers={'content-type':'image/jpeg'})
+  self.assertEqual(r.status_code,200,r.text);d=r.json()['data']
+  self.assertEqual(d['summary'],'配电箱门敞开');self.assertEqual(d['roles'],['设施保障'])
+  self.assertEqual(FakeClient.calls[0][0],'http://perception.test/analyze');self.assertNotIn('t0ken',r.text)
+ def test_analyze_busy_and_unavailable(self):
+  self.configure()
+  try:
+   with patch('app.api.perception.httpx.AsyncClient',FakeClient):
+    FakeClient.status=429;r=self.clients['admin'].post('/api/perception/analyze',content=b'x',headers={'content-type':'image/png'})
+    self.assertEqual((r.status_code,r.json()['code']),(429,'ANALYSIS_BUSY'))
+    FakeClient.status=502;r=self.clients['admin'].post('/api/perception/analyze',content=b'x',headers={'content-type':'image/png'})
+    self.assertEqual((r.status_code,r.json()['code']),(503,'ANALYSIS_UNAVAILABLE'))
+  finally:FakeClient.status=200
+ def test_analyze_closed_to_students(self):
+  from sqlalchemy.orm import Session
+  from app.models.user import User
+  from app.core.auth import hash_password
+  with Session(self.engine) as db:db.add(User(id='stu',username='stu',password_hash=hash_password(wb.PASSWORD),role='student'));db.commit()
+  c=TestClient(app);c.post('/api/auth/login',json={'username':'stu','password':wb.PASSWORD});self.configure()
+  r=c.post('/api/perception/analyze',content=b'x',headers={'content-type':'image/png'})
+  self.assertEqual((r.status_code,r.json()['code']),(403,'FORBIDDEN'))
