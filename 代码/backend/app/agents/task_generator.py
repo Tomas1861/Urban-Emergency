@@ -3,6 +3,7 @@ prompt、输出Schema与调用记录（第八节·1）。"""
 from app.agents.base import BaseAgent
 from app.schemas.plan import PlanStructuredContent
 from app.schemas.task import TaskGenerationOutput, VAGUE_ACTION_KEYWORDS
+from app.services.grounding import check_tasks
 
 PROMPT_VERSION = "task_generator.v2"
 
@@ -86,6 +87,7 @@ class TaskGeneratorAgent(BaseAgent[TaskGenerationOutput]):
         roles_json: str,
         role_responsibility_json: str,
         supplementary_requirements: str = "",
+        role_names: set[str] | None = None,
     ) -> TaskGenerationOutput:
         prompt = self.build_prompt(
             plan=plan,
@@ -93,9 +95,11 @@ class TaskGeneratorAgent(BaseAgent[TaskGenerationOutput]):
             role_responsibility_json=role_responsibility_json,
             supplementary_requirements=supplementary_requirements,
         )
-        return self.run(
+        output = self.run(
             business_object_type="plan",
             business_object_id=plan_id,
             prompt=prompt,
             prompt_version=PROMPT_VERSION,
         )
+        self.attach_grounding(check_tasks(output.tasks, plan, role_names or set()))
+        return output

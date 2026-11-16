@@ -1,11 +1,13 @@
 """Extract reviewable experience from accepted work; never publish automatically."""
 import json
+import re
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from app.models.user import User
 from app.models.workspace import Experience, WorkEvidence
 from app.services.llm_service import LLMService
+from app.services.grounding import check_experience, blocking
 
 AGENT_ID='SYSTEM_EXPERIENCE_AGENT'
 def stamp(): return datetime.now(timezone.utc).isoformat()
@@ -42,15 +44,22 @@ content 必须区分事实、措施、已记录结果和待核实事项；scope 
 只依赖提供的记录，不编造因果、效果、审批或已查看照片。evidence_ids 仅代表可供人工核查的附件，本次没有读取图片。
 不宣称经验已审核或可直接执行。证据不足时明确写出不足。来源资料：\n'''+json.dumps(source,ensure_ascii=False)
         draft=ExperienceDraft.model_validate_json(llm.complete(prompt))
+        findings=check_experience(draft,source)
+        if blocking(findings):
+            # 经验里引用了来源记录中不存在的编号或时间点：不能进入候选，交给人重试。
+            raise ValueError('；'.join(f.claim+'（'+f.reason+'）' for f in blocking(findings)))
         with Session(bind) as db:
             exp=db.get(Experience,id)
-            exp.title=draft.title;exp.content=draft.content;exp.scope=draft.scope;exp.status='candidate'
-            exp.revision+=1;exp.history=[*exp.history,{'action':'agent_generated','by':'复兴小智','at':stamp(),'model':llm.model_name,'draft':draft.model_dump()}]
+            # 模型常把"（待人工审核）"写进标题；发布后该状态不再成立，标题只描述经验内容。
+            exp.title=re.sub(r'\s*[（(]\s*待人工审核\s*[）)]','',draft.title).strip() or draft.title
+            exp.content=draft.content;exp.scope=draft.scope;exp.status='candidate'
+            exp.revision+=1;exp.history=[*exp.history,{'action':'agent_generated','by':'复兴小智','at':stamp(),'model':llm.model_name,'draft':draft.model_dump(),'grounding':[f.to_dict() for f in findings]}]
             db.commit()
-    except Exception:
+    except Exception as error:
+        reason=str(error)[:300] if isinstance(error,ValueError) and not hasattr(error,'errors') else ''
         with Session(bind) as db:
             exp=db.get(Experience,id);exp.status='generation_failed';exp.revision+=1
-            exp.history=[*exp.history,{'action':'agent_failed','by':'复兴小智','at':stamp(),'note':'自动提炼失败，请经验审核人员重试；来源资料已保留。'}];db.commit()
+            exp.history=[*exp.history,{'action':'agent_failed','by':'复兴小智','at':stamp(),'note':'自动提炼失败，请经验审核人员重试；来源资料已保留。'+(f' 原因：{reason}' if reason else '')}];db.commit()
 
 def recover_interrupted(bind):
     """Local single-process deployment: make interrupted jobs visibly retryable."""

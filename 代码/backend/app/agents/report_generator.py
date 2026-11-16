@@ -3,8 +3,10 @@
 """
 from app.agents.base import BaseAgent
 from app.schemas.report import ReportStructuredContent, TaskStatistics
+from app.services.grounding import check_report
+from app.services.report_time import report_timestamps_in
 
-PROMPT_VERSION = "report_generator.v2"
+PROMPT_VERSION = "report_generator.v3-timezone"
 
 # 同 plan_generator：必须给出逐字段骨架，否则模型会自创字段名。
 _JSON_SKELETON = """{
@@ -26,7 +28,10 @@ _PROMPT_TEMPLATE = """你是重大演绎活动应急复盘助手。请基于以�
 生成结构完整的复盘报告。
 
 重要约束：task_statistics 与 role_statistics 必须原样使用下面给定的系统计算结果，
-不得修改任何数字，不得自行推算或编造。
+不得修改任何数字，不得自行推算或编造。timeline 中给出具体时间点的条目，time 字段必须使用
+带时区的 ISO 8601 格式（如 2026-09-30T14:30:00+08:00 或 2026-09-30T06:30:00Z），且必须对应"最终任务清单与执行记录"中给出的真实
+actual_start_time/actual_end_time，不得编造系统未提供的时间点；无法对应具体时间的阶段性
+描述，可以不填具体时间，只描述先后顺序。来源含时区时保留其真实时间点；本地报告未标时区的历史时间统一按北京时间解释，不得把UTC时间去掉时区后原样当本地时间。
 
 必须严格按下面的 JSON 结构输出（字段名、层级、类型都不能更改）：
 {json_skeleton}
@@ -37,7 +42,7 @@ _PROMPT_TEMPLATE = """你是重大演绎活动应急复盘助手。请基于以�
 最终确认预案：
 {plan_json}
 
-最终任务清单与执行记录：
+最终任务清单与执行记录（含执行人提交的结果、验收意见、退回记录；陈述有效做法和问题时以这些记录为依据，不要写记录里没有的事）：
 {tasks_json}
 
 系统计算的任务统计（必须原样使用）：
@@ -123,4 +128,7 @@ class ReportGeneratorAgent(BaseAgent[ReportStructuredContent]):
         try:roles=json.loads(role_statistics_json)
         except ValueError:roles=ast.literal_eval(role_statistics_json)
         result.role_statistics=[RoleStatistics.model_validate(x) for x in roles]
+        # 统计与时间线之外的陈述也要和依据对得上：词面依据、数值、与统计是否矛盾、时间点是否真实。
+        evidence=" ".join([event_json,plan_json,tasks_json,version_history_json,similar_cases_json,supplementary_notes])
+        self.attach_grounding(check_report(result,evidence_text=evidence,stats=task_statistics,real_times=report_timestamps_in(tasks_json)|report_timestamps_in(event_json)))
         return result

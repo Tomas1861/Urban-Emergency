@@ -1,7 +1,8 @@
 """知识文档服务（模块4）：上传保存、文本解析、切分。
 
-TODO: 向量化（embedding）与向量库写入尚未接入，chunk() 产出的切片
-embedding_reference 留空，接入向量库后在 KnowledgeChunk.embedding_reference 回填。
+检索时 app.services.rag_service 会直接对这里切出的 KnowledgeChunk 做 TF-IDF 向量检索
+（见 app/services/vector_index.py），查询时现算、不持久化向量，所以 embedding_reference
+字段目前故意留空——这不是未完成，是这套实现不需要预计算索引。
 """
 import os
 import uuid

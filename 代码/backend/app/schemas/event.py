@@ -14,7 +14,7 @@ class EventStructuredData(BaseModel):
 
     event_name: str
     event_type: str
-    occurred_at: datetime
+    occurred_at: datetime | None = None
     location: str
     risk_level: str | None = None
     current_impact: str
@@ -70,6 +70,8 @@ class EventCreateRequest(BaseModel):
 class EventConfirmUpdate(BaseModel):
     """人工确认前可修改的字段（第二节·5）。"""
 
+    occurred_at: datetime | None = None
+
     event_type: str | None = None
     risk_level: str | None = None
     affected_areas: list[str] | None = None
@@ -89,6 +91,8 @@ class EventOut(BaseModel):
     location: str | None
     risk_level: str | None
     current_impact: str | None
+    raw_text: str | None = None
+    grounding: list[dict] = Field(default_factory=list)
     structured_data: EventStructuredData | None
     status: str
     created_at: datetime

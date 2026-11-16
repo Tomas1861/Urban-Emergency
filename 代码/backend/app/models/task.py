@@ -11,13 +11,10 @@ if TYPE_CHECKING:
     from app.models.activity import Role
     from app.models.plan import Plan
 
-# 任务状态（第四节）
+# 任务状态（第四节）。pending_confirm -> not_started 的流转发生在 api/tasks.py 的 confirm_tasks()，
+# 由直接赋值完成，不经过任何状态机表；旧的 TASK_TRANSITIONS 只覆盖了已废弃的直接执行入口
+# （executions.py，现已清理），从未覆盖 pending_confirm，且现在没有任何代码再读取它，已删除。
 TASK_STATUSES = ["pending_confirm", "not_started", "in_progress", "completed", "incomplete", "cancelled"]
-# 合法状态流转（流程六·2）
-TASK_TRANSITIONS = {
-    "not_started": {"in_progress", "cancelled"},
-    "in_progress": {"completed", "incomplete", "cancelled"},
-}
 
 
 class Task(Base):
@@ -44,6 +41,7 @@ class Task(Base):
     completion_criteria: Mapped[str] = mapped_column(Text)
     feedback_requirement: Mapped[str | None] = mapped_column(Text, nullable=True)
     exception_action: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_plan_section: Mapped[str | None] = mapped_column(Text, nullable=True)  # Agent声明的预案依据，供追溯核查
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(20), default="pending_confirm")
 

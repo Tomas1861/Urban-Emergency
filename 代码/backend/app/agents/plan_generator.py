@@ -2,6 +2,7 @@
 from app.agents.base import BaseAgent
 from app.schemas.knowledge import RetrievalResult
 from app.schemas.plan import PlanStructuredContent
+from app.services.grounding import check_plan
 
 PROMPT_VERSION = "plan_generator.v2"
 
@@ -90,6 +91,7 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
         knowledge: RetrievalResult,
         role_json: str,
         supplementary_requirements: str = "",
+        role_names: set[str] | None = None,
     ) -> PlanStructuredContent:
         self.allowed={**{p.document_id:p.document_title for p in knowledge.related_plans},**{p.document_id:p.case_name for p in knowledge.similar_cases}}
         prompt = self.build_prompt(
@@ -98,12 +100,16 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
             role_json=role_json,
             supplementary_requirements=supplementary_requirements,
         )
-        return self.run(
+        plan = self.run(
             business_object_type="event",
             business_object_id=event_id,
             prompt=prompt,
             prompt_version=PROMPT_VERSION,
         )
+        self.attach_grounding(check_plan(
+            plan, event_text=event_json, knowledge_text=knowledge.model_dump_json(),
+            role_names=role_names or set(), extra_text=f"{role_json} {supplementary_requirements}"))
+        return plan
 
     def regenerate_section(
         self,
@@ -132,9 +138,24 @@ class PlanGeneratorAgent(BaseAgent[PlanStructuredContent]):
             prompt_version=f"{PROMPT_VERSION}.section",
         )
 
+    def normalize(self,data):
+        # 模型常在后几个阶段把 phase_code 写成 phase_code_code 之类，或干脆漏掉：
+        # 前者按字段名前缀修正，后者按顺序补 P1、P2…（阶段代码本来就是顺序编号）。
+        phases=data.get('phases') if isinstance(data,dict) else None
+        if isinstance(phases,list):
+            for i,phase in enumerate(phases):
+                if isinstance(phase,dict) and not phase.get('phase_code'):
+                    alias=next((k for k in phase if k.startswith('phase_code') and phase[k]),None)
+                    phase['phase_code']=phase.pop(alias) if alias else f'P{i+1}'
+        return data
+
     def _parse_and_validate(self,raw):
         result,code,message=super()._parse_and_validate(raw)
         if result:
+            seen=set();unique=[]
+            for c in result.citations:
+                if (c.document_id,c.section) not in seen:seen.add((c.document_id,c.section));unique.append(c)
+            result.citations=unique
             if any(c.document_id not in getattr(self,'allowed',{}) or c.document_title!=self.allowed[c.document_id] for c in result.citations):
                 return None,'INVALID_SOURCE','模型引用了未提供的来源或错误标题'
             if hasattr(self,'original'):

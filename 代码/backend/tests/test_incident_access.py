@@ -7,6 +7,7 @@ from app.models.report import Report
 from app.models.task import Task
 from app.models.activity import Role
 from app.models.user import User
+from app.models.audit_log import AuditLog
 from app.models.teaching import TeachingSession
 from app.models.workspace import ActivityMember
 import test_workbench as wb
@@ -43,6 +44,22 @@ class IncidentAccessTests(unittest.TestCase):
         self.assertEqual(self.clients['dispatch'].delete('/api/tasks/TB?activity_id=A').status_code,403)
         for who in ('guard','cleaner','knowledge'):
             self.assertEqual(self.clients[who].get('/api/events/EA').status_code,403)
+
+    def test_event_and_task_list_cannot_be_confirmed_by_their_author(self):
+        self.fixtures()
+        with Session(self.engine) as db:
+            db.get(Event,'EA').created_by='reviewer'
+            plan=db.get(Plan,'PA');plan.status='confirmed';plan.current_version_id='VA'
+            db.add(AuditLog(user_id='reviewer',action='tasks.generate',object_type='plans',object_id='PA'))
+            db.commit()
+        r=self.clients['reviewer'].post('/api/events/EA/confirm')
+        self.assertEqual((r.status_code,r.json()['code']),(403,'SELF_REVIEW'))
+        r=self.clients['reviewer'].post('/api/plans/PA/confirm-tasks')
+        self.assertEqual((r.status_code,r.json()['code']),(403,'SELF_REVIEW'))
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(Event,'EA').status,'EVENT_ANALYZING')
+            db.get(Event,'EA').created_by='dispatch';db.commit()
+        self.assertEqual(self.clients['reviewer'].post('/api/events/EA/confirm').status_code,200)
 
     def test_legacy_approval_execution_and_publication_stay_closed(self):
         self.fixtures()

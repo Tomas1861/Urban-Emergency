@@ -2,9 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.agents.event_analyzer import EventAnalyzerAgent
+from app.services.grounding_binding import bind_result, checked_result, event_content, task_content
+from app.core.auth import current_user
 from app.core.database import get_db
 from app.core.exceptions import BusinessError, NotFoundError
 from app.core.response import ApiResponse, ok
+from app.models.audit_log import AuditLog
 from app.models.event import Event
 from app.models.activity import Activity, Scene
 from app.models.task import Task, TaskExecution
@@ -26,7 +29,7 @@ def list_events(activity_id: str | None = None, db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=ApiResponse)
-def create_event(payload: EventCreateRequest, db: Session = Depends(get_db)):
+def create_event(payload: EventCreateRequest, db: Session = Depends(get_db), user=Depends(current_user)):
     if not db.get(Activity, payload.activity_id):
         raise NotFoundError("活动不存在")
     if payload.scene_id:
@@ -45,6 +48,7 @@ def create_event(payload: EventCreateRequest, db: Session = Depends(get_db)):
             event_name="待AI分析",
             structured_data_json={"raw_text": payload.raw_text},
             status="EVENT_CREATED",
+            created_by=user.id,
         )
     else:
         if not payload.form:
@@ -77,6 +81,7 @@ def create_event(payload: EventCreateRequest, db: Session = Depends(get_db)):
             estimated_duration=form.estimated_duration_minutes,
             structured_data_json=structured.model_dump(mode="json"),
             status="EVENT_ANALYZING",  # 表单录入无需AI分析，直接进入"待确认"
+            created_by=user.id,
         )
 
     db.add(event)
@@ -98,9 +103,11 @@ def update_event(event_id: str, payload: EventConfirmUpdate, db: Session = Depen
     if event.status not in ("EVENT_CREATED", "EVENT_ANALYZING"):
         raise BusinessError("INVALID_STATE", "事件已经确认，不能直接覆盖已用于编制方案的研判记录")
     structured = dict(event.structured_data_json or {})
-    for field, value in payload.model_dump(exclude_none=True).items():
+    for field, value in payload.model_dump(mode="json", exclude_none=True).items():
         structured[field] = value
     event.structured_data_json = structured
+    if payload.occurred_at is not None:
+        event.occurred_at = payload.occurred_at
     if payload.event_type:
         event.event_type = payload.event_type
     if payload.risk_level:
@@ -120,7 +127,9 @@ def analyze_event(event_id: str, db: Session = Depends(get_db)):
         raise BusinessError("NO_RAW_TEXT", "该事件不是自然语言录入，无需调用事件分析Agent")
 
     agent = EventAnalyzerAgent(db)
-    structured = agent.analyze(event_id=event_id, raw_text=raw_text)
+    from datetime import timezone
+    reference_time = event.created_at.replace(tzinfo=timezone.utc) if event.created_at.tzinfo is None else event.created_at
+    structured = agent.analyze(event_id=event_id, raw_text=raw_text, reference_time=reference_time)
 
     event.event_name = structured.event_name
     event.event_type = structured.event_type
@@ -129,19 +138,23 @@ def analyze_event(event_id: str, db: Session = Depends(get_db)):
     event.risk_level = structured.risk_level
     event.current_impact = structured.current_impact
     event.estimated_duration = structured.estimated_duration_minutes
-    event.structured_data_json = {**structured.model_dump(mode="json"),"raw_text":raw_text}
+    event.structured_data_json = {**structured.model_dump(mode="json"),"raw_text":raw_text,"grounding":agent.grounding}
     event.status = "EVENT_ANALYZING"
+    bind_result(db, agent, "event", event.id, event_content(event))
     db.commit()
     db.refresh(event)
     return ok(_to_event_out(event).model_dump(mode="json"))
 
 
 @router.post("/{event_id}/confirm", response_model=ApiResponse)
-def confirm_event(event_id: str, db: Session = Depends(get_db)):
+def confirm_event(event_id: str, db: Session = Depends(get_db), user=Depends(current_user)):
     event = _get_or_404(db, event_id)
     if event.status != "EVENT_ANALYZING":
         raise BusinessError("INVALID_STATE", f"当前状态为 {event.status}，无法确认事件")
+    if event.created_by and event.created_by == user.id:
+        raise BusinessError("SELF_REVIEW", "事件须由录入人以外的审核人员确认", status_code=403)
     event.status = "EVENT_CONFIRMED"
+    db.add(AuditLog(user_id=user.id, action="event.confirm", object_type="events", object_id=event.id))
     db.commit()
     db.refresh(event)
     return ok(_to_event_out(event).model_dump(mode="json"))
@@ -166,6 +179,28 @@ def close_event(event_id: str, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(event)
     return ok(_to_event_out(event).model_dump(mode="json"))
+
+
+@router.get("/{event_id}/grounding", response_model=ApiResponse)
+def event_grounding(event_id: str, db: Session = Depends(get_db)):
+    """当前成果版本的输出与依据核查；历史核查不得替代当前版本结论。"""
+    from app.models.plan import PlanVersion
+    from app.models.report import Report, ReportVersion
+    event = _get_or_404(db, event_id)
+    plan = db.query(Plan).filter_by(event_id=event_id).first()
+    pv = db.get(PlanVersion, plan.current_version_id) if plan and plan.current_version_id else None
+    report = db.query(Report).filter_by(event_id=event_id).first()
+    rv = db.get(ReportVersion, report.current_version_id) if report and report.current_version_id else None
+    tasks = db.query(Task).filter_by(plan_id=plan.id, plan_version_id=plan.current_version_id).all() if plan else []
+    return ok(dict(
+        event_analysis=checked_result(db, "event_analysis", [event_id], "event", event.id, event_content(event)),
+        plan_generation=checked_result(db, "plan_generation", [event_id, plan.id] if plan else [event_id],
+            "plan_version", pv.id if pv else None, pv.structured_content_json if pv else None),
+        task_generation=checked_result(db, "task_generation", [plan.id] if plan else [],
+            "task_list", plan.current_version_id if plan and tasks else None, task_content(tasks)),
+        report_generation=checked_result(db, "report_generation", [event_id], "report_version",
+            rv.id if rv else None, rv.structured_content_json if rv else None),
+    ))
 
 
 @router.get("/{event_id}/execution-summary", response_model=ApiResponse)
@@ -196,9 +231,13 @@ def _get_or_404(db: Session, event_id: str) -> Event:
 
 def _to_event_out(event: Event) -> EventOut:
     structured = None
+    stored = dict(event.structured_data_json or {})
+    raw_text = stored.get("raw_text")
+    grounding = stored.get("grounding") or []
     try:
-        raw = dict(event.structured_data_json or {})
+        raw = dict(stored)
         raw.pop("raw_text", None)
+        raw.pop("grounding", None)
         if raw.get("event_name"):
             structured = EventStructuredData.model_validate(raw)
     except Exception:
@@ -214,6 +253,8 @@ def _to_event_out(event: Event) -> EventOut:
         location=event.location,
         risk_level=event.risk_level,
         current_impact=event.current_impact,
+        raw_text=raw_text,
+        grounding=grounding,
         structured_data=structured,
         status=event.status,
         created_at=event.created_at,

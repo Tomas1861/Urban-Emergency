@@ -5,6 +5,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 from app.models._common import new_id, utcnow
 
+# 单一真源：这几张表的状态字面量此前散落在 api/workspace.py、services/activity_checks.py、
+# api/activity_quality.py 里，这里列出来只是防止拼写漂移，具体流转仍由各自接口的 CAS 更新强制执行。
+WORK_ITEM_STATUSES = ["assigned", "in_progress", "submitted", "exception", "returned", "accepted", "cancelled"]
+EXPERIENCE_STATUSES = ["queued", "generating", "generation_failed", "candidate", "published", "rejected", "revoked"]
+ACTIVITY_CHECK_STATUSES = ["pending", "verified", "inactive"]
+ACTIVITY_FINDING_STATUSES = ["open", "rectifying", "closed"]
+
 class LoginSession(Base):
     __tablename__ = 'login_sessions'
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)

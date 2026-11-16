@@ -126,7 +126,9 @@ async def legacy_access(request: Request, user=Depends(current_user), db: Sessio
             return
     if path=='/api/activities' and request.method=='GET': return
     if path.startswith('/api/activities/') and '/preparations' not in path and request.method in ('GET','PUT'):
-        require_duty(db,user,request.path_params.get('activity_id'),'coordinator')
+        # 读取口径和 activity_center.py 的 authorized() 对齐：reviewer 也能看活动详情，
+        # 但只有 coordinator 能改——读权限不能顺带给出写权限。
+        require_duty(db,user,request.path_params.get('activity_id'),*(('coordinator','reviewer') if request.method=='GET' else ('coordinator',)))
         return
     if path.startswith('/api/risk-reports/'):
         data=await request.json()

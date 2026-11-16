@@ -12,6 +12,7 @@ class RelatedPlanResult(BaseModel):
 
 
 class SimilarCaseResult(BaseModel):
+    citation_locator: str | None = None
     document_id: str
     case_name: str
     event_type: str | None = None

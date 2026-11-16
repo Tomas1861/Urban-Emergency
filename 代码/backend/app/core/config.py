@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     auth_cookie_secure: bool = False
     setup_enabled: bool = True
     classroom_origins: str = ""  # Comma-separated explicit classroom frontend origins; never wildcard.
+    trusted_proxy_ips: str = ""  # Comma-separated explicit reverse-proxy peer IPs; empty = trust nothing, use the raw TCP peer.
 
     # 大模型服务：支持 deepseek / kimi 两个 OpenAI 兼容 provider，用 llm_provider 切换。
     llm_provider: str = "deepseek"
@@ -23,6 +24,10 @@ class Settings(BaseSettings):
     kimi_api_key: str = ""
     kimi_api_base: str = "https://api.moonshot.cn/v1"
     kimi_model: str = "kimi-k2-0711-preview"
+
+    # 多元感知识别服务（内网 YOLO）；留空表示未接入，页面只显示预设示例。
+    perception_url: str = ""
+    perception_token: str = ""
 
     # 第十二节·性能目标（开发目标，非绝对保证）
     plan_generation_timeout_seconds: int = 60

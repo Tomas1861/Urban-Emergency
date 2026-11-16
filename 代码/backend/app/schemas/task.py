@@ -47,6 +47,7 @@ class TaskGenerateRequest(BaseModel):
 
 
 class TaskUpdate(BaseModel):
+    source_plan_section: str | None = None
     task_name: str | None = None
     action: str | None = None
     role_id: str | None = None
@@ -69,6 +70,7 @@ class TaskValidationIssue(BaseModel):
 
 
 class TaskOut(BaseModel):
+    source_plan_section: str | None = None
     id: str
     plan_id: str
     task_code: str

@@ -1,4 +1,5 @@
 """Activity preparation hub; all data remains scoped to the selected activity."""
+from typing import Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -39,11 +40,20 @@ def authorized(db,user,id,write=False):
     return a
 
 @router.get('')
-def list_center(db:Session=Depends(get_db),user=Depends(current_user)):
+def list_center(scope:Literal['business','teaching']='business',db:Session=Depends(get_db),user=Depends(current_user)):
     q=db.query(Activity)
     if user.role!='admin':q=q.filter(Activity.id.in_(db.query(ActivityMember.activity_id).filter(ActivityMember.user_id==user.id,ActivityMember.duty.in_(['coordinator','reviewer']))))
     from app.services.teaching import visible_activities
-    return ok([summary(db,a) for a in visible_activities(db,user,q.order_by(Activity.created_at.desc()).all())])
+    from app.models.teaching import TeachingSession
+    # 真实活动和教学活动分两个子页面展示，而不是混在同一个列表里：
+    # scope=business 只看业务活动，scope=teaching 只看教学活动，两边用同一套卡片样式。
+    teaching_activity_ids={row[0] for row in db.query(TeachingSession.activity_id)}
+    activities=visible_activities(db,user,q.order_by(Activity.created_at.desc()).all())
+    if scope=='teaching':
+        activities=[a for a in activities if a.id in teaching_activity_ids]
+    else:
+        activities=[a for a in activities if a.id not in teaching_activity_ids]
+    return ok([summary(db,a) for a in activities])
 
 @router.get('/{id}')
 def detail(id:str,db:Session=Depends(get_db),user=Depends(current_user)):

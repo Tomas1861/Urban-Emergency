@@ -2,15 +2,20 @@ import json
 
 from app.agents.base import BaseAgent
 from app.schemas.risk_report import RiskAgentOutput
+from app.services.grounding import check_risk
 
 
 class RiskReportGenerator(BaseAgent[RiskAgentOutput]):
     run_type = "risk_report_generation"
     output_schema = RiskAgentOutput
 
-    def __init__(self, db, source_ids, llm_service=None):
+    def __init__(self, db, source_ids, llm_service=None, sources=None):
         super().__init__(db, llm_service)
         self.source_ids = set(source_ids)
+        self.sources = sources or []
+
+    def ground(self, parsed):
+        return check_risk(parsed, sources=self.sources) if self.sources else []
 
     def _parse_and_validate(self, raw_output):
         parsed, code, message = super()._parse_and_validate(raw_output)

@@ -11,6 +11,7 @@ from app.models.workspace import WorkItem, Experience, ActivityCheck, Preparatio
 from app.models.external_data import ExternalDocument
 from app.models.event import Event
 from app.models.plan import Plan
+from app.models.activity import Role
 from app.models.task import Task
 from app.models.preparation import PreparationVersion
 from app.core.exceptions import BusinessError
@@ -105,6 +106,38 @@ def inbox(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db),
                 add('document-review:'+d['version_id'],('处置方案：' if d['kind']=='plan' else '复盘报告：')+d['title'],
                     'review' if 'reviewer' in ds and d['author_id'] and d['author_id']!=user.id else 'decision','pending',
                     '当前版本待独立审核；缺少编制身份时须另存新版本。',d['version_id'],'/workbench/reviews','独立文档审核人员',related_event=d['event_id'],can_handle='reviewer' in ds and bool(d['author_id']) and d['author_id']!=user.id)
+    if planning:
+        # confirm-tasks 需要 reviewer 职责；生成任务的协同调度自己看不到这一步，
+        # 必须在待办里把它交给另一位审核人员，否则没有入口能发现待确认的任务清单。
+        pending_plans=db.query(Plan).join(Event,Plan.event_id==Event.id).filter(Event.activity_id==activity_id,Plan.status=='confirmed')
+        for p in pending_plans:
+            pending=db.query(Task).filter(Task.plan_id==p.id,Task.plan_version_id==p.current_version_id,Task.status=='pending_confirm').all()
+            if not pending:continue
+            known_roles={r.id for r in db.query(Role).filter(Role.status=='active')}
+            broken=[t.task_code for t in pending if t.role_id not in known_roles]
+            if broken:
+                add('tasklist:'+p.id,'岗位任务清单需先修正：'+(p.title or p.id),'decision','pending',
+                    f'{len(broken)} 项任务（{"、".join(broken)}）的岗位不在岗位目录中，须由协同调度改派后才能提交审核确认。',
+                    p.current_version_id,'/showcase/incidents/'+p.event_id+'/tasks','协同调度',
+                    related_event=p.event_id,can_handle='coordinator' in ds)
+                continue
+            from app.api.tasks import require_independent_task_review
+            can_review = 'reviewer' in ds
+            summary = f'当前有 {len(pending)} 项岗位任务待确认，须由独立审核人员确认后才能调度到人。'
+            owner = '独立任务审核人员'
+            needs_author = False
+            try:
+                current_tasks = db.query(Task).filter_by(plan_id=p.id, plan_version_id=p.current_version_id).all()
+                require_independent_task_review(db, user, p, current_tasks)
+            except BusinessError as exc:
+                can_review = False
+                summary = exc.message
+                needs_author = exc.code == 'TASK_AUTHOR_UNKNOWN'
+                if needs_author:
+                    owner = '任务编制人员'
+            add('tasklist:'+p.id,'岗位任务清单：'+(p.title or p.id),'review' if can_review else 'decision','pending',
+                summary, p.current_version_id,'/showcase/incidents/'+p.event_id+'/tasks',owner,
+                related_event=p.event_id,can_handle=can_review or needs_author and 'coordinator' in ds)
     if management:
         docs=db.query(ExternalDocument).filter_by(activity_id=activity_id).all()
         heads={}

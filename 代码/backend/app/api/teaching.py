@@ -1,8 +1,10 @@
 """Teacher-led classroom using isolated activity scope and dedicated student accounts."""
 from datetime import datetime,timezone,timedelta
+from uuid import UUID,uuid5,NAMESPACE_URL
+import hashlib,json
 from typing import Literal
 from fastapi import APIRouter,Depends
-from pydantic import BaseModel,Field,field_validator
+from pydantic import BaseModel,Field,field_validator,model_validator
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.core.database import get_db
@@ -17,7 +19,7 @@ from app.models.preparation import PreparationVersion
 from app.models.agent_run import AgentRun
 from app.models.audit_log import AuditLog
 from app.models.teaching import TeachingSession,TeachingSeat,TeachingGrade,TeachingReflection,TeachingLearning
-from app.services.teaching import SEATS,SCENARIOS,BRIEFS
+from app.services.teaching import SEATS,SCENARIOS,scenario_snapshot,lesson_briefs
 
 router=APIRouter(prefix='/api/teaching',tags=['teaching'])
 def now():return datetime.now(timezone.utc).isoformat()
@@ -78,7 +80,15 @@ def listing(user=Depends(current_user),db:Session=Depends(get_db)):
  q=db.query(TeachingSession)
  if user.role=='teacher':q=q.filter_by(teacher_id=user.id)
  elif user.role!='admin':q=q.filter(TeachingSession.id.in_(db.query(TeachingSeat.session_id).filter_by(user_id=user.id)))
- return ok(dict(sessions=[dict(id=s.id,title=s.title,activity_id=s.activity_id,status=s.status,revision=s.revision,progress=progress(db,s) if user.role in ('teacher','admin') else []) for s in q.order_by(TeachingSession.created_at.desc())],seats=SEATS,scenarios=SCENARIOS))
+ rows=q.order_by(TeachingSession.created_at.desc()).all()
+ options=dict(courses=[],classes=[],groups=[])
+ if user.role in ('teacher','admin'):
+  for s in rows:
+   t=s.scenario.get('teaching',{})
+   for key,values in [('courses',t.get('courses') or [t.get('course')]),('classes',[t.get('class_name')]),('groups',[t.get('group_name')])]:
+    for value in values:
+     if value and value not in options[key]:options[key].append(value)
+ return ok(dict(sessions=[dict(id=s.id,title=s.title,activity_id=s.activity_id,status=s.status,revision=s.revision,progress=progress(db,s) if user.role in ('teacher','admin') else []) for s in rows],seats=SEATS,scenarios=SCENARIOS,teaching_options=options))
 
 @router.post('/teachers')
 def teacher_account(p:Credentials,user=Depends(current_user),db:Session=Depends(get_db)):
@@ -88,15 +98,14 @@ def teacher_account(p:Credentials,user=Depends(current_user),db:Session=Depends(
  except IntegrityError:db.rollback();raise BusinessError('USERNAME_EXISTS','账号已存在',status_code=409)
  return ok(dict(id=u.id,username=u.username))
 
-class TeachingConfig(BaseModel):
+class TeachingRequirements(BaseModel):
  course:str=Field(min_length=2,max_length=120)
- class_name:str=Field(min_length=1,max_length=100)
- group_name:str=Field(min_length=1,max_length=80)
+ courses:list[str]|None=Field(default=None,min_length=1,max_length=6)
  objectives:list[str]=Field(min_length=1,max_length=10)
  duration_minutes:int=Field(ge=30,le=480)
  independent_first:bool=True
  conditions:list[Literal['missing','conflict','limited']]=Field(default_factory=list,max_length=3)
- @field_validator('course','class_name','group_name')
+ @field_validator('course')
  @classmethod
  def nonblank(cls,v):
   if not v.strip():raise ValueError('内容不能为空')
@@ -106,27 +115,113 @@ class TeachingConfig(BaseModel):
  def goals(cls,values):
   if any(not v.strip() or len(v)>500 for v in values):raise ValueError('每项学习目标需1至500字')
   return [v.strip() for v in values]
+ @field_validator('courses')
+ @classmethod
+ def course_list(cls,values):
+  if values is None:return None
+  values=[v.strip() for v in values]
+  if any(len(v)<2 or len(v)>120 for v in values):raise ValueError('每门课程需2至120字')
+  if len(set(values))!=len(values):raise ValueError('请勿重复选择课程')
+  return values
+ @model_validator(mode='after')
+ def primary_course(self):
+  if self.courses:self.course=self.courses[0]
+  return self
+
+class TeachingConfig(TeachingRequirements):
+ class_name:str=Field(min_length=1,max_length=100)
+ group_name:str=Field(min_length=1,max_length=80)
+ @field_validator('class_name','group_name')
+ @classmethod
+ def nonblank_group(cls,v):
+  if not v.strip():raise ValueError('班级与小组不能为空')
+  return v.strip()
 
 class ConfigUpdate(TeachingConfig):
  revision:int
 
 class NewClass(BaseModel):
  title:str=Field(min_length=2,max_length=180)
- scenario:Literal['rain','power']
+ scenario:str=Field(min_length=1,max_length=32,json_schema_extra={'enum':list(SCENARIOS)})
  teaching:TeachingConfig|None=None
+ @field_validator('scenario')
+ @classmethod
+ def known_scenario(cls,value):
+  if value not in SCENARIOS:raise ValueError('请选择已有的模拟情境')
+  return value
+ @field_validator('title')
+ @classmethod
+ def title_not_blank(cls,value):
+  if len(value.strip())<2:raise ValueError('课堂名称至少需要2个非空白字符')
+  return value.strip()
+
+def create_class(db,user,p,session_id=None,batch=None):
+ sc=scenario_snapshot(p.scenario);sc['materials']+=condition_text(p.teaching.conditions if p.teaching else [])
+ start=datetime.now(timezone.utc)+timedelta(days=1)
+ a=Activity(name='【教学】'+p.title,type='教学演练',location='复兴岛模拟场地',start_time=start,end_time=start+timedelta(minutes=p.teaching.duration_minutes if p.teaching else 120),expected_attendance=200,description=sc['brief']+'\n'+sc['materials'])
+ db.add(a);db.flush()
+ s=TeachingSession(activity_id=a.id,teacher_id=user.id,title=p.title,scenario={'key':p.scenario,**sc,**({'teaching':p.teaching.model_dump(exclude_none=True)} if p.teaching else {}),**({'creation_batch':batch} if batch else {})},history=[event(user,'create','创建独立教学活动，未复制真实业务数据')])
+ if session_id:s.id=session_id
+ db.add(s);db.flush()
+ for duty in ('coordinator','reviewer','knowledge'):db.add(ActivityMember(activity_id=a.id,user_id=user.id,duty=duty,job_title='指导教师'))
+ return s
 
 @router.post('')
 def create(p:NewClass,user=Depends(current_user),db:Session=Depends(get_db)):
  if user.role not in ('admin','teacher'):raise BusinessError('FORBIDDEN','仅教师可创建课堂',status_code=403)
- sc={**SCENARIOS[p.scenario]};sc['materials']+=condition_text(p.teaching.conditions if p.teaching else [])
- start=datetime.now(timezone.utc)+timedelta(days=1)
- a=Activity(name='【教学】'+p.title,type='教学演练',location='复兴岛模拟场地',start_time=start,end_time=start+timedelta(minutes=p.teaching.duration_minutes if p.teaching else 120),expected_attendance=200,description=sc['brief']+'\n'+sc['materials'])
- db.add(a);db.flush()
- s=TeachingSession(activity_id=a.id,teacher_id=user.id,title=p.title,scenario={'key':p.scenario,**sc,**({'teaching':p.teaching.model_dump()} if p.teaching else {})},history=[event(user,'create','创建独立教学活动，未复制真实业务数据')]);db.add(s);db.flush()
- for duty in ('coordinator','reviewer','knowledge'):db.add(ActivityMember(activity_id=a.id,user_id=user.id,duty=duty,job_title='指导教师'))
- db.commit();return ok(dict(id=s.id,activity_id=a.id))
+ s=create_class(db,user,p)
+ db.commit();return ok(dict(id=s.id,activity_id=s.activity_id))
 
-class Student(Credentials):
+class NewClassBatch(NewClass):
+ teaching:TeachingRequirements
+ request_id:UUID
+ class_names:list[str]=Field(min_length=1,max_length=10)
+ group_names:list[str]=Field(min_length=1,max_length=10)
+ @field_validator('class_names','group_names')
+ @classmethod
+ def names(cls,values,info):
+  values=[v.strip() for v in values];limit=100 if info.field_name=='class_names' else 80
+  if any(not v or len(v)>limit for v in values):raise ValueError(f'名称需1至{limit}字')
+  if len(set(values))!=len(values):raise ValueError('请勿重复选择班级或小组')
+  return values
+ @model_validator(mode='after')
+ def batch_size(self):
+  if len(self.class_names)*len(self.group_names)>20:raise ValueError('单次最多创建20间课堂，请减少班级或小组')
+  if len(self.class_names)*len(self.group_names)>1 and any(len(f'{self.title} · {c} · {g}')>180 for c in self.class_names for g in self.group_names):raise ValueError('组合后的课堂名称超过180字，请缩短名称')
+  return self
+
+@router.post('/batch')
+def create_batch(p:NewClassBatch,user=Depends(current_user),db:Session=Depends(get_db)):
+ if user.role not in ('admin','teacher'):raise BusinessError('FORBIDDEN','仅教师可创建课堂',status_code=403)
+ combinations=[(c,g) for c in p.class_names for g in p.group_names]
+ ids=['CLASS-'+uuid5(NAMESPACE_URL,f'fuxing-class:{user.id}:{p.request_id}:{i}').hex for i in range(len(combinations))]
+ fingerprint=hashlib.sha256(json.dumps(p.model_dump(mode='json',exclude={'request_id'},exclude_none=True),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+ def existing_result():
+  first=db.get(TeachingSession,ids[0])
+  if not first:return None
+  if first.teacher_id!=user.id or first.scenario.get('creation_batch',{}).get('fingerprint')!=fingerprint:raise BusinessError('BATCH_CONFLICT','该创建请求已完成；修改内容后请发起新的创建',status_code=409)
+  rows=[db.get(TeachingSession,id) for id in ids]
+  if any(s is None for s in rows):raise BusinessError('BATCH_INCOMPLETE','创建记录不完整，请刷新后联系管理员',status_code=409)
+  return dict(sessions=[dict(id=s.id,title=s.title,activity_id=s.activity_id) for s in rows],count=len(rows))
+ found=existing_result()
+ if found:return ok(found)
+ try:
+  for i,(class_name,group_name) in enumerate(combinations):
+   title=p.title if len(combinations)==1 else f'{p.title} · {class_name} · {group_name}'
+   config=TeachingConfig(**p.teaching.model_dump(exclude_none=True),class_name=class_name,group_name=group_name)
+   create_class(db,user,NewClass(title=title,scenario=p.scenario,teaching=config),ids[i],dict(request_id=str(p.request_id),fingerprint=fingerprint,count=len(combinations)))
+  db.commit()
+ except IntegrityError:
+  db.rollback()
+  found=existing_result()
+  if found:return ok(found)
+  raise
+ return ok(existing_result())
+
+class Student(BaseModel):
+ username:str=Field(min_length=2,max_length=64,pattern=r'^[\w.@-]+$')
+ # 关联本人以往课堂的学生时可留空；新建账号时必填。
+ password:str|None=Field(default=None,min_length=5,max_length=128)
  seat:Literal['dispatch','plan_review','security','cleaning','acceptance','knowledge']
  student_name:str=Field(min_length=1,max_length=100)
  revision:int
@@ -137,13 +232,22 @@ def student(id:str,p:Student,user=Depends(current_user),db:Session=Depends(get_d
  if s.status!='draft':raise BusinessError('CLASS_LOCKED','发布后岗位名单不可变更；另建课堂进行新一轮',status_code=409)
  count=db.query(TeachingSession).filter_by(id=id,revision=p.revision,status='draft').update({'revision':p.revision+1},synchronize_session=False)
  if not count:raise BusinessError('VERSION_CONFLICT','课堂已更新，请刷新',status_code=409)
- u=User(username=p.username,password_hash=hash_password(p.password),role='student');db.add(u)
+ u=db.query(User).filter_by(username=p.username).first()
+ reused=bool(u)
+ if u:
+  # 只能复用本人（管理员不限）以往课堂里的学生账号，不能凭用户名占用他人账号。
+  taught=db.query(TeachingSeat).join(TeachingSession,TeachingSession.id==TeachingSeat.session_id).filter(TeachingSeat.user_id==u.id)
+  if user.role!='admin':taught=taught.filter(TeachingSession.teacher_id==user.id)
+  if u.role!='student' or not taught.first():db.rollback();raise BusinessError('DUPLICATE_STUDENT','该账号已被占用，且不是你以往课堂的学生；请换一个账号名',status_code=409)
+ else:
+  if not p.password:db.rollback();raise BusinessError('PASSWORD_REQUIRED','新建学生账号需设置至少5位初始密码；关联以往课堂的学生可留空')
+  u=User(username=p.username,password_hash=hash_password(p.password),role='student');db.add(u)
  try:
   db.flush();db.add(TeachingSeat(session_id=id,user_id=u.id,seat=p.seat,student_name=p.student_name))
   db.add(ActivityMember(activity_id=s.activity_id,user_id=u.id,duty=SEATS[p.seat]['duty'],job_title=SEATS[p.seat]['name']))
-  s.history=[*s.history,event(user,'student.add',p.student_name+' / '+p.seat)];db.commit()
- except IntegrityError:db.rollback();raise BusinessError('DUPLICATE_STUDENT','账号或该岗位已存在，请使用独立账号',status_code=409)
- return ok(dict(id=u.id,username=u.username))
+  s.history=[*s.history,event(user,'student.add',p.student_name+' / '+p.seat+('（关联已有账号）' if reused else ''))];db.commit()
+ except IntegrityError:db.rollback();raise BusinessError('DUPLICATE_STUDENT','该学生已在本课堂，或该岗位已有人，请检查账号与岗位',status_code=409)
+ return ok(dict(id=u.id,username=u.username,reused=reused))
 
 @router.get('/{id}')
 def detail(id:str,user=Depends(current_user),db:Session=Depends(get_db)):
@@ -152,30 +256,57 @@ def detail(id:str,user=Depends(current_user),db:Session=Depends(get_db)):
  grades=db.query(TeachingGrade).filter_by(session_id=id).all()
  return ok(dict(id=s.id,title=s.title,activity_id=s.activity_id,status=s.status,revision=s.revision,scenario=s.scenario if owner or s.status!='draft' else {'brief':'等待教师发布模拟情境','materials':'','objectives':[]},summary=s.summary,teacher=owner,history=s.history if owner else [],
  roster=[dict(user_id=x.user_id,seat=x.seat,student_name=x.student_name,username=db.get(User,x.user_id).username) for x in seats],
- briefs=BRIEFS,progress=progress(db,s),actions=rows if owner else [r for r in rows if r['user_id']==user.id],
+ briefs=lesson_briefs(s.scenario) if owner or s.status!='draft' else {},progress=progress(db,s),actions=rows if owner else [r for r in rows if r['user_id']==user.id],
  grades=[dict(student_id=g.student_id,revision=g.revision,scores=g.scores,total=sum(g.scores.values()),feedback=g.feedback,evidence_ids=g.evidence_ids,history=g.history) for g in grades if owner or (s.status=='completed' and g.student_id==user.id)]))
 
 class Control(BaseModel):
  action:Literal['publish','debrief','complete','pause','resume','stop']
  revision:int
  summary:str=Field(default='',max_length=12000)
+ outcome:Literal['completed','no_reusable_experience','hold']='completed'
+ evidence_ids:list[str]=Field(default_factory=list,max_length=50)
+
+def debrief_conclusion(db,s,p,user,gates):
+ """Learning completion never changes operational approvals or accepted work."""
+ required={'roster','learning'} if p.outcome=='hold' else {'roster','learning','plan','work'}
+ if p.outcome=='completed':required.add('experience')
+ if any(not g['done'] for g in gates if g['key'] in required):
+  raise BusinessError('INCOMPLETE_FLOW','所选学习结论仍有未完成的必要条件',data={'progress':gates})
+ refs=list(dict.fromkeys(p.evidence_ids))
+ actions={r['id']:r for r in journal(db,s)}
+ if any(id not in actions for id in refs):raise BusinessError('INVALID_EVIDENCE','只能引用本课堂现有过程记录')
+ if p.outcome!='completed':
+  students={seat.user_id for seat in db.query(TeachingSeat).filter_by(session_id=s.id)}
+  learned={r.user_id for r in db.query(TeachingLearning).filter_by(session_id=s.id) if r.initial.strip() and r.final.strip() and r.reason.strip()}
+  if len(students)!=6 or not students<=learned:raise BusinessError('INCOMPLETE_FLOW','六岗须先提交独立判断、修订成果和理由，才能确认非成功的学习结论')
+  if len(p.summary.strip())<10 or not refs:raise BusinessError('CONCLUSION_REQUIRED','请说明至少10字的学习结论依据，并选择本课堂过程证据')
+  if not any(actions[id]['user_id'] in students for id in refs):
+   raise BusinessError('CONCLUSION_REQUIRED','至少引用一条学生判断或岗位行动记录')
+ if p.outcome=='no_reusable_experience':
+  exps=db.query(Experience).filter_by(activity_id=s.activity_id).all()
+  if any(e.status not in ('rejected','revoked') for e in exps):
+   raise BusinessError('EXPERIENCE_UNRESOLVED','无可复用经验结论要求候选已审核退回或撤回；待审、生成中或已发布记录不能直接略过')
+ return dict(outcome=p.outcome,reason=p.summary.strip(),evidence_ids=refs,teacher_id=user.id,at=now(),progress=gates)
 
 @router.post('/{id}/control')
 def control(id:str,p:Control,user=Depends(current_user),db:Session=Depends(get_db)):
  s=lesson(db,user,id,True)
  expected,target={'publish':('draft','published'),'debrief':('published','debrief'),'complete':('debrief','completed'),'pause':('published','paused'),'resume':('paused','published'),'stop':(s.status,'debrief')}[p.action]
+ if p.action=='debrief' and s.status=='paused':expected='paused'
  if p.action=='stop' and (s.status not in ('published','paused') or len(p.summary.strip())<10):raise BusinessError('INVALID_STOP','提前结束仅限实践中或暂停课堂，须填写至少10字原因')
  if p.action in ('pause','resume') and not p.summary.strip():raise BusinessError('REASON_REQUIRED','请填写暂停或继续原因')
  if s.status!=expected:raise BusinessError('INVALID_STATE','课堂阶段不匹配',status_code=409)
  gates=progress(db,s)
  if p.action=='publish' and not gates[0]['done']:raise BusinessError('INCOMPLETE_ROSTER','请先配置六个独立岗位账号')
- if p.action=='debrief' and not all(x['done'] for x in gates):raise BusinessError('INCOMPLETE_FLOW','尚有未完成的教学流程',data={'progress':gates})
+ conclusion=debrief_conclusion(db,s,p,user,gates) if p.action=='debrief' else None
  if p.action=='complete':
   students={x.user_id for x in db.query(TeachingSeat).filter_by(session_id=id)}
   graded={g.student_id for g in db.query(TeachingGrade).filter_by(session_id=id)}
   reflected={r.user_id for r in db.query(TeachingReflection).filter_by(session_id=id)}
   if not p.summary.strip() or not students<=graded or not students<=reflected:raise BusinessError('INCOMPLETE_REVIEW','需每位学生提交个人复盘、教师完成六岗评价并填写课堂总结')
- changed=db.query(TeachingSession).filter_by(id=id,revision=p.revision,status=expected).update({'status':target,'revision':p.revision+1,'summary':p.summary,'history':[*s.history,event(user,p.action,p.summary)]},synchronize_session=False)
+ values={'status':target,'revision':p.revision+1,'summary':p.summary,'history':[*s.history,event(user,p.action,p.summary)]}
+ if conclusion:values['scenario']={**s.scenario,'debrief_outcome':conclusion}
+ changed=db.query(TeachingSession).filter_by(id=id,revision=p.revision,status=expected).update(values,synchronize_session=False)
  if not changed:raise BusinessError('VERSION_CONFLICT','课堂已更新，请刷新',status_code=409)
  db.commit();return ok(dict(status=target))
 
@@ -220,18 +351,30 @@ def grade(id:str,student_id:str,p:GradeInput,user=Depends(current_user),db:Sessi
 def configure(id:str,p:ConfigUpdate,user=Depends(current_user),db:Session=Depends(get_db)):
  s=lesson(db,user,id,True)
  if s.status!='draft':raise BusinessError('CLASS_LOCKED','课程设置须在发布前完成',status_code=409)
- config=p.model_dump(exclude={'revision'})
+ config=p.model_dump(exclude={'revision'},exclude_none=True)
+ if p.courses is None and s.scenario.get('teaching',{}).get('courses'):
+  config['courses']=[p.course,*[c for c in s.scenario['teaching']['courses'][1:] if c!=p.course]]
  if any(not x.strip() or len(x)>500 for x in config['objectives']):raise BusinessError('INVALID_OBJECTIVES','学习目标不能为空或超过500字')
- n=db.query(TeachingSession).filter_by(id=id,revision=p.revision,status='draft').update(dict(scenario={**s.scenario,'teaching':config,'materials':SCENARIOS[s.scenario['key']]['materials']+condition_text(p.conditions)},revision=p.revision+1,history=[*s.history,event(user,'configure','更新课程、小组与学习要求')]),synchronize_session=False)
+ # Settings edits must not replace the frozen scenario with a newer catalog version.
+ original=s.scenario.get('base_materials',s.scenario['materials'].removesuffix(condition_text(s.scenario.get('teaching',{}).get('conditions',[]))))
+ materials=original+condition_text(p.conditions)
+ n=db.query(TeachingSession).filter_by(id=id,revision=p.revision,status='draft').update(dict(scenario={**s.scenario,'base_materials':original,'teaching':config,'materials':materials},revision=p.revision+1,history=[*s.history,event(user,'configure','更新课程、小组与学习要求')]),synchronize_session=False)
  if not n:raise BusinessError('VERSION_CONFLICT','课堂设置已更新，请刷新',status_code=409)
  activity=db.get(Activity,s.activity_id)
  activity.end_time=activity.start_time+timedelta(minutes=p.duration_minutes)
- activity.description=s.scenario['brief']+'\n'+SCENARIOS[s.scenario['key']]['materials']+condition_text(p.conditions)
+ activity.description=s.scenario['brief']+'\n'+materials
  db.commit();return ok(dict(saved=True))
 
 def learning_row(db,s,user):return db.query(TeachingLearning).filter_by(session_id=s.id,user_id=user.id).first()
+ADVICE_UNAVAILABLE='小智建议不可用'
+def advice_unavailable(r):return any(h.get('action')==ADVICE_UNAVAILABLE for h in r.history or [])
 def learning_value(r):
- return None if not r else dict(id=r.id,user_id=r.user_id,revision=r.revision,initial=r.initial,advice=r.advice,final=r.final,reason=r.reason,history=r.history)
+ return None if not r else dict(id=r.id,user_id=r.user_id,revision=r.revision,initial=r.initial,advice=r.advice,final=r.final,reason=r.reason,history=r.history,advice_unavailable=advice_unavailable(r))
+def mark_advice_unavailable(db,learning_id,revision,reason):
+ # 模型不可用不能卡住课堂：留痕后允许学生不带建议提交修订成果。不改版本号，学生仍可重试。
+ db.rollback();r=db.get(TeachingLearning,learning_id)
+ if r and r.revision==revision and not r.advice:
+  r.history=[*r.history,dict(action=ADVICE_UNAVAILABLE,at=now(),note=reason)];db.commit()
 
 def learner_session(db,user,id):
  s=lesson(db,user,id)
@@ -270,11 +413,17 @@ def advice(id:str,p:LearningRevision,user=Depends(current_user),db:Session=Depen
  seat=db.query(TeachingSeat).filter_by(session_id=id,user_id=user.id).one()
  # No pending business writes are passed to the shared Agent transaction.
  agent=TeachingCoach(db)
- if not agent.llm_service.api_key:raise BusinessError('MODEL_NOT_CONFIGURED','小智模型尚未配置，初稿已保留，可稍后重试',status_code=503)
+ if not agent.llm_service.api_key:
+  mark_advice_unavailable(db,r.id,p.revision,'模型尚未配置')
+  raise BusinessError('MODEL_NOT_CONFIGURED','小智模型尚未配置，初稿已保留；可稍后重试，也可直接提交修订成果并说明自我检查的修改',status_code=503)
  class_revision=s.revision
- snapshot=dict(scenario=s.scenario,brief=BRIEFS[seat.seat],initial=r.initial)
+ snapshot=dict(scenario=s.scenario,brief=lesson_briefs(s.scenario)[seat.seat],initial=r.initial)
  agent.trace_metadata={'requested_by':user.id,'class_id':id,'learning_id':r.id}
- output=agent.run(business_object_type='teaching_learning',business_object_id=r.id,prompt=agent.build_prompt(**snapshot),prompt_version='teaching-coach-v1')
+ learning_id=r.id
+ try:output=agent.run(business_object_type='teaching_learning',business_object_id=r.id,prompt=agent.build_prompt(**snapshot),prompt_version='teaching-coach-v1')
+ except Exception as exc:
+  mark_advice_unavailable(db,learning_id,p.revision,'模型调用失败：'+str(getattr(exc,'message',exc))[:200])
+  raise BusinessError('MODEL_UNAVAILABLE','小智暂时不可用，初稿已保留；可稍后重试，也可直接提交修订成果并说明自我检查的修改',status_code=503)
  db.refresh(s);db.refresh(r)
  if s.status!='published' or s.revision!=class_revision:raise BusinessError('CLASS_READ_ONLY','课堂状态或情境已变化，建议未写入学习成果，请刷新重试',status_code=409)
  saved=dict(content=output.model_dump(),model=agent.llm_service.model_name,run_ids=agent.run_ids,at=now(),sources=snapshot)
@@ -291,9 +440,9 @@ class FinalInput(LearningRevision):
 def final_learning(id:str,p:FinalInput,user=Depends(current_user),db:Session=Depends(get_db)):
  s=learner_session(db,user,id);r=learning_row(db,s,user)
  if not r:raise BusinessError('INITIAL_JUDGMENT_REQUIRED','请先留存初稿',status_code=409)
- if s.scenario.get('teaching',{}).get('independent_first') and not r.advice:raise BusinessError('ADVICE_REQUIRED','请先查看小智建议，再说明采纳或否决的理由',status_code=409)
+ if s.scenario.get('teaching',{}).get('independent_first') and not r.advice and not advice_unavailable(r):raise BusinessError('ADVICE_REQUIRED','请先查看小智建议，再说明采纳或否决的理由',status_code=409)
  if min(len(p.content.strip()),len(p.reason.strip()))<10:raise BusinessError('INVALID_INPUT','成果及修改理由均需至少10字')
- n=db.query(TeachingLearning).filter_by(id=r.id,revision=p.revision).update(dict(final=p.content,reason=p.reason,revision=p.revision+1,history=[*r.history,dict(action='提交修订成果',at=now(),note=p.content+'\n修改及采纳/否决理由：'+p.reason)]),synchronize_session=False)
+ n=db.query(TeachingLearning).filter_by(id=r.id,revision=p.revision).update(dict(final=p.content,reason=p.reason,revision=p.revision+1,history=[*r.history,dict(action='提交修订成果',at=now(),note=p.content+'\n修改及采纳/否决理由：'+p.reason+('' if r.advice else '\n（提交时未取得小智建议）'))]),synchronize_session=False)
  if not n:raise BusinessError('VERSION_CONFLICT','学习记录已更新，请刷新',status_code=409)
  db.commit();db.refresh(r);return ok(learning_value(r))
 
@@ -339,7 +488,7 @@ def next_round(id:str,p:NextRound,user=Depends(current_user),db:Session=Depends(
  old=db.get(Activity,s.activity_id);start=datetime.now(timezone.utc)+timedelta(days=1)
  a=Activity(name='【教学】'+p.title,type='教学演练',location=old.location,start_time=start,end_time=start+timedelta(minutes=s.scenario.get('teaching',{}).get('duration_minutes',120)),expected_attendance=old.expected_attendance,description=s.scenario['brief']+'\n'+s.scenario['materials']+'\n本轮策略假设：'+p.strategy)
  db.add(a);db.flush()
- sc={k:v for k,v in s.scenario.items() if k not in ('changes','previous_round','next_round','strategy')}
+ sc={k:v for k,v in s.scenario.items() if k not in ('changes','previous_round','next_round','strategy','creation_batch','debrief_outcome')}
  sc.update(previous_round=s.id,strategy=p.strategy)
  target=TeachingSession(activity_id=a.id,teacher_id=s.teacher_id,title=p.title,scenario=sc,history=[event(user,'next_round','从 '+s.id+' 创建独立练习，岗位轮换 '+str(p.rotation))]);db.add(target);db.flush()
  for duty in ('coordinator','reviewer','knowledge'):db.add(ActivityMember(activity_id=a.id,user_id=s.teacher_id,duty=duty,job_title='指导教师'))

@@ -1,10 +1,12 @@
-from datetime import datetime, timezone
+import json
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.agents.report_generator import ReportGeneratorAgent
+from app.services.grounding_binding import bind_result
 from app.core.database import get_db
 from app.core.auth import current_user
 from app.core.exceptions import BusinessError, NotFoundError
@@ -14,6 +16,7 @@ from app.models.knowledge import KnowledgeDocument
 from app.models.plan import Plan, PlanVersion
 from app.models.report import Report, ReportVersion
 from app.models.task import Task, TaskExecution
+from app.models.workspace import WorkEvidence, WorkItem
 from app.schemas.plan import PlanStructuredContent
 from app.schemas.report import (
     ReportGenerateRequest,
@@ -24,7 +27,8 @@ from app.schemas.report import (
     TaskStatistics,
 )
 from app.services.export_service import ExportService, render_report_markdown
-from app.services.version_service import next_report_version_number
+from app.services.version_service import next_report_version_number, validate_report_timeline
+from app.services.report_time import database_utc_iso
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 event_router = APIRouter(prefix="/api/events", tags=["reports"])
@@ -100,20 +104,63 @@ def generate_report(event_id: str, payload: ReportGenerateRequest, user=Depends(
     task_statistics = _compute_task_statistics(tasks, executions_by_task)
     role_statistics = _compute_role_statistics(tasks, executions_by_task)
 
+    works = {w.source_task_id: w for w in db.query(WorkItem).filter(WorkItem.source_task_id.in_([t.id for t in tasks]))}
+
+    def _execution_record(task: Task) -> dict:
+        execution = executions_by_task.get(task.id)
+        work = works.get(task.id)
+        record = {
+            "task_code": task.task_code,
+            "task_name": task.task_name,
+            "role": task.role.role_name if task.role else task.role_id,
+            "actual_start_time": database_utc_iso(execution.actual_start_time) if execution else None,
+            "actual_end_time": database_utc_iso(execution.actual_end_time) if execution else None,
+        }
+        if work:
+            record.update(
+                executor_result=work.result,
+                work_status=work.status,
+                evidence_photo_count=db.query(WorkEvidence).filter_by(work_id=work.id).count(),
+                # 提交、验收、退回、异常的原话——报告里"有效做法/问题"要以此为依据
+                process=[{"action": h.get("action"), "at": h.get("at"), "note": h.get("note", "")}
+                         for h in work.history if h.get("action") in ("submit", "accept", "return", "exception", "resolve", "cancel")],
+            )
+        return record
+
+    version_history = [
+        {"version": v.version_number, "source": v.source_type, "note": v.change_summary, "at": database_utc_iso(v.created_at)}
+        for v in db.query(PlanVersion).filter(PlanVersion.plan_id == plan.id).order_by(PlanVersion.version_number)
+    ]
+
     report = db.query(Report).filter(Report.event_id == event_id).first()
     agent = ReportGeneratorAgent(db)
     structured_report = agent.generate(
         event_id=event_id,
         event_json=str(event.structured_data_json),
         plan_json=plan_content.model_dump_json(),
-        tasks_json=str([t.task_name for t in tasks]),
+        tasks_json=json.dumps([_execution_record(t) for t in tasks], ensure_ascii=False),
         task_statistics=task_statistics,
         role_statistics_json=str([r.model_dump() for r in role_statistics]),
-        version_history_json="[]",
+        version_history_json=json.dumps(version_history, ensure_ascii=False),
         similar_cases_json="[]",
         supplementary_notes=payload.supplementary_notes or "",
     )
     structured_report.role_statistics = role_statistics
+
+    # 第七节·防御性校验：timeline 不是系统计算的数字，但仍需剔除超出事件真实窗口的编造时间点。
+    # 窗口起点取"事件录入时间"和"事件自身发生时间"中较早者：事件发生时刻（来自原文）本身就是合法的时间线起点，
+    # 它常常早于录入时间；此前一律按录入时间截断，会把这一条正确的起点当成编造剔除。
+    window_start = event.created_at if event.created_at.tzinfo else event.created_at.replace(tzinfo=timezone.utc)
+    if event.occurred_at:
+        occurred = event.occurred_at if event.occurred_at.tzinfo else event.occurred_at.replace(tzinfo=timezone(timedelta(hours=8)))
+        window_start = min(window_start, occurred)
+    structured_report.timeline, dropped_timeline_entries = validate_report_timeline(
+        structured_report.timeline, window_start=window_start, window_end=datetime.now(timezone.utc)
+    )
+    if dropped_timeline_entries:
+        structured_report.problems.append(
+            f"系统已剔除 {dropped_timeline_entries} 条超出事件时间窗口的条目，请核对来源与时区后补充；未标时区的报告时间按北京时间处理"
+        )
 
     if not report:
         report=Report(event_id=event_id,status='generating');db.add(report);db.flush()
@@ -129,6 +176,7 @@ def generate_report(event_id: str, payload: ReportGenerateRequest, user=Depends(
     db.add(version)
     db.flush()
 
+    bind_result(db, agent, "report_version", version.id, version.structured_content_json)
     report.title = structured_report.report_title
     report.current_version_id = version.id
     report.status = "draft"
@@ -202,17 +250,27 @@ def save_as_case(report_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{report_id}/export")
-def export_report(report_id: str, db: Session = Depends(get_db)):
+def export_report(report_id: str, format: str = "docx", db: Session = Depends(get_db)):
+    if format not in ("docx", "pdf"):
+        raise BusinessError("INVALID_FORMAT", "导出格式仅支持 docx 或 pdf")
     report = _get_or_404(db, report_id)
     if not report.current_version_id:
         raise BusinessError("NO_CURRENT_VERSION", "复盘报告尚无当前版本，无法导出")
     version = db.get(ReportVersion, report.current_version_id)
 
     export_service = ExportService()
-    file_path = export_service.export_markdown_to_docx(
-        title=report.title or "复盘报告", markdown_content=version.markdown_content or ""
-    )
-    return FileResponse(file_path, filename=f"{report.title or 'report'}.docx")
+    title = report.title or "复盘报告"
+    # Re-render the selected immutable structured version, including legacy versions whose
+    # stored Markdown omitted sections. Export never edits or approves that version.
+    content = render_report_markdown(ReportStructuredContent.model_validate(version.structured_content_json)) if version.structured_content_json else (version.markdown_content or '')
+    state = {'confirmed':'已审核确认','archived':'已归档','draft':'待审核初稿','revising':'修订中','generating':'生成中','pending':'待生成'}.get(report.status, report.status)
+    reviewer = report.confirmed_by if report.status in ('confirmed','archived') and report.confirmed_by else '尚未审核确认'
+    content = f'报告编号：{report.id}\n版本：V{version.version_number}（{version.id}）\n状态：{state}\n审核人编号：{reviewer}\n\n'+content
+    if format == "pdf":
+        file_path = export_service.export_markdown_to_pdf(title=title, markdown_content=content)
+    else:
+        file_path = export_service.export_markdown_to_docx(title=title, markdown_content=content)
+    return FileResponse(file_path, filename=f"{report.title or 'report'}.{format}")
 
 
 def _get_or_404(db: Session, report_id: str) -> Report:

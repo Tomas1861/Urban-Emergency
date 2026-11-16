@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.agents.plan_generator import PlanGeneratorAgent
+from app.services.grounding_binding import bind_result
 from app.core.database import get_db
 from app.core.auth import current_user
 from app.core.exceptions import BusinessError, NotFoundError
@@ -74,6 +75,7 @@ def generate_plan(event_id: str, payload: PlanGenerateRequest, user=Depends(curr
         knowledge=knowledge,
         role_json=role_json,
         supplementary_requirements=payload.supplementary_requirements or "",
+        role_names={r.role_name for r in roles},
     )
 
     if not plan:
@@ -92,6 +94,7 @@ def generate_plan(event_id: str, payload: PlanGenerateRequest, user=Depends(curr
     db.add(version)
     db.flush()
 
+    bind_result(db, agent, "plan_version", version.id, version.structured_content_json)
     plan.title = structured_plan.title
     plan.current_version_id = version.id
     plan.status = "draft"
@@ -172,6 +175,20 @@ def regenerate_section(plan_id: str, payload: PlanSectionRegenerateRequest, user
         supplementary_requirements=payload.supplementary_requirements or "",
     )
 
+    from app.services.grounding import check_plan
+    event = db.get(Event, plan.event_id)
+    record = db.query(RetrievalRecord).filter_by(event_id=plan.event_id).order_by(RetrievalRecord.created_at.desc()).first()
+    from app.services.grounding import flatten
+    selected = set(record.selected_chunk_ids or []) if record else set()
+    result = RetrievalResult.model_validate(record.result_json) if record else RetrievalResult()
+    knowledge = RetrievalResult(
+        related_plans=[p for p in result.related_plans if p.document_id in selected],
+        similar_cases=[c for c in result.similar_cases if c.document_id in selected],
+        role_responsibilities=result.role_responsibilities, scene_knowledge=result.scene_knowledge)
+    agent.attach_grounding(check_plan(new_content, event_text=flatten(event.structured_data_json),
+        knowledge_text=knowledge.model_dump_json(),
+        role_names={r.role_name for r in db.query(Role).filter_by(status='active')},
+        extra_text=payload.supplementary_requirements or ''))
     _require_open_event(db,plan)
     validate_citations(db,plan.event_id,new_content)
     version = PlanVersion(
@@ -186,6 +203,7 @@ def regenerate_section(plan_id: str, payload: PlanSectionRegenerateRequest, user
     )
     db.add(version)
     db.flush()
+    bind_result(db, agent, "plan_version", version.id, version.structured_content_json)
     plan.current_version_id = version.id
     plan.status = "revising"
     plan.confirmed_by = None
@@ -203,17 +221,21 @@ def confirm_plan(plan_id: str, confirmed_by: str | None = None, db: Session = De
 
 
 @router.get("/{plan_id}/export")
-def export_plan(plan_id: str, db: Session = Depends(get_db)):
+def export_plan(plan_id: str, format: str = "docx", db: Session = Depends(get_db)):
+    if format not in ("docx", "pdf"):
+        raise BusinessError("INVALID_FORMAT", "导出格式仅支持 docx 或 pdf")
     plan = _get_or_404(db, plan_id)
     if not plan.current_version_id:
         raise BusinessError("NO_CURRENT_VERSION", "预案尚无当前版本，无法导出")
     version = db.get(PlanVersion, plan.current_version_id)
 
     export_service = ExportService()
-    file_path = export_service.export_markdown_to_docx(
-        title=plan.title or "应急预案", markdown_content=version.markdown_content or ""
-    )
-    return FileResponse(file_path, filename=f"{plan.title or 'plan'}.docx")
+    title = plan.title or "应急预案"
+    if format == "pdf":
+        file_path = export_service.export_markdown_to_pdf(title=title, markdown_content=version.markdown_content or "")
+    else:
+        file_path = export_service.export_markdown_to_docx(title=title, markdown_content=version.markdown_content or "")
+    return FileResponse(file_path, filename=f"{plan.title or 'plan'}.{format}")
 
 
 def _get_or_404(db: Session, plan_id: str) -> Plan:

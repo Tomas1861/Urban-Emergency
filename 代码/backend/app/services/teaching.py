@@ -1,5 +1,7 @@
 from app.models.teaching import TeachingSession,TeachingSeat
 from app.core.exceptions import BusinessError
+from copy import deepcopy
+from app.services.teaching_scenarios import SCENARIOS
 
 SEATS={
  'dispatch':{'name':'组织与调度岗','duty':'coordinator'},
@@ -9,15 +11,6 @@ SEATS={
  'acceptance':{'name':'独立验收岗','duty':'reviewer'},
  'knowledge':{'name':'经验审核岗','duty':'knowledge'},
 }
-SCENARIOS={
- 'rain':{'title':'强降雨与通道积水','brief':'【教学模拟】复兴岛户外活动筹备期间接到强降雨情境提示。东侧通道可能积水，需核对排水、通行条件和岗位安排。材料不含实际天气预警，是否积水及影响范围须模拟现场补证。',
- 'objectives':['区分已知事实与待核实问题','核查小智的条件性建议','组织通道巡查与地面清理任务','用证据完成验收和经验审核'],
- 'materials':'【合成教学材料】预计观众200人；模拟场地东侧入口、西侧出口分设，容量和排水能力待核实；不设置真实到岗或验收结论。'},
- 'power':{'title':'停电与通信中断','brief':'【教学模拟】复兴岛活动筹备中，需要为临时供电异常和通信中断制定措施。是否存在故障、备用照明状态均待核实。学生只开展模拟核查，不操作真实电气设备。',
- 'objectives':['识别用电资料缺口','明确专业岗位与学生操作边界','组织通道和现场环境检查','提出暂停与恢复建议并交有权人员判断'],
- 'materials':'【合成教学材料】预计观众200人；模拟舞台与观众区域分设，电工核查和备用电源记录尚未提供。'},
-}
-
 def session_for(db,activity_id):
  return db.query(TeachingSession).filter_by(activity_id=activity_id).first()
 
@@ -55,6 +48,24 @@ BRIEFS={
  'acceptance':dict(task='独立核对执行结果和完成条件',questions='照片和SOP能否证明完成？哪些证据需要补充？是否具备验收条件？',deliverable='验收或退回意见、证据缺口和补做要求',criteria='依据完成标准独立判断，不以提交动作代替验收'),
  'knowledge':dict(task='审核小智自动提炼的候选经验',questions='经验是否有来源？适用条件和未知是否保留？是否过度泛化？',deliverable='经验修订、发布或退回理由及适用边界',criteria='可追溯、有边界，未经验证的经验不作为普遍结论'),
 }
+
+def scenario_snapshot(key):
+ """Freeze the material and role briefs used by a new class, independent of future catalog edits."""
+ sc=deepcopy(SCENARIOS[key])
+ briefs=deepcopy(BRIEFS)
+ briefs['dispatch']['questions']=sc['decision']
+ briefs['dispatch']['deliverable']='、'.join(sc['deliverables'])+'，以及任务分工与交接依据'
+ briefs['plan_review']['questions']=sc['review_focus']+'？哪些缺口影响本次审核？'
+ briefs['acceptance']['questions']=sc['acceptance_focus']+'？需要补充什么依据？'
+ briefs['knowledge']['questions']='候选是否只适用于'+sc['experience_scope']+'？来源与边界是否充分？'
+ for seat,(task,questions,deliverable) in sc['execution'].items():
+  briefs[seat].update(task=task,questions=questions,deliverable=deliverable)
+ sc.update(base_materials=sc['materials'],briefs=briefs,catalog_version='2026-10-07-v1')
+ return sc
+
+def lesson_briefs(scenario):
+ # Historical classes retain their original generic brief. Do not silently apply today's catalog.
+ return deepcopy(scenario.get('briefs') or BRIEFS)
 
 def require_initial(db,user,activity_id):
  from app.models.teaching import TeachingLearning

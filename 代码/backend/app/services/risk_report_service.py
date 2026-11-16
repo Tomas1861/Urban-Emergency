@@ -78,9 +78,13 @@ def collect_context(db: Session, payload):
 def assemble_draft(context, output, current_draft=None):
     draft = dict(context["facts"])
     # 用户明确修订过的基础事实优先保留，模型不能重写这些字段。
+    # 注意：只有当 current_draft 里这个字段确实填了值才覆盖——首次生成时 current_draft 是
+    # 前端未编辑过的空草稿（所有字段都是空字符串），如果只判断 key 是否存在，会用这些空值
+    # 把上面 collect_context 已经从真实活动记录正确取到的 name/location 等事实覆盖成空，
+    # 导致前端 buildRiskReport() 的"请填写活动名称"校验误报——明明系统知道活动名称。
     if current_draft:
         for key in ("name", "recipient", "organizer", "location", "start", "end", "audience", "commander", "contact", "compiler", "reviewer", "attachments"):
-            if key in current_draft:
+            if current_draft.get(key):
                 draft[key] = current_draft[key]
     draft.update(description=output.overview, resources=output.resources, response=output.response)
     existing = (current_draft or {}).get("personnel", context["facts"]["personnel"])

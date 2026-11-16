@@ -20,6 +20,16 @@ from app.models.activity import Activity
 router=APIRouter(prefix='/api/auth',tags=['auth'])
 _attempts=defaultdict(deque)
 _attempt_lock=Lock()
+
+def client_ip(request):
+    """Only trust X-Forwarded-For from an explicitly configured reverse-proxy peer;
+    otherwise an untrusted client could spoof the header and forge its apparent IP."""
+    peer=request.client.host if request.client else ''
+    trusted={p.strip() for p in get_settings().trusted_proxy_ips.split(',') if p.strip()}
+    if peer in trusted:
+        forwarded=request.headers.get('x-forwarded-for','')
+        if forwarded:return forwarded.split(',')[0].strip()
+    return peer
 class Credentials(BaseModel):
     username: str = Field(min_length=2,max_length=64,pattern=r'^[\w.@-]+$')
     password: str = Field(min_length=5,max_length=128)
@@ -51,7 +61,7 @@ def setup_status(db:Session=Depends(get_db)):
 @router.post('/setup')
 def setup(payload:Credentials,request:Request,response:Response,db:Session=Depends(get_db)):
     if not get_settings().setup_enabled:raise BusinessError('SETUP_DISABLED','首次初始化入口已关闭',status_code=403)
-    if request.client.host not in ('127.0.0.1','::1','testclient'):
+    if client_ip(request) not in ('127.0.0.1','::1','testclient'):
         raise BusinessError('LOCAL_SETUP_ONLY','首次初始化请在服务器本机完成',status_code=403)
     if db.get(WorkspaceSetup,1) or db.query(User).count():
         raise BusinessError('ALREADY_CONFIGURED','系统已初始化，请登录',status_code=409)
@@ -66,7 +76,7 @@ def setup(payload:Credentials,request:Request,response:Response,db:Session=Depen
 
 @router.post('/login')
 def login(payload:Credentials,request:Request,response:Response,db:Session=Depends(get_db)):
-    host=request.client.host
+    host=client_ip(request)
     with _attempt_lock:
         now=time.monotonic()
         # Bound the in-process limiter; deployment should also rate-limit at the proxy.

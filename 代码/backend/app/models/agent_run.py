@@ -28,4 +28,5 @@ class AgentRun(Base):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     token_usage: Mapped[dict] = mapped_column(JSON, default=dict)
+    grounding_json: Mapped[list] = mapped_column(JSON, default=list)  # 输出与依据的对应校验结果，见 services/grounding.py
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

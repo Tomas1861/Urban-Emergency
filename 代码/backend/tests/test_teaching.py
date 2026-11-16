@@ -20,12 +20,12 @@ class TeachingTests(unittest.TestCase):
  tearDown=wb.WorkbenchTests.tearDown
  def call(self,c,method,url,p=None):
   r=c.request(method,url,json=p);self.assertEqual(r.status_code,200,r.text);return r.json()['data']
- def classroom(self):
+ def classroom(self,scenario='rain'):
   admin=self.clients['admin']
   self.call(admin,'POST','/api/teaching/teachers',dict(username='teacher1',password=wb.PASSWORD))
   teacher=TestClient(app);self.clients['teacher']=teacher
   self.call(teacher,'POST','/api/auth/login',dict(username='teacher1',password=wb.PASSWORD))
-  s=self.call(teacher,'POST','/api/teaching',dict(title='测试班组',scenario='rain'));base='/api/teaching/'+s['id'];self.base=base
+  s=self.call(teacher,'POST','/api/teaching',dict(title='测试班组',scenario=scenario));base='/api/teaching/'+s['id'];self.base=base
   students={}
   for i,seat in enumerate(SEATS):
    current=self.call(teacher,'GET',base)
@@ -33,6 +33,134 @@ class TeachingTests(unittest.TestCase):
    c=TestClient(app);self.clients['s_'+seat]=c;students[seat]=c
    self.call(c,'POST','/api/auth/login',dict(username='s_'+seat,password=wb.PASSWORD))
   return teacher,s,students
+ def batch_payload(self):
+  from uuid import uuid4
+  return dict(request_id=str(uuid4()),title='跨课程强降雨实践',scenario='rain',class_names=['应急一班','应急二班'],group_names=['第一组','第二组'],teaching=dict(course='风险管理',courses=['风险管理','应急指挥'],duration_minutes=90,objectives=['核实来源并说明决策依据'],independent_first=True,conditions=['missing']))
+
+ def test_batch_classes_preserve_courses_isolation_and_retry(self):
+  from app.models.activity import Activity
+  c=self.clients['admin'];p=self.batch_payload()
+  with Session(self.engine) as db:before=db.query(Activity).count()
+  result=self.call(c,'POST','/api/teaching/batch',p)
+  self.assertEqual(result['count'],4);self.assertEqual(len({s['activity_id'] for s in result['sessions']}),4)
+  combinations=set()
+  for item in result['sessions']:
+   base='/api/teaching/'+item['id'];d=self.call(c,'GET',base);t=d['scenario']['teaching']
+   self.assertEqual(d['status'],'draft');self.assertEqual(d['roster'],[])
+   self.assertEqual(t['courses'],['风险管理','应急指挥']);self.assertEqual(t['course'],'风险管理')
+   combinations.add((t['class_name'],t['group_name']))
+   self.assertEqual(c.post(base+'/control',json=dict(action='publish',revision=d['revision'])).status_code,400)
+  self.assertEqual(combinations,{(a,b) for a in p['class_names'] for b in p['group_names']})
+  self.assertEqual(self.call(c,'POST','/api/teaching/batch',p),result)
+  self.assertEqual(c.post('/api/teaching/batch',json={**p,'title':'变更后的请求'}).status_code,409)
+  with Session(self.engine) as db:self.assertEqual(db.query(Activity).count(),before+4)
+  # Editing one classroom never edits its sibling; old single-course clients preserve secondary courses.
+  first='/api/teaching/'+result['sessions'][0]['id'];d=self.call(c,'GET',first);config={**d['scenario']['teaching'],'revision':d['revision'],'duration_minutes':120};config.pop('courses')
+  self.call(c,'PUT',first+'/configuration',config)
+  self.assertEqual(self.call(c,'GET',first)['scenario']['teaching']['courses'],p['teaching']['courses'])
+  self.assertEqual(self.call(c,'GET','/api/teaching/'+result['sessions'][1]['id'])['scenario']['teaching']['duration_minutes'],90)
+  config=self.call(c,'GET',first);self.call(c,'PUT',first+'/configuration',{**config['scenario']['teaching'],'revision':config['revision'],'courses':['灾害学','应急决策']})
+  self.assertEqual(self.call(c,'GET',first)['scenario']['teaching']['course'],'灾害学')
+
+ def test_batch_validation_and_teacher_option_scope(self):
+  c=self.clients['admin'];p=self.batch_payload()
+  for patch_value in [dict(class_names=[]),dict(group_names=['第一组',' 第一组 ']),dict(class_names=[' ']),dict(teaching={**p['teaching'],'courses':['风险管理',' 风险管理 ']}),dict(class_names=['班'+str(i) for i in range(5)],group_names=['组'+str(i) for i in range(5)])]:
+   self.assertEqual(c.post('/api/teaching/batch',json={**p,**patch_value}).status_code,422)
+  self.assertEqual(self.call(c,'GET','/api/teaching')['sessions'],[])
+  self.call(c,'POST','/api/teaching/batch',p)
+  self.call(c,'POST','/api/teaching/teachers',dict(username='batch_teacher',password=wb.PASSWORD))
+  t=TestClient(app);self.clients['batch_teacher']=t;self.call(t,'POST','/api/auth/login',dict(username='batch_teacher',password=wb.PASSWORD))
+  self.assertEqual(self.call(t,'GET','/api/teaching')['teaching_options'],dict(courses=[],classes=[],groups=[]))
+  own=self.call(t,'POST','/api/teaching/batch',{**p,'class_names':['教师自有班']})
+  self.assertEqual(own['count'],2)
+  self.assertEqual(self.call(t,'GET','/api/teaching')['teaching_options']['classes'],['教师自有班'])
+  self.assertEqual(c.get('/api/teaching/'+own['sessions'][0]['id']).status_code,200)
+  other=self.call(c,'GET','/api/teaching')['sessions']
+  protected=next(s for s in other if s['id'] not in {r['id'] for r in own['sessions']})
+  self.assertEqual(t.get('/api/teaching/'+protected['id']).status_code,403)
+  self.assertEqual(self.clients['guard'].post('/api/teaching/batch',json=p).status_code,403)
+
+ def test_batch_failure_rolls_back_all_classes_and_activities(self):
+  from app.models.activity import Activity
+  from app.api.teaching import create_class
+  c=self.clients['admin'];p=self.batch_payload()
+  with Session(self.engine) as db:before=db.query(Activity).count()
+  count=0
+  def failing(*args,**kwargs):
+   nonlocal count
+   count+=1
+   if count==2:raise RuntimeError('synthetic transaction failure')
+   return create_class(*args,**kwargs)
+  with patch('app.api.teaching.create_class',side_effect=failing):
+   with self.assertRaises(RuntimeError):c.post('/api/teaching/batch',json=p)
+  with Session(self.engine) as db:
+   self.assertEqual(db.query(Activity).count(),before);self.assertEqual(db.query(TeachingSession).count(),0)
+  self.assertEqual(self.call(c,'POST','/api/teaching/batch',p)['count'],4)
+ def test_eight_scenarios_create_and_keep_frozen_materials_when_settings_change(self):
+  from app.services.teaching import SCENARIOS
+  admin=self.clients['admin'];catalog=self.call(admin,'GET','/api/teaching')['scenarios']
+  self.assertEqual(set(catalog),{'rain','power','fire','crowd','typhoon','hazmat','health','pollution'})
+  for key,sc in catalog.items():
+   with self.subTest(scenario=key):
+    config=dict(course=sc['courses'][0],class_name='情境验证班',group_name='第一组',objectives=sc['objectives'],duration_minutes=sc['duration_minutes'],independent_first=True,conditions=['missing'])
+    created=self.call(admin,'POST','/api/teaching',dict(title=sc['title']+'课堂',scenario=key,teaching=config));base='/api/teaching/'+created['id']
+    detail=self.call(admin,'GET',base)
+    self.assertEqual(detail['status'],'draft');self.assertEqual(detail['scenario']['key'],key)
+    self.assertEqual(set(detail['briefs']),set(SEATS));self.assertEqual(detail['scenario']['teaching'],config)
+    self.assertIn(sc['execution']['cleaning'][0],detail['briefs']['cleaning']['task'])
+    self.assertEqual(detail['scenario']['base_materials'],sc['materials'])
+    frozen=detail['briefs']
+    # A catalog update must never rewrite material already assigned to this class.
+    with patch.dict(SCENARIOS[key],{'materials':'新版本情境，不能覆盖既有课堂'}):
+     self.call(admin,'PUT',base+'/configuration',{**config,'conditions':['conflict'],'revision':detail['revision']})
+    saved=self.call(admin,'GET',base)
+    self.assertEqual(saved['briefs'],frozen)
+    self.assertIn(sc['materials'],saved['scenario']['materials'])
+    self.assertNotIn('新版本情境',saved['scenario']['materials'])
+    activity=self.call(admin,'GET','/api/workbench/activity-center/'+created['activity_id'])
+    self.assertIn(saved['scenario']['materials'],activity['description'])
+  count=len(self.call(admin,'GET','/api/teaching')['sessions'])
+  for payload in ({'title':'无效案例','scenario':'unknown'},{'title':'  ','scenario':'fire'}):
+   self.assertEqual(admin.post('/api/teaching',json=payload).status_code,422)
+  self.assertEqual(len(self.call(admin,'GET','/api/teaching')['sessions']),count)
+
+ def test_new_scenario_reaches_student_brief_coach_and_rotated_next_round(self):
+  t,s,students=self.classroom('hazmat');base=self.base;c=students['cleaning']
+  detail=self.call(t,'GET',base)
+  self.call(t,'POST',base+'/control',dict(action='publish',revision=detail['revision']))
+  detail=self.call(c,'GET',base)
+  self.assertIn('不开展物质清理或取样',detail['briefs']['cleaning']['task'])
+  initial=self.call(c,'POST',base+'/learning/initial',{'content':'先记录模拟材料里的未知信息，再请求专业人员核验，不处理不明物质。'})
+  llm=FakeLLM();llm.complete=lambda prompt:json.dumps(dict(observations=['物质信息待核实'],questions=['哪些信息需要专业核验？'],suggestions=['记录来源并移交专业人员核验'],source_ids=['scenario','brief','initial']))
+  with patch('app.agents.base.LLMService',return_value=llm):
+   result=self.call(c,'POST',base+'/learning/advice',{'revision':initial['revision']})
+  self.assertEqual(result['advice']['sources']['brief'],detail['briefs']['cleaning'])
+  self.assertEqual(result['advice']['sources']['scenario']['key'],'hazmat')
+  # Next-round copying is checked independently of the existing workflow completion test.
+  with Session(self.engine) as db:
+   row=db.get(TeachingSession,s['id']);row.status='completed';db.commit()
+  current=self.call(t,'GET',base)
+  next_class=self.call(t,'POST',base+'/next-round',dict(revision=current['revision'],title='疑似泄漏第二轮',rotation=1,strategy='先核对来源再提出专业核验请求，并保留每次交接的依据'))
+  next_detail=self.call(t,'GET','/api/teaching/'+next_class['id'])
+  self.assertEqual(next_detail['scenario']['base_materials'],detail['scenario']['base_materials'])
+  self.assertEqual(next_detail['briefs'],detail['briefs']);self.assertEqual(next_detail['status'],'draft')
+  self.assertEqual(len(next_detail['roster']),6)
+
+ def test_legacy_class_retains_original_materials_and_generic_briefs(self):
+  from app.services.teaching import BRIEFS
+  admin=self.clients['admin']
+  created=self.call(admin,'POST','/api/teaching',dict(title='历史课堂',scenario='rain'));base='/api/teaching/'+created['id']
+  with Session(self.engine) as db:
+   row=db.get(TeachingSession,created['id'])
+   row.scenario={k:v for k,v in row.scenario.items() if k not in ('briefs','base_materials')}
+   row.scenario={**row.scenario,'materials':'历史课堂独有资料，必须保留。'};db.commit()
+  current=self.call(admin,'GET',base)
+  self.assertEqual(current['briefs'],BRIEFS)
+  config=dict(course='历史课程',class_name='历史班级',group_name='第一组',objectives=['核实未知事项'],duration_minutes=90,independent_first=True,conditions=['limited'],revision=current['revision'])
+  self.call(admin,'PUT',base+'/configuration',config)
+  current=self.call(admin,'GET',base)
+  self.assertTrue(current['scenario']['materials'].startswith('历史课堂独有资料，必须保留。'))
+  self.assertEqual(current['briefs'],BRIEFS)
  def test_class_scoping_state_and_alternate_dispatch(self):
   t,s,students=self.classroom();base=self.base;a=s['activity_id'];d=students['dispatch']
   other=self.call(t,'POST','/api/teaching',dict(title='第二小组',scenario='power'))
@@ -179,3 +307,47 @@ class TeachingTests(unittest.TestCase):
   self.assertEqual(record['revision'],1);self.assertEqual(record['advice'],{})
   # Optional-assistance classes can proceed with human reasoning after a model failure.
   self.call(d,'PUT',base+'/learning/final',dict(revision=1,content='模型失败后按课堂资料自行补充核查，保留事实与未知。',reason='没有采用不可验证的模型建议，依据本课材料独立修订。'))
+
+ def test_required_advice_does_not_block_when_model_fails(self):
+  # T02：要求先独立判断的课堂，模型失败后留痕放行，不再卡住修订。
+  t,s,students=self.classroom();base=self.base;d=students['dispatch']
+  config=dict(course='风险评估与预案编制',class_name='本科应急管理班',group_name='第一组',duration_minutes=90,independent_first=True,objectives=['核对依据'])
+  self.call(t,'PUT',base+'/configuration',{**config,'revision':self.call(t,'GET',base)['revision']})
+  self.call(t,'POST',base+'/control',dict(action='publish',revision=self.call(t,'GET',base)['revision']))
+  self.call(d,'POST',base+'/learning/initial',dict(content='先查证据是否充分，再选择适合本岗位的行动。'))
+  payload=dict(revision=1,content='模型失败后按课堂资料自行补充核查，保留事实与未知。',reason='未取得小智建议，依据本课材料自我检查后修订。')
+  self.assertEqual(d.put(base+'/learning/final',json=payload).json()['code'],'ADVICE_REQUIRED')
+  llm=FakeLLM();llm.complete=lambda prompt:'不是JSON'
+  with patch('app.agents.base.LLMService',return_value=llm):
+   response=d.post(base+'/learning/advice',json=dict(revision=1))
+  self.assertEqual(response.status_code,503);self.assertEqual(response.json()['code'],'MODEL_UNAVAILABLE')
+  record=self.call(d,'GET',base+'/learning')[0]
+  self.assertEqual(record['revision'],1);self.assertTrue(record['advice_unavailable']);self.assertFalse(record['advice'])
+  saved=self.call(d,'PUT',base+'/learning/final',payload)
+  self.assertIn('未取得小智建议',saved['history'][-1]['note'])
+
+ def test_draft_class_hides_briefs_from_students(self):
+  # T03
+  t,s,students=self.classroom();base=self.base
+  self.assertEqual(self.call(students['cleaning'],'GET',base)['briefs'],{})
+  self.assertEqual(set(self.call(t,'GET',base)['briefs']),set(SEATS))
+  self.call(t,'POST',base+'/control',dict(action='publish',revision=self.call(t,'GET',base)['revision']))
+  self.assertEqual(set(self.call(students['cleaning'],'GET',base)['briefs']),set(SEATS))
+
+ def test_new_class_reuses_own_students_only(self):
+  # T04
+  t,s,students=self.classroom()
+  new=self.call(t,'POST','/api/teaching',dict(title='第二次课',scenario='power'));base='/api/teaching/'+new['id']
+  rev=self.call(t,'GET',base)['revision']
+  self.assertEqual(t.post(base+'/students',json=dict(username='brand_new',seat='dispatch',student_name='新生',revision=rev)).json()['code'],'PASSWORD_REQUIRED')
+  self.assertEqual(t.post(base+'/students',json=dict(username='admin',seat='dispatch',student_name='冒用',revision=rev)).status_code,409)
+  rev=self.call(t,'GET',base)['revision']
+  r=self.call(t,'POST',base+'/students',dict(username='s_dispatch',seat='security',student_name='学生1',revision=rev))
+  self.assertTrue(r['reused'])
+  self.assertEqual(self.call(students['dispatch'],'GET',base)['roster'][0]['seat'],'security')
+  rev=self.call(t,'GET',base)['revision']
+  self.assertEqual(t.post(base+'/students',json=dict(username='s_dispatch',seat='cleaning',student_name='学生1',revision=rev)).status_code,409)
+  admin=self.clients['admin'];self.call(admin,'POST','/api/teaching/teachers',dict(username='teacher2',password=wb.PASSWORD))
+  t2=TestClient(app);self.clients['teacher2']=t2;self.call(t2,'POST','/api/auth/login',dict(username='teacher2',password=wb.PASSWORD))
+  other=self.call(t2,'POST','/api/teaching',dict(title='别人的课',scenario='rain'))
+  self.assertEqual(t2.post('/api/teaching/'+other['id']+'/students',json=dict(username='s_dispatch',seat='dispatch',student_name='学生1',revision=1)).status_code,409)

@@ -11,6 +11,7 @@ from app.core.database import Base, get_db
 from app.main import app
 from app.core.auth import legacy_access, current_user
 from app.models.user import User
+from app.models.audit_log import AuditLog
 from app.models.activity import Activity, Role
 from app.models.event import Event
 from app.models.knowledge import KnowledgeDocument
@@ -88,6 +89,7 @@ class WorkflowPersistenceTests(unittest.TestCase):
         self.db.add(Plan(id="P", event_id="E", current_version_id="V", status="confirmed"))
         self.db.flush()
         self.db.add(PlanVersion(id="V", plan_id="P", version_number=1, source_type="manual_edit"))
+        self.db.add(AuditLog(user_id="TEST-AUTHOR",action="tasks.create",object_type="plans",object_id="P",after_json={"plan_version_id":"V","task_ids":["T"]}))
         self.db.add(Task(id="T", plan_id="P", plan_version_id="V", task_code="T1", task_name="分流",
             role_id="R", phase_code="P1", action_text="现场分流", completion_criteria="通道畅通", status=status))
         self.db.commit()
