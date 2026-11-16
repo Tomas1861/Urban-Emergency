@@ -8,6 +8,7 @@ import { getEvent } from "../api/events";
 import { listRoles } from "../api/roles";
 import StatusChip from "../components/StatusChip.vue";
 import EventStepper from "../components/EventStepper.vue";
+import GroundingPanel from "../components/GroundingPanel.vue";
 
 const props = defineProps({ id: { type: String, required: true } });
 const router = useRouter();
@@ -54,8 +55,14 @@ const grouped = computed(() => {
 async function doGenerate() {
   generating.value = true;
   try {
-    await generateTasks(plan.value.id, {});
-    ElMessage.success("岗位任务清单已生成");
+    const result = await generateTasks(plan.value.id, {});
+    if (result?.unmatched_role_tasks?.length) {
+      ElMessage.warning(`任务 ${result.unmatched_role_tasks.join("、")} 的岗位不在岗位目录中，请先编辑改派，否则无法提交审核确认`);
+    } else if (result?.warnings?.length) {
+      ElMessage.warning(`岗位任务清单已生成，其中 ${result.warnings.length} 项任务仍包含模糊表达，建议逐项检查后再确认`);
+    } else {
+      ElMessage.success("岗位任务清单已生成");
+    }
     await load();
   } catch (e) {
     if (e.code === "MODEL_CALL_FAILED") ElMessage.warning('本次模型生成失败，请检查服务后重试。');
@@ -145,6 +152,7 @@ onMounted(load);
     </div>
 
     <template v-else>
+      <GroundingPanel :event-id="id" kind="task_generation" :stamp="JSON.stringify(tasks)" />
       <div class="page-header">
         <el-radio-group v-model="groupBy" size="small">
           <el-radio-button value="role">按岗位</el-radio-button>
@@ -154,6 +162,7 @@ onMounted(load);
         <div>
           <el-button size="small" @click="openCreate">+ 新增任务</el-button>
           <el-button size="small" type="primary" :loading="confirming" :disabled="plan.status!=='confirmed'" @click="doConfirm">确认清单，进入岗位分派</el-button>
+          <span class="sub">该清单须由另一位独立审核人员确认；小智已把待确认事项放入其工作台</span>
         </div>
       </div>
 

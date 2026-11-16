@@ -2,7 +2,8 @@
 import {ref,computed,watch,nextTick} from 'vue'
 import http from '../api/client.js'
 import {auth} from '../workbench/auth.js'
-const props=defineProps({activityId:String,refreshKey:String})
+const props=defineProps({activityId:String,refreshKey:String,hideEntry:Boolean})
+const emit=defineEmits(['updated'])
 const opened=ref(false),data=ref(null),error=ref(''),busy=ref(false),section=ref('contract'),selected=ref(null)
 const form=ref({batch:'试验01',case_id:'C01',arm:'manual',minutes:null,timing_note:'',output:'',run_id:null})
 const rating=ref({covered:[],checked_claims:1,supported_claims:0,critical_errors:0,actionable:3,evidence:''})
@@ -24,10 +25,17 @@ function evaluate(row){selected.value=row;rating.value={covered:[],checked_claim
 function saveRating(){act(async()=>{await http.post(`${path.value}/submissions/${selected.value.id}/review`,rating.value);selected.value=null})}
 function download(){const blob=new Blob([JSON.stringify(data.value,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='风险Agent验证记录.json';a.click();URL.revokeObjectURL(url)}
 const labels={manual:'人工独立',chat:'普通大模型',agent:'复兴小智'}
+function open(target='contract',context={}){
+  section.value=['contract','runs','cases','ratings'].includes(target)?target:'contract'
+  if(context.case_id)form.value.case_id=context.case_id
+  if(context.batch)form.value.batch=context.batch
+  opened.value=true
+}
+defineExpose({open})
 </script>
 <template>
-<div class="risk-validation-entry risk-no-print"><button class="btn" @click="opened=true">风险 Agent · 验证与评价</button><small>查看依据、执行记录与人工对照结果</small></div>
-<el-drawer class="risk-validation-drawer" v-model="opened" title="风险 Agent · 可验证闭环" size="min(100%, 960px)" append-to-body>
+<div v-if="!hideEntry" class="risk-validation-entry risk-no-print"><button class="btn" @click="open()">风险 Agent · 验证与评价</button><small>查看依据、执行记录与人工对照结果</small></div>
+<el-drawer class="risk-validation-drawer" v-model="opened" title="风险 Agent · 可验证闭环" size="min(100%, 960px)" append-to-body @closed="emit('updated')">
 <div class="validation-panel">
 <p v-if="error" role="alert">{{error}}</p>
 <div class="validation-actions"><button :disabled="busy" @click="load">刷新</button><button :disabled="!data" @click="download">导出证据包</button></div>
@@ -41,7 +49,7 @@ const labels={manual:'人工独立',chat:'普通大模型',agent:'复兴小智'}
 </template></div></el-drawer>
 </template>
 <style scoped>
-.risk-validation-entry{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}.risk-validation-entry small{color:#648080}.validation-panel{color:#203e49;font-size:14px}.validation-panel nav,.validation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.validation-panel button{border:1px solid #c9dcda;border-radius:8px;padding:8px 12px;background:#f3f8f7;color:#244e53;cursor:pointer}.validation-panel button.active{background:#174a51;color:white}.validation-panel button:disabled{opacity:.5;cursor:wait}.validation-panel details,.validation-panel article{padding:12px;border:1px solid #dae6e4;border-radius:10px;margin:12px 0}.validation-panel summary{cursor:pointer}.validation-note{background:#edf5f3;padding:12px;border-radius:8px}.validation-panel label{display:block;margin:12px 0}.validation-panel input:not([type=checkbox]),.validation-panel select,.validation-panel textarea{display:block;width:100%;box-sizing:border-box;padding:9px;margin-top:6px;border:1px solid #c3d5d2;border-radius:6px;color:#203e49;background:white}.validation-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}.validation-panel p{overflow-wrap:anywhere;line-height:1.65}.validation-panel fieldset{border:1px solid #b6cfca;border-radius:10px}
+.risk-validation-entry{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}.risk-validation-entry small{color:#648080}.validation-panel{color:#203e49;font-size:14px}.validation-panel nav,.validation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.validation-panel button{border:1px solid #c9dcda;border-radius:8px;padding:8px 12px;background:#f3f8f7;color:#244e53;cursor:pointer}.validation-panel button.active{background:#248e7e;border-color:#248e7e;color:white}.validation-panel button:disabled{opacity:.5;cursor:wait}.validation-panel details,.validation-panel article{padding:12px;border:1px solid #dae6e4;border-radius:10px;margin:12px 0}.validation-panel summary{cursor:pointer}.validation-note{background:#edf5f3;padding:12px;border-radius:8px}.validation-panel label{display:block;margin:12px 0}.validation-panel input:not([type=checkbox]),.validation-panel select,.validation-panel textarea{display:block;width:100%;box-sizing:border-box;padding:9px;margin-top:6px;border:1px solid #c3d5d2;border-radius:6px;color:#203e49;background:white}.validation-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}.validation-panel p{overflow-wrap:anywhere;line-height:1.65}.validation-panel fieldset{border:1px solid #b6cfca;border-radius:10px}
 </style>
 
 <style>

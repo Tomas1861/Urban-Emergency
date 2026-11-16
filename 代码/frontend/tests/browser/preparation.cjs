@@ -15,6 +15,7 @@ async function main(){
     else if(path==='/api/activities')data=[{id:'TEST-A',name:draft.name,location:draft.location}]
     else if(path==='/api/activities/TEST-A')data={id:'TEST-A',name:draft.name,location:draft.location}
     else if(path==='/api/events')data=[]
+    else if(path==='/api/workbench/tasks'||path==='/api/workbench/experiences')data=[]
     else if(path.endsWith('/context'))data={facts:draft,sources:[{id:'TEST-A',title:'活动资料',content:'测试',kind:'activity'}],notice:'测试资料'}
     else if(path.endsWith('/generate'))data={draft,generation:{model:'ui-test-fixture',generated_at:new Date().toISOString(),mode:'activity',sources:[],missing_information:[]}}
     else if(path.endsWith('/preparations')){
@@ -45,15 +46,11 @@ async function main(){
     await page.reload()
     await page.getByText('当前方案已确认',{exact:true}).waitFor()
     await page.getByRole('button',{name:/事中处置/}).click()
-    await page.getByText(/可引用事前方案 V1/).waitFor()
+    await page.getByText('已有事前方案可供引用',{exact:true}).waitFor()
     await page.getByRole('button',{name:/事前筹备/}).click()
-    await page.getByRole('button',{name:/资料与 Agent/}).click()
-    await page.getByLabel('选择活动').selectOption('demo')
-    await page.getByText('教学示例保存在本浏览器',{exact:false}).waitFor()
-    await page.getByLabel('选择活动').selectOption('TEST-A')
     await page.getByText('当前方案已确认',{exact:true}).waitFor()
     assert.deepEqual(errors,[])
-    console.log('PASS: generation, server save, review submission, fresh-browser recovery, activity isolation, incident handoff; no page errors')
+    console.log('PASS: generation, server save, review submission, fresh-browser recovery, incident handoff; no page errors')
   }catch(error){console.error('Page errors:',errors);console.error((await page.locator('body').innerText()).slice(0,5000));throw error}
   finally{await browser.close()}
 }

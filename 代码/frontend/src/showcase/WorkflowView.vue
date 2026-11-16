@@ -1,23 +1,56 @@
 <script setup>
-import {ref,computed} from 'vue'
-import {useRouter} from 'vue-router'
+import {computed, ref} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import Icon from './Icon.vue'
-import {defaultWorkflow,libraryTypes} from './data.js'
-import {state,notify,download} from './store.js'
-import {validateWorkflow} from './engine.js'
-const router=useRouter(),selected=ref('understand'),dragged=ref(null),testResult=ref(null)
-const node=computed(()=>state.workflow.find(n=>n.id===selected.value))
-function move(index,delta){const target=index+delta;if(target<0||target>=state.workflow.length)return;const list=[...state.workflow];[list[index],list[target]]=[list[target],list[index]];state.workflow=list;testResult.value=null}
-function drop(index){if(dragged.value===null)return;const list=[...state.workflow];const [item]=list.splice(dragged.value,1);list.splice(index,0,item);state.workflow=list;dragged.value=null;testResult.value=null}
-function test(){try{validateWorkflow(state.workflow);if(!state.knowledgeTypes.length)throw new Error('至少启用一类知识库。');testResult.value={ok:true,text:'顺序、必需节点与知识范围校验通过。可进入一次完整决策实验。'};notify('工作流校验通过。')}catch(e){testResult.value={ok:false,text:e.message};notify(e.message,'error')}}
-function reset(){state.workflow=JSON.parse(JSON.stringify(defaultWorkflow));state.knowledgeTypes=['scenario','plan','case','sop'];selected.value='understand';testResult.value=null;notify('已恢复默认工作流，历史方案快照保持不变。')}
-function exportWorkflow(){download('复兴岛-Agent工作流.json',JSON.stringify({version:1,workflow:state.workflow,knowledgeTypes:state.knowledgeTypes},null,2),'application/json')}
+import XiaozhiMark from '../components/XiaozhiMark.vue'
+import LegacyWorkflowEditor from './LegacyWorkflowEditor.vue'
+import AgentEvidencePanel from './AgentEvidencePanel.vue'
+import {labCapabilities, evidenceExamples} from './agentLab.js'
+const route=useRoute(), router=useRouter()
+const tab=computed(()=>route.query.view==='template'?'template':['compare','evidence'].includes(route.query.view)?'compare':'guide')
+const selected=ref('plan'), example=ref('missing')
+const capability=computed(()=>labCapabilities.find(n=>n.id===selected.value))
+const sample=computed(()=>evidenceExamples[example.value])
+function changeTab(view){router.replace({query:{...route.query,view}})}
+function destination(path,phase){
+  const activity=typeof route.query.activity==='string'&&route.query.activity!=='demo'?route.query.activity:undefined
+  return {path,query:{...(activity?{activity}:{}),...(phase?{phase}:{}),...(path==='/showcase/decision'&&!activity?{activity:'demo'}:{})}}
+}
+const relationships=[
+  {title:'应急决策中心',text:'分析问题，编制与审核方案',icon:'MagicStick',path:'/showcase/decision',phase:'preparation'},
+  {title:'岗位协同工作台',text:'按责任执行，反馈与独立验收',icon:'User',path:'/workbench/dispatch'},
+  {title:'教学实践与推演',text:'训练岗位判断，教师据实评价',icon:'School',path:'/showcase/activities',teaching:true},
+]
 </script>
 <template>
-<div class="note-strip">进阶教学 · 本实验室配置用于旧版决策模板实验，不改变岗位实践规则或真实业务 Agent。当前不执行自定义提示词，也未接入模型对照评测。</div>
-<div class="panel" style="padding:24px;margin:20px 0"><h2>先体验岗位协同，再研究小智如何辅助</h2><p>基础实践：学生领岗 → 接收事件 → 策略与行动 → 教师评价 → 第二轮改进。实验室用于进一步研究知识范围、流程顺序和人工审核的作用。</p><button class="btn primary" @click="router.push('/showcase/simulation')">进入岗位实践</button> <button class="btn" @click="router.push('/showcase/reports')">查看学习评价</button></div>
-<div class="sc-page-heading"><div><div class="eyebrow">AGENT EXPERIMENT LAB</div><h1>设计你的决策协作方式。</h1><p>编排角色、配置知识范围，在相同业务规则下比较不同工作流</p></div><div class="button-group"><button class="btn" @click="exportWorkflow"><Icon name="Download" :size="16"/>导出配置</button><button class="btn primary" @click="test"><Icon name="VideoPlay" :size="17"/>校验工作流</button></div></div>
-<div class="lab-summary"><div><span class="tag purple">实验 01</span><h3>大型活动应急预案生成</h3><p>6个协作节点 · 共享业务本体 · 人工审核为必需节点</p></div><div class="lab-goal"><Icon name="Aim" :size="22"/><span>实验目标<b>依据完整、任务明确、授权可追溯</b></span></div></div>
-<div class="workflow-layout"><section class="panel workflow-canvas"><div class="panel-heading"><h2>Agent 工作流</h2><button class="text-btn" @click="reset"><Icon name="Refresh" :size="15"/>恢复默认</button></div><div class="workflow-instructions"><Icon name="Rank" :size="15"/>拖动节点调整顺序，也可使用上下箭头；点击配置角色</div><div class="workflow-start"><span></span>事件输入 / 状态变化</div><div class="workflow-nodes"><div v-for="(n,i) in state.workflow" :key="n.id" class="workflow-node" :class="{selected:selected===n.id,disabled:!n.enabled}" draggable="true" @dragstart="dragged=i" @dragover.prevent @drop.prevent="drop(i)" @click="selected=n.id" @keydown.enter="selected=n.id" tabindex="0" role="button" :aria-label="`配置${n.title}`"><span class="node-order">0{{i+1}}</span><span class="node-icon" :class="n.color"><Icon :name="n.icon" :size="22"/></span><div class="node-text"><b>{{n.title}}</b><small>{{n.tools.join(' · ')}}</small></div><span class="node-status" :class="{off:!n.enabled}">{{n.enabled?'已启用':'停用'}}</span><div class="node-move"><button :disabled="i===0" @click.stop="move(i,-1)" :aria-label="`上移${n.title}`"><Icon name="ArrowUp" :size="12"/></button><button :disabled="i===state.workflow.length-1" @click.stop="move(i,1)" :aria-label="`下移${n.title}`"><Icon name="ArrowDown" :size="12"/></button></div></div></div><div class="workflow-end"><Icon name="DocumentChecked" :size="16"/>预案 · 岗位清单 · 实验报告</div><div v-if="testResult" class="workflow-result" :class="testResult.ok?'success':'error'"><Icon :name="testResult.ok?'CircleCheck':'Warning'" :size="20"/><span>{{testResult.text}}</span><button v-if="testResult.ok" class="text-btn" @click="router.push('/showcase/decision')">开始实验 →</button></div></section>
-<aside class="panel workflow-config"><div class="panel-heading"><h2>节点配置</h2><span class="tag" :class="node.color">{{node.id==='human'?'人工决策':'工具与角色'}}</span></div><div class="form-body"><label class="field-label">角色名称</label><input class="input" v-model="node.title" aria-label="角色名称"/><div class="toggle-row"><span>启用节点<small>{{node.id==='human'?'人工审核不能关闭':'参与下一次方案编排'}}</small></span><button role="switch" :aria-checked="node.enabled" :disabled="node.id==='human'" @click="node.enabled=!node.enabled;testResult=null" :class="['switch',{on:node.enabled}]" aria-label="启用当前节点"><span></span></button></div><label class="field-label" for="role-prompt">角色目标与提示词</label><textarea id="role-prompt" v-model="node.prompt" class="prompt-textarea"/><p class="field-hint">提示词保存为实验配置；本展示版按教学模板运行，不执行任意提示词。</p><label class="field-label">可用工具</label><div class="object-tags"><span v-for="tool in node.tools" :key="tool">{{tool}}</span></div><label class="field-label">共享知识库范围</label><label v-for="t in libraryTypes" :key="t.id" class="knowledge-toggle"><input type="checkbox" :value="t.id" v-model="state.knowledgeTypes"/><Icon :name="t.icon" :size="17"/><span>{{t.label}}</span><small>6项示例</small></label><div class="context-rule"><Icon name="Lock" :size="17"/><span>工作流可变，业务权限不变。调整配置用于下一次生成，已保存方案保留原工作流快照。</span></div><button class="btn primary full" @click="notify('工作流配置已保存在本浏览器，将用于下一次生成。')"><Icon name="Check" :size="16"/>保存实验配置</button></div></aside></div>
+<div class="agent-lab">
+  <header class="al-hero">
+    <div class="al-hero-copy"><div class="eyebrow">FUXING XIAOZHI · AGENT LAB</div><h1>小智协同实验室<span>让智能协作，看得见、可验证。</span></h1><p>从一份现场材料，到有依据的方案，再到岗位行动与经验复用。<br/>在这里看清小智做什么、依据从哪来、谁来作最后判断。</p><div class="al-hero-tags"><span>同一业务对象</span><span>可追溯依据</span><span>按职责接力</span></div></div>
+    <div class="al-emblem" aria-hidden="true"><div class="al-orbit"></div><XiaozhiMark :size="88"/><span>复兴小智</span><small>辅助有据 · 行动有责</small></div>
+  </header>
+  <nav class="al-tabs" aria-label="实验室内容"><button v-for="[id,label,icon] in [['guide','协同机制','Connection'],['template','模板配置与优化','SetUp'],['compare','辅助效果对照','DocumentChecked']]" :key="id" :class="{active:tab===id}" :aria-current="tab===id?'page':undefined" @click="changeTab(id)"><Icon :name="icon" :size="17"/>{{label}}</button></nav>
+  <template v-if="tab==='guide'">
+    <section class="al-relationship" aria-label="与其他模块的关系">
+      <div class="al-purpose"><small>本实验室的定位</small><b>解释机制 · 检查依据 · 对照评价</b><p>与业务流程共用成果和记录，实际办理仍回到对应工作台。</p></div>
+      <router-link v-for="item in relationships" :key="item.title" :to="item.teaching?{path:item.path,query:{view:'teaching'}}:destination(item.path,item.phase)"><Icon :name="item.icon" :size="20"/><b>{{item.title}}</b><span>{{item.text}}</span><Icon name="ArrowRight" :size="13"/></router-link>
+    </section>
+    <section class="panel al-mechanism">
+      <div class="panel-heading"><div><h2>一条协作链，各自承担什么</h2><p>点击环节，查看输入、输出与人工交接。</p></div><span class="tag teal">能力说明</span></div>
+      <div class="al-steps" aria-label="协作环节"><button v-for="(item,i) in labCapabilities" :key="item.id" :class="{active:selected===item.id}" :aria-pressed="selected===item.id" @click="selected=item.id"><small>0{{i+1}}</small><Icon :name="item.icon" :size="24"/><b>{{item.title}}</b><span>{{item.mode.split(' + ')[0]}}</span></button></div>
+      <div class="al-capability" :key="capability.id">
+        <div class="al-capability-title"><div><span class="al-kicker">{{capability.mode}}</span><h3>{{capability.actor}}</h3><p>{{capability.intro}}</p></div><router-link class="btn" :to="destination(capability.path,capability.phase)">{{capability.destination}}<Icon name="TopRight" :size="15"/></router-link></div>
+        <div class="al-io"><article><small>INPUT / 输入</small><ul><li v-for="item in capability.input" :key="item">{{item}}</li></ul></article><div class="al-transform"><XiaozhiMark :size="44"/><Icon name="Right" :size="20"/></div><article><small>OUTPUT / 输出</small><ul><li v-for="item in capability.output" :key="item">{{item}}</li></ul></article><article class="al-human"><small>HUMAN / 人工交接</small><p>{{capability.handoff}}</p></article></div>
+        <div class="al-example"><span>合成示例</span><p>{{capability.example}}</p></div><p class="al-boundary"><Icon name="InfoFilled" :size="15"/>{{capability.boundary}}</p>
+      </div>
+    </section>
+    <div class="al-lower">
+      <section class="panel al-experiment"><div class="panel-heading"><div><h2>证据变了，交接如何改变</h2><p>教学机制示例 · 固定文案，不调用模型或写入业务记录</p></div></div><div class="al-example-switch"><button v-for="(item,id) in evidenceExamples" :key="id" :class="{active:example===id}" :aria-pressed="example===id" @click="example=id">{{item.label}}</button></div><div class="al-example-result" aria-live="polite"><span class="tag orange">{{sample.status}}</span><dl><dt>现场材料</dt><dd>{{sample.source}}</dd><dt>小智整理</dt><dd>{{sample.output}}</dd><dt>人来接手</dt><dd>{{sample.human}}</dd></dl></div></section>
+      <section class="al-proof-callout"><span class="al-kicker">从展示走向验证</span><h2>用实际成果，检验辅助效果。</h2><p>以风险预案 Agent 为首个验证对象，查看资料快照、模型初稿、检查结果与独立评价。</p><div><span>同一材料</span><Icon name="Right" :size="14"/><span>人工 / 普通模型 / 小智</span></div><p class="al-small">完整配对并经人工评价后，再讨论质量与用时。已有记录按所选活动读取。</p><button class="btn primary" @click="changeTab('compare')">开展辅助效果对照<Icon name="ArrowRight" :size="16"/></button></section>
+    </div>
+    <section class="al-foundation" aria-label="共同底座"><Icon name="Connection" :size="22"/><div><b>Ontology：同一套对象与关系，贯通决策和行动。</b><p>活动 → 事件 → 方案版本 → 岗位任务 → 执行证据 → 候选经验。责任、状态与来源沿同一业务链关联，避免一份报告与现场行动各自为政。</p></div><router-link :to="destination('/showcase/ontology')">查看业务本体 →</router-link></section>
+  </template>
+  <LegacyWorkflowEditor v-else-if="tab==='template'"/>
+  <AgentEvidencePanel v-else/>
+</div>
 </template>
+<style scoped src="./agent-lab.css"></style>

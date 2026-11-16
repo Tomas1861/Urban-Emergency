@@ -10,4 +10,4 @@ export const confirmReport = (id, confirmedBy) =>
 export const saveAsCase = (id) => http.post(`/api/reports/${id}/save-as-case`);
 
 export const exportReportUrl = (id) =>
-  `${import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000"}/api/reports/${id}/export`;
+  `${(import.meta.env.VITE_API_BASE || "").replace(/\/$/, "")}/api/reports/${id}/export`;

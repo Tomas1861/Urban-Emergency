@@ -7,6 +7,7 @@ import {useRoute,useRouter} from 'vue-router'
 import http from '../api/client.js'
 import {auth} from '../workbench/auth.js'
 import Icon from './Icon.vue'
+import {uuid} from '../uuid.js'
 import DecisionDocument from './DecisionDocument.vue'
 import {state,notify,download} from './store.js'
 import {newRiskDraft,buildRiskReport,riskGaps} from './riskReport.js'
@@ -144,7 +145,7 @@ function load(version,force=false){
 }
 function exportReport(){const number=selected.value?.number;download(`${draft.name||'活动'}-${output.value==='plan'?'活动应急预案':'风险评估报告'}${number?'-V'+number:'-草稿'}.md`,`${currentBody.value}\n\n---\n方案版本：${number&&!unsaved.value?'V'+number:'工作草稿'}；审核记录：${approved.value?workspace.approval.name+(realActivity.value?'已确认（服务器记录）':'已确认（本地记录）'):'待审核'}。`)}
 function printReport(){window.print()}
-function addRisk(){draft.risks.push({id:crypto.randomUUID(),name:'新增风险',area:'',cause:'',prevention:'',response:'',owner:'',level:'待评估',residual:'待复核',deadline:'活动开始前',evidence:''})}
+function addRisk(){draft.risks.push({id:uuid(),name:'新增风险',area:'',cause:'',prevention:'',response:'',owner:'',level:'待评估',residual:'待复核',deadline:'活动开始前',evidence:''})}
 const activityFields=[['name','活动名称 *','text'],['recipient','报送单位 *','text'],['organizer','主办／承办单位','text'],['location','活动地点','text'],['start','开始时间','datetime-local'],['end','结束时间','datetime-local'],['audience','预计观众人数','number'],['commander','现场负责人','text'],['contact','负责人联系方式','text'],['compiler','编制人','text'],['reviewer','拟审核人','text']]
 </script>
 

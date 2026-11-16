@@ -7,6 +7,7 @@ import { generatePlan } from "../api/events";
 import { findPlanByEvent, listPlanVersions, saveManualPlanVersion, regeneratePlanSection, exportPlanUrl } from "../api/plans";
 import StatusChip from "../components/StatusChip.vue";
 import EventStepper from "../components/EventStepper.vue";
+import GroundingPanel from "../components/GroundingPanel.vue";
 
 const props = defineProps({ id: { type: String, required: true } });
 const router = useRouter();
@@ -111,6 +112,7 @@ onMounted(load);
     </div>
     <StatusChip v-if="plan" :status="plan.status" />
   </div>
+  <GroundingPanel v-if="currentContent" :event-id="id" kind="plan_generation" :stamp="plan?.current_version_id" />
 
   <div v-if="!currentContent" class="card">
     <div class="card-title">尚未生成预案</div>

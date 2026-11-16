@@ -1,13 +1,18 @@
 <script setup>
-import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
+const router = useRouter();
 const crumb = computed(() => route.meta?.title || "");
+// 路由还没解析完时 route.meta 是空的，会先闪出下面这套旧布局；等路由就绪再决定用哪套布局。
+const ready = ref(false);
+router.isReady().then(() => { ready.value = true; });
 </script>
 
 <template>
-  <router-view v-if="route.meta.showcase || route.meta.workspace" />
+  <div v-if="!ready" class="boot" aria-hidden="true"></div>
+  <router-view v-else-if="route.meta.showcase || route.meta.workspace" />
   <div v-else class="app-shell">
     <aside class="app-sidebar">
       <div class="brand">
@@ -39,3 +44,7 @@ const crumb = computed(() => route.meta?.title || "");
     </div>
   </div>
 </template>
+
+<style>
+.boot{position:fixed;inset:0;background:#f5f7f9}
+</style>

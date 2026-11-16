@@ -2,6 +2,7 @@
 import {logoutSession} from "./auth.js"
 import TeachingLearningPanel from "./TeachingLearningPanel.vue"
 import XiaozhiMark from '../components/XiaozhiMark.vue'
+import Icon from '../showcase/Icon.vue'
 import ActivityQuality from './ActivityQuality.vue'
 import RiskValidationPanel from '../showcase/RiskValidationPanel.vue'
 import AssistantPanel from './AssistantPanel.vue'
@@ -21,11 +22,11 @@ const ds=computed(()=>new Set(activity.value?.duties||[]))
 const isAdmin=computed(()=>auth.user?.admin)
 const section=computed(()=>route.params.section||defaultSection(auth.user))
 const nav=computed(()=>[
-  {id:'tasks',label:'我的当班',icon:'✓',show:ds.value.has('executor')},
-  {id:'dispatch',label:'协同调度',icon:'⇄',show:ds.value.has('coordinator')},
-  {id:'reviews',label:'审核台',icon:'◎',show:ds.value.has('reviewer')},
-  {id:'experience',label:'应急经验库',icon:'▤',show:!!activity.value},
-  {id:'accounts',label:'人员与职责',icon:'♙',show:isAdmin.value},
+  {id:'tasks',label:'我的当班',icon:'Finished',show:ds.value.has('executor')},
+  {id:'dispatch',label:'协同调度',icon:'Switch',show:ds.value.has('coordinator')},
+  {id:'reviews',label:'审核台',icon:'DocumentChecked',show:ds.value.has('reviewer')},
+  {id:'experience',label:'应急经验库',icon:'Collection',show:!!activity.value},
+  {id:'accounts',label:'人员与职责',icon:'User',show:isAdmin.value},
 ].filter(n=>n.show))
 const dutyGuides={executor:'接收本人任务 → 按 SOP 执行 → 拍照与记录 → 上报异常或提交验收；验收后由小智自动提炼经验。',coordinator:'核对活动资料 → 小智辅助编制并人工改写 → 提交独立审核 → 分派岗位任务 → 处理异常与跟踪验收。',reviewer:'核对方案及风险措施 → 批准或退回 → 查验任务照片和执行结果 → 验收或要求补做。',knowledge:'核查来源任务与证据 → 修改并审核小智生成的候选经验 → 确定适用范围并发布 → 必要时撤回。'}
 const title=computed(()=>nav.value.find(n=>n.id===section.value)?.label||'我的工作台')
@@ -88,7 +89,7 @@ onUnmounted(()=>{clearInterval(classroomTimer);sequence++})
 </script>
 <template>
 <div v-if="auth.user" class="fx fx-shell">
-  <aside class="fx-sidebar"><router-link to="/workbench" class="fx-wordmark"><XiaozhiMark :size="40"/><b>复兴小智<small>复兴岛应急管理协同平台</small></b></router-link><div class="fx-side-label">岗位协同工作台</div><router-link v-if="isAdmin||['teacher','student'].includes(auth.user.role)" :to="{path:'/teaching',query:{class:activity?.class_id}}" class="fx-button">教学活动与个人评价 →</router-link><nav><router-link v-for="item in nav" :key="item.id" :to="{path:'/workbench/'+item.id,query:{activity:activityId}}" :class="{active:section===item.id}"><span>{{item.icon}}</span>{{item.label}}</router-link></nav><router-link v-if="isAdmin||ds.has('coordinator')||ds.has('reviewer')" :to="{path:'/showcase/activities',query:{activity:activityId}}" class="fx-button">活动准备中心 →</router-link><router-link v-if="activityId" :to="{path:'/showcase/perception',query:{activity:activityId}}" class="fx-button">多元感知 →</router-link><div class="fx-side-bottom"><span class="fx-online"></span>小智与你，一起守护<br/><small>感知现场 · 协同处置 · 积累经验</small><router-link v-if="isAdmin" to="/showcase/overview">教学与实践中心 →</router-link></div></aside>
+  <aside class="fx-sidebar"><router-link to="/workbench" class="fx-wordmark"><XiaozhiMark :size="40"/><b>复兴小智<small>复兴岛应急管理协同平台</small></b></router-link><div class="fx-side-label">岗位工作台</div><nav><router-link v-for="item in nav" :key="item.id" :to="{path:'/workbench/'+item.id,query:{activity:activityId}}" :class="{active:section===item.id}"><Icon class="fx-ico" :name="item.icon" :size="19"/><span>{{item.label}}</span></router-link></nav><nav class="fx-side-more"><div class="fx-side-label">相关页面</div><router-link v-if="isAdmin||ds.has('coordinator')||ds.has('reviewer')" :to="{path:'/showcase/activities',query:{activity:activityId}}"><Icon class="fx-ico" name="Flag" :size="19"/><span>活动准备中心</span><Icon class="fx-go" name="ArrowRight" :size="12"/></router-link><router-link v-if="activityId" :to="{path:'/showcase/perception',query:{activity:activityId}}"><Icon class="fx-ico" name="View" :size="19"/><span>多元感知</span><Icon class="fx-go" name="ArrowRight" :size="12"/></router-link><router-link v-if="isAdmin||['teacher','student'].includes(auth.user.role)" :to="{path:'/teaching',query:{class:activity?.class_id}}"><Icon class="fx-ico" name="School" :size="19"/><span>教学实践与推演</span><Icon class="fx-go" name="ArrowRight" :size="12"/></router-link><router-link v-if="isAdmin" to="/showcase/overview"><Icon class="fx-ico" name="Odometer" :size="19"/><span>运行总览</span><Icon class="fx-go" name="ArrowRight" :size="12"/></router-link></nav><div class="fx-side-bottom"><span class="fx-online"></span>小智与你，一起守护<br/><small>感知现场 · 协同处置 · 积累经验</small></div></aside>
   <main class="fx-main"><header class="fx-topbar"><label>当前活动<select v-model="activityId" aria-label="当前活动"><option v-if="!auth.user.activities.length" value="">尚未分配活动</option><option v-for="a in auth.user.activities" :value="a.id" :key="a.id">{{a.name}}</option></select></label><div><span>{{auth.user.username}}</span><span class="fx-pill">{{isAdmin?'管理员':activity?.job_titles.join(' / ')||'活动成员'}}</span><button @click="logout">退出</button></div></header>
   <div class="fx-content"><div class="fx-heading"><div><span class="fx-eyebrow">FUXING · MY WORKSPACE</span><h1>{{title}}</h1><p>{{subtitles[section]}}</p></div><button :disabled="loading||busy" @click="reload">刷新待办</button></div>
     <div v-if="error" class="fx-message fx-error" role="alert">{{error}}</div><div v-if="notice" class="fx-message" role="status">{{notice}}</div><p v-if="loading" role="status">正在读取工作台…</p>

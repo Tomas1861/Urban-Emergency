@@ -12,12 +12,12 @@ const route=useRoute(),activities=ref([]),loadError=ref('')
 const activityId=computed(()=>activities.value.some(a=>a.id===route.query.activity)?route.query.activity:'')
 onMounted(async()=>{try{activities.value=await http.get('/api/activities');if(!route.query.activity&&activities.value.length)router.replace({query:{...route.query,activity:activities.value[0].id}})}catch(e){loadError.value=e.message}})
 function selectActivity(e){router.replace({query:{...route.query,activity:e.target.value}})}
-const router=useRouter(), tab=ref('records'), search=ref(''),category=ref('all'),selected=ref(null), fileInput=ref(null)
+const router=useRouter(), tab=ref('public'), search=ref(''),category=ref('all'),selected=ref(null), fileInput=ref(null)
 const all=computed(()=>[...publicSources,...libraryItems,...state.customKnowledge])
 const filtered=computed(()=>all.value.filter(k=>k.type===tab.value&&(category.value==='all'||k.category===category.value)&&(!search.value||`${k.title}${k.summary}${k.source}`.includes(search.value))))
 const categories=computed(()=>[...new Set(all.value.filter(k=>k.type===tab.value).map(k=>k.category))])
 function changeTab(id){tab.value=id;category.value='all';search.value=''}
-function useItem(item){if(item.type==='public')return;selectScenario(item.scenario==='all'?'east':item.scenario);router.push({path:'/showcase/decision',query:{activity:activityId.value||undefined}});notify('已载入场景，可开始事件理解。')}
+function useItem(item){if(item.type==='public')return;const hadRealActivity=!!activityId.value;selectScenario(item.scenario==='all'?'east':item.scenario);router.push({path:'/showcase/decision',query:{activity:'demo'}});notify(hadRealActivity?'已切换到教学演示场景（不会修改当前活动数据）':'已载入场景，可开始事件理解。')}
 async function importFile(e){const file=e.target.files[0];if(!file)return;try{if(file.size>300000)throw new Error('演示资料请控制在300KB以内。');const text=await file.text();if(!text.trim())throw new Error('文件没有文本内容。');state.customKnowledge.push({id:'custom-'+Date.now(),type:tab.value==='public'?'case':tab.value,scenario:'all',title:file.name.replace(/\.[^.]+$/,''),category:'自定义资料',phase:'本地导入',version:'1.0',icon:'Document',color:'blue',source:'本浏览器导入 · 待专业审核',summary:text.slice(0,110),body:[['导入内容',text],['资料说明','本地教学资料，专业适用性需人工审核。']]});notify('已导入当前知识库，仅保存在本浏览器。')}catch(err){notify(err.message,'error')}finally{e.target.value=''}}
 function exportItem(){const k=selected.value;download(k.title+'.md',`# ${k.title}\n\n来源：${k.source}\n版本：${k.version}\n原文：${k.sourceUrl||'无公开链接'}\n\n`+k.body.map(([h,b])=>`## ${h}\n${b}`).join('\n\n'))}
 </script>

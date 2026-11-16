@@ -10,6 +10,7 @@ import { listRoles } from "../api/roles";
 import { ElMessage } from "element-plus";
 import StatusChip from "../components/StatusChip.vue";
 import EventStepper from "../components/EventStepper.vue";
+import GroundingPanel from "../components/GroundingPanel.vue";
 
 const props = defineProps({ id: { type: String, required: true } });
 
@@ -71,6 +72,7 @@ onMounted(load);
     </div>
     <StatusChip v-if="report" :status="report.status" />
   </div>
+  <GroundingPanel v-if="currentContent" :event-id="id" kind="report_generation" :stamp="report?.current_version_id" />
 
   <div v-if="!currentContent" class="card">
     <div class="card-title">尚未生成复盘报告</div>

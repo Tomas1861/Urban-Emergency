@@ -17,3 +17,4 @@ export const generatePlan = (eventId, payload = {}) =>
   http.post(`/api/events/${eventId}/generate-plan`, payload);
 export const generateReport = (eventId, payload = {}) =>
   http.post(`/api/events/${eventId}/generate-report`, payload);
+export const getEventGrounding = (id) => http.get(`/api/events/${id}/grounding`);

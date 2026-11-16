@@ -3,6 +3,7 @@ import LocalDemoDataPanel from '../LocalDemoDataPanel.vue'
 import {computed,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {practice} from './store.js'
+import {uuid} from '../../uuid.js'
 import {validateResearch,comparison,saveConclusion,researchMarkdown} from './research.js'
 import {roles,scenarios,scenarioFor,dimensions,createExercise,currentRound,recordAction,decide,advance,tick,nextRound,evaluate,reviewStudent} from './engine.js'
 import {download,state,archiveCurrentRun} from '../store.js'
@@ -20,7 +21,7 @@ const conclusion=ref({finding:'',evidence:'',explanation:'',limitations:'重复�
 const review=ref({teacher:'',risk:'',strategy:'',reflection:'',reason:''})
 const exercise=computed(()=>groupExercises.value.find(e=>e.id===practice.selectedId)),round=computed(()=>exercise.value&&currentRound(exercise.value)),scenario=computed(()=>exercise.value&&scenarioFor(exercise.value.scenarioId)),stage=computed(()=>scenario.value?.stages[round.value.stage]),task=computed(()=>stage.value?.actions.find(a=>a.role===role.value)),record=computed(()=>round.value?.actions.find(a=>a.actionId===task.value?.id)),reportRound=computed(()=>exercise.value?.rounds[reportIndex.value]||round.value),score=computed(()=>exercise.value&&evaluate(exercise.value,reportRound.value)),currentScore=computed(()=>exercise.value&&evaluate(exercise.value,round.value))
 function act(fn){message.value='';try{fn()}catch(e){message.value=e.message}}
-function create(){act(()=>{if(practice.exercises.length>=100)throw Error('本机演练已达100份，请先导出并清理历史演示组');const research=validateResearch(protocol.value);const sourcePlan=snapshotPlan(availablePlans.value.find(v=>v.id===selectedPlanId.value),scenarioId.value);const e=createExercise({title:title.value,scenarioId:scenarioId.value,roster:roster.value},crypto.randomUUID());e.cohort=state.cohort||'默认演示组';e.research=research;e.rounds[0].sourcePlan=sourcePlan;practice.exercises.unshift(e);practice.selectedId=e.id;creating.value=false})}
+function create(){act(()=>{if(practice.exercises.length>=100)throw Error('本机演练已达100份，请先导出并清理历史演示组');const research=validateResearch(protocol.value);const sourcePlan=snapshotPlan(availablePlans.value.find(v=>v.id===selectedPlanId.value),scenarioId.value);const e=createExercise({title:title.value,scenarioId:scenarioId.value,roster:roster.value},uuid());e.cohort=state.cohort||'默认演示组';e.research=research;e.rounds[0].sourcePlan=sourcePlan;practice.exercises.unshift(e);practice.selectedId=e.id;creating.value=false})}
 function submitAction(){act(()=>{recordAction(exercise.value,role.value,task.value.id,evidence.value);evidence.value=''})}
 function submitDecision(){act(()=>{decide(exercise.value,choice.value,reason.value);reason.value='';choice.value=''})}
 function next(){act(()=>advance(exercise.value))}

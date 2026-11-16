@@ -6,6 +6,7 @@ import { createEvent, getEvent, updateEvent, analyzeEvent, confirmEvent } from "
 import { listRoles } from "../api/roles";
 import StatusChip from "../components/StatusChip.vue";
 import EventStepper from "../components/EventStepper.vue";
+import GroundingPanel from "../components/GroundingPanel.vue";
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -69,6 +70,7 @@ async function submitCreate() {
 
 // ---- 编辑/确认模式 ----
 const editable = ref({
+  occurred_at: null,
   event_type: "",
   risk_level: "",
   affected_areas: [],
@@ -82,6 +84,7 @@ function syncEditable() {
   const sd = event.value?.structured_data;
   if (!sd) return;
   editable.value = {
+    occurred_at: sd.occurred_at || null,
     event_type: sd.event_type,
     risk_level: sd.risk_level,
     affected_areas: [...(sd.affected_areas || [])],
@@ -129,7 +132,7 @@ function removeResource(i) {
 async function saveEdits() {
   saving.value = true;
   try {
-    event.value = await updateEvent(props.id, editable.value);
+    event.value = await updateEvent(props.id, { ...editable.value, occurred_at: editable.value.occurred_at || null });
     syncEditable();
     ElMessage.success("已保存修改");
   } finally {
@@ -138,7 +141,12 @@ async function saveEdits() {
 }
 
 async function doConfirm() {
-  await saveEdits();
+  // 注意：这里不能先调用 saveEdits() 再确认——保存事件字段需要 coordinator 权限，
+  // 确认事件需要 reviewer 权限（legacy_access 对 /confirm 结尾的路径要求 reviewer）。
+  // 两者合并成一次操作时，协同调度和审核人员都无法单独完成："确认事件"按钮会对
+  // 任何真实职责账号 100% 失败（403），只有 admin 能跳过职责校验侥幸成功。
+  // 修改方案与预案审核一致：编制人员先"保存修改"，再由独立审核人员"确认事件"，
+  // 确认本身不再隐式携带未保存的编辑。
   event.value = await confirmEvent(props.id);
   ElMessage.success("事件已确认，可进入下一步：知识检索");
   router.push({ name: "knowledge-selection", params: { id: props.id } });
@@ -215,10 +223,12 @@ watch(() => props.id, load);
       <StatusChip :status="event.status" />
     </div>
 
+    <GroundingPanel :event-id="id" kind="event_analysis" :stamp="event.status" />
     <div class="grid-2">
       <div class="card">
         <div class="card-title">原始信息</div>
-        <div class="kv-row"><span class="k">事件描述</span><span class="v">{{ event.current_impact }}</span></div>
+        <div class="kv-row"><span class="k">事件描述</span><span class="v">{{ event.raw_text || '尚未填写，无法运行分析' }}</span></div>
+        <div v-if="event.current_impact" class="kv-row"><span class="k">AI 理解的影响</span><span class="v">{{ event.current_impact }}</span></div>
         <el-button
           v-if="event.status === 'EVENT_CREATED' || event.status === 'EVENT_ANALYZING'"
           size="small"
@@ -233,6 +243,7 @@ watch(() => props.id, load);
       <div class="card">
         <div class="card-title">AI 提取结果（可人工修改）</div>
         <el-form label-width="90px" size="small">
+          <el-form-item label="发生时间（核实后填写）"><el-input v-model="editable.occurred_at" placeholder="如 2026-10-06T18:30:00+08:00，未知可留空" /></el-form-item>
           <el-form-item label="事件类型"><el-input v-model="editable.event_type" /></el-form-item>
           <el-form-item label="风险等级">
             <el-select v-model="editable.risk_level" style="width:100%">
@@ -267,9 +278,10 @@ watch(() => props.id, load);
       </div>
     </div>
 
-    <div style="display:flex;gap:10px">
+    <div style="display:flex;gap:10px;align-items:center">
       <el-button :loading="saving" @click="saveEdits">保存修改</el-button>
       <el-button type="primary" :disabled="event.status !== 'EVENT_ANALYZING'" @click="doConfirm">确认事件</el-button>
+      <span class="sub">编制人员先保存修改；确认事件须由另一位独立审核人员执行</span>
       <span v-if="event.status === 'EVENT_CONFIRMED' || (event.status && event.status !== 'EVENT_CREATED' && event.status !== 'EVENT_ANALYZING')" class="sub" style="align-self:center">
         事件已确认，可前往下一步「知识检索」
       </span>

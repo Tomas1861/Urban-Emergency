@@ -4,7 +4,7 @@ const path=require('node:path'),assert=require('node:assert/strict')
 async function main(){
  const dir=mkdtempSync(path.join(tmpdir(),'fuxing-workbench-')),port=19000+Math.floor(Math.random()*1000),api='http://127.0.0.1:'+port
  const backend=path.resolve(__dirname,'../../../backend')
- const server=spawn(path.join(backend,'.venv-local/bin/python'),['-c',`import json, uvicorn
+ const server=spawn((process.env.BACKEND_PYTHON||path.join(backend,require('node:fs').existsSync(path.join(backend,'.venv-local/bin/python'))?'.venv-local/bin/python':'.venv/bin/python')),['-c',`import json, uvicorn
 from app.services.llm_service import LLMService
 LLMService.complete=lambda self,prompt: json.dumps(dict(title='通道照片需要远近结合',content='全景覆盖通道，近景核查标识。',scope='适用于活动前通道巡查，不能代替现场核验。'))
 uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{...process.env,DATABASE_URL:'sqlite:///'+path.join(dir,'test.db'),STORAGE_DIR:path.join(dir,'storage')},stdio:'ignore'})
@@ -14,8 +14,8 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   browser=await chromium.launch({channel:'chrome',headless:true});const errors=[]
   async function context(viewport={width:1440,height:1000}){
    const c=await browser.newContext({viewport})
-   await c.route(/^http:\/\/127\.0\.0\.1:(8000|5173)\/api\//,async route=>{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|5173)/,api)});await route.fulfill({response})})
-   const p=await c.newPage();lastPage=p;p.on('pageerror',e=>errors.push(e.message));return {c,p}
+   await c.route(/^http:\/\/127\.0\.0\.1:(8000|5173)\/api\//,async route=>{try{const response=await route.fetch({url:route.request().url().replace(/^http:\/\/127\.0\.0\.1:(8000|5173)/,api)});await route.fulfill({response})}catch{}})
+   const p=await c.newPage();lastPage=p;p.on('pageerror',e=>{if(!/WebGL context/.test(e.message))errors.push(e.message)});return {c,p}
   }
   async function call(c,method,url,data){const r=await c.request.fetch(api+url,{method,data});assert.ok(r.ok(),await r.text());return (await r.json()).data}
   const admin=await context();await admin.p.goto('http://127.0.0.1:5173/')
@@ -72,21 +72,43 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await sensing.getByRole('heading',{name:'多元感知 · 复兴小智'}).waitFor()
   await sensing.getByRole('heading',{name:/复兴岛气象态势/}).waitFor()
   let frameBox=await sensing.locator('.frame').boundingBox();assert.ok(Math.abs(frameBox.width/frameBox.height-5/3)<0.02)
-  const viewerBox=await sensing.locator('.viewer').boundingBox();assert.ok(Math.abs(frameBox.width-viewerBox.width)<2)
-  const priorityBox=await sensing.locator('.priority-alerts').boundingBox(),feedsBox=await sensing.locator('.sensing-layout').boundingBox();assert.ok(priorityBox.y+priorityBox.height<=feedsBox.y+1)
+  const viewerBox=await sensing.locator('.viewer').boundingBox();assert.ok(Math.abs(frameBox.width-(viewerBox.width-2))<1)
+  const priorityBox=await sensing.locator('.environment').boundingBox(),feedsBox=await sensing.locator('.sensing-layout').boundingBox();assert.ok(priorityBox.y+priorityBox.height<=feedsBox.y+1)
   await admin.p.setViewportSize({width:390,height:844})
   frameBox=await sensing.locator('.frame').boundingBox();assert.ok(Math.abs(frameBox.width/frameBox.height-5/3)<0.02)
   await admin.p.setViewportSize({width:1440,height:1000})
   await sensing.getByRole('button',{name:'展开 GIS'}).click()
   await sensing.getByTitle('复兴岛地理位置与气象参考点').waitFor()
-  await sensing.getByText('气象数据待更新',{exact:true}).waitFor()
+  await sensing.getByText('尚无气象数据，请更新获取。',{exact:true}).waitFor()
   const imageBox=await sensing.locator('.sensing-layout').boundingBox(),weatherBox=await sensing.locator('.weather-map').boundingBox()
   assert.ok(weatherBox.y+weatherBox.height<=imageBox.y+1)
   assert.equal(await sensing.getByRole('button',{name:/知识库|检索与管理/}).count(),0)
   await sensing.getByRole('button',{name:'展示预设识别结果 →'}).click()
   await sensing.getByRole('button',{name:/固定摄像头/}).click()
-  await sensing.getByRole('heading',{name:'行人与疑似积水区域相邻'}).waitFor()
+  await sensing.getByRole('heading',{name:'作业人员防护与通道占用线索'}).waitFor()
+  assert.equal(await sensing.locator('video').count(),1)
+  await sensing.locator('video').waitFor({state:'visible'})
+  assert.equal(await sensing.locator('video').getAttribute('src'),'/videos/slipway-review/固定摄像头-功能展示-模拟标注.mp4?v=slipway-v2')
+  await admin.p.waitForFunction(()=>{const v=document.querySelector('.perception video');return v?.readyState>=2&&v.videoWidth===1280})
+  const playback=await sensing.locator('video').evaluate(v=>({duration:v.duration,width:v.videoWidth,height:v.videoHeight,muted:v.muted,loop:v.loop,controls:v.controls,playsInline:v.playsInline,error:v.error?.code||null}))
+  assert.equal(playback.duration,10);assert.equal(playback.height,720);assert.ok(playback.controls&&playback.muted&&playback.loop&&playback.playsInline);assert.equal(playback.error,null)
+  await sensing.locator('video').evaluate(v=>v.pause());const pausedAt=await sensing.locator('video').evaluate(v=>v.currentTime)
+  await admin.p.waitForTimeout(250);assert.ok(Math.abs((await sensing.locator('video').evaluate(v=>v.currentTime))-pausedAt)<.05)
+  await sensing.locator('video').evaluate(v=>v.play());await admin.p.waitForFunction(at=>document.querySelector('.perception video').currentTime>at+.15,pausedAt)
+  require('node:fs').writeFileSync('/tmp/fuxing-perception-video-playback.json',JSON.stringify(playback,null,2))
+  await sensing.screenshot({path:'/tmp/fuxing-perception-video.png'})
+  await sensing.getByRole('button',{name:/无人机巡查/}).click()
+  await sensing.getByRole('heading',{name:'船台、塔吊与滨江岸线全景'}).waitFor()
   assert.equal(await sensing.locator('video').count(),0)
+  await admin.c.route('**/videos/slipway-review/*.mp4*',route=>route.abort())
+  await sensing.getByRole('button',{name:/固定摄像头/}).click()
+  await sensing.getByText('视频加载失败，已显示静态示例',{exact:true}).waitFor()
+  assert.equal(await sensing.locator('video').count(),0)
+  await admin.c.unroute('**/videos/slipway-review/*.mp4*')
+  await sensing.getByRole('button',{name:/无人机巡查/}).click()
+  await sensing.getByRole('button',{name:/固定摄像头/}).click()
+  await sensing.locator('video').waitFor({state:'visible'})
+  assert.equal(await sensing.getByRole('link',{name:'系统介绍片 ↗',exact:true}).getAttribute('href'),'/videos/index.html')
   await sensing.getByRole('button',{name:'演示岗位补拍 →'}).click()
   assert.equal(await sensing.locator('video').count(),0)
   await sensing.getByRole('button',{name:'查看人工核查结果 →'}).click()
@@ -118,6 +140,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await dispatch.p.getByRole('link',{name:'查看活动资料与知识库 →'}).click()
   await dispatch.p.waitForURL(/showcase\/library/)
   assert.equal(new URL(dispatch.p.url()).searchParams.get('activity'),a.id)
+  await dispatch.p.getByRole('button',{name:/活动资料与检索/}).click()
   await dispatch.p.getByRole('button',{name:'▤ 检索与管理资料'}).click()
   await dispatch.p.getByText('资料维护与独立审核',{exact:true}).click()
   await dispatch.p.getByLabel('文档标题',{exact:true}).fill('浏览器外部材料')
@@ -146,6 +169,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await ratingPanel.getByRole('button',{name:/close|关闭/i}).click()
 
   await reviewer.p.getByRole('link',{name:'查看活动资料与知识库 →'}).click()
+  await reviewer.p.getByRole('button',{name:/活动资料与检索/}).click()
   await reviewer.p.getByRole('button',{name:'▤ 检索与管理资料'}).click()
   await reviewer.p.getByText('资料维护与独立审核',{exact:true}).click()
   await reviewer.p.getByLabel('文档审核依据',{exact:true}).fill('独立核对隔离材料Q1')

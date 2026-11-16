@@ -11,4 +11,4 @@ export const confirmPlan = (id, confirmedBy) =>
   http.post(`/api/plans/${id}/confirm`, null, { params: { confirmed_by: confirmedBy } });
 
 export const exportPlanUrl = (id) =>
-  `${import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000"}/api/plans/${id}/export`;
+  `${(import.meta.env.VITE_API_BASE || "").replace(/\/$/, "")}/api/plans/${id}/export`;

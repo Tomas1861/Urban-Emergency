@@ -1,4 +1,5 @@
 import {buildRiskReport} from './riskReport.js'
+import {uuid} from '../uuid.js'
 
 export function buildPreparationPlan(draft,{generation=null}={}){
   // 两份成果从相同结构化方案编制，事实、人员及措施只维护一次。
@@ -22,7 +23,7 @@ export function preparationSignature(workspace){return JSON.stringify([workspace
 export function preparationIsApproved(workspace){return Boolean(workspace.approval&&workspace.approval.signature===preparationSignature(workspace)&&workspace.source===JSON.stringify(workspace.draft))}
 export function savePreparation(workspace){
   if(!workspace.body?.trim()||!workspace.source)throw new Error('请先生成方案成果。')
-  const version={id:crypto.randomUUID(),number:(workspace.versions[0]?.number||0)+1,title:JSON.parse(workspace.source).name,date:new Date().toISOString(),
+  const version={id:uuid(),number:(workspace.versions[0]?.number||0)+1,title:JSON.parse(workspace.source).name,date:new Date().toISOString(),
     body:workspace.body,planBody:workspace.planBody||'',source:workspace.source,workingDraft:workspace.draft,generation:workspace.generation||null,contextKey:workspace.contextKey||'legacy',
     approval:preparationIsApproved(workspace)?workspace.approval:null}
   const snapshot=JSON.parse(JSON.stringify(version))

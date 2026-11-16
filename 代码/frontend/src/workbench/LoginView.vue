@@ -20,17 +20,49 @@ async function submit(){
 }
 </script>
 <template>
-<div class="fx-login fx fx-intelligence-login">
-  <BrainIdentity />
-  <section class="fx-login-panel" aria-label="登录复兴小智"><div class="login-panel-label">ONE PLATFORM · CONNECTED RESPONSIBILITY</div><div class="fx-login-form"><div class="login-card-top"><span class="fx-pill">统一身份 · 按职责协同</span><span class="login-index">01 / ACCESS</span></div><h2>{{setup?'开启复兴小智':'进入智能协同空间'}}</h2><p>{{setup?'首次使用，请创建管理员账号。随后可添加人员并分配活动职责。':'从这里连接你的岗位、任务与团队。'}}</p><form @submit.prevent="submit"><label>账号<input v-model="username" autocomplete="username" required minlength="2" maxlength="64" placeholder="输入账号"/></label><label>密码<input v-model="password" type="password" :autocomplete="setup?'new-password':'current-password'" required minlength="5" maxlength="128" placeholder="输入登录密码"/></label><p v-if="error" class="fx-error" role="alert">{{error}}</p><button v-if="!ready&&error" type="button" @click="checkBackend">重新连接</button><button class="fx-primary" :disabled="busy||!ready">{{busy?'正在验证…':setup?'创建管理员并进入':'登录工作台 →'}}</button></form><div class="login-assurance"><span>◇</span><small>身份有授权 · 行动有依据 · 过程可追溯</small></div></div><div class="login-destinations"><span>岗位协同</span><i></i><span>教学实践</span><i></i><span>学习评价</span></div><p class="login-platform">量子城市 · 复兴岛应急管理协同平台</p></section>
-</div>
+<main class="lg fx">
+  <div class="lg-left"><BrainIdentity /></div>
+  <section class="lg-right" aria-label="登录复兴小智">
+    <div class="lg-wrap">
+      <div class="lg-tag"><span>统一身份 · 按职责协同</span></div>
+      <h2>{{setup?'开启复兴小智':'进入智能协同空间'}}</h2>
+      <p class="lg-sub">{{setup?'首次使用，请创建管理员账号。随后可添加人员并分配活动职责。':'从这里连接你的岗位、任务与团队。'}}</p>
+      <form @submit.prevent="submit">
+        <label>账号<input v-model="username" autocomplete="username" required minlength="2" maxlength="64" placeholder="输入账号"/></label>
+        <label>密码<input v-model="password" type="password" :autocomplete="setup?'new-password':'current-password'" required minlength="5" maxlength="128" placeholder="输入登录密码"/></label>
+        <p v-if="error" class="lg-error" role="alert">{{error}}</p>
+        <button v-if="!ready&&error" type="button" class="lg-ghost" @click="checkBackend">重新连接</button>
+        <button class="lg-primary" :disabled="busy||!ready">{{busy?'正在验证…':setup?'创建管理员并进入':'登录工作台 →'}}</button>
+      </form>
+      <div class="lg-assure"><i></i><small>身份有授权 · 行动有依据 · 过程可追溯</small></div>
+      <div class="lg-dest"><span>岗位协同</span><i></i><span>教学实践</span><i></i><span>学习评价</span></div>
+    </div>
+    <footer>量子城市 · 复兴岛应急管理协同平台</footer>
+  </section>
+</main>
 </template>
 
 <style scoped>
-.fx-intelligence-login{--fx-ink:#e3f0f7;--fx-muted:#8caab9;min-height:100svh;grid-template-columns:minmax(0,1.38fr) minmax(390px,1fr);background:radial-gradient(ellipse at 24% 65%,#0e304a 0,transparent 53%),radial-gradient(ellipse at 86% 22%,#173540 0,transparent 44%),#060f1d;position:relative;isolation:isolate}.fx-intelligence-login:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#9dc9cf26 .6px,transparent .8px);background-size:30px 30px;mask-image:linear-gradient(transparent,#0009,transparent)}
-.fx-intelligence-login .fx-login-panel{background:transparent;position:relative;display:flex;flex-direction:column;justify-content:center;padding:60px clamp(30px,4vw,80px) 60px 20px;min-width:0}.fx-intelligence-login .fx-login-panel:before{content:'';position:absolute;left:-15px;top:18%;bottom:18%;width:1px;background:linear-gradient(transparent,#85c7c929,transparent)}.login-panel-label{font-size:8px;letter-spacing:2.5px;color:#7ea2ad;margin-bottom:22px;text-align:center}.fx-intelligence-login .fx-login-form{max-width:430px;position:relative;padding:38px 34px 28px;border:1px solid #91c6c536;border-radius:20px;background:linear-gradient(135deg,#2548557a,#10223499 70%);box-shadow:0 30px 90px #0004,inset 0 1px 0 #d5ffff16;backdrop-filter:blur(20px)}.fx-login-form:before{content:'';position:absolute;height:1px;top:-1px;left:20%;right:20%;background:linear-gradient(90deg,transparent,#8af6dca0,transparent)}.login-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.fx-intelligence-login .fx-pill{background:#83dfcb0e;color:#a6d9cc;border:1px solid #98d7c726;border-radius:5px;font-size:10px;letter-spacing:.4px;padding:5px 8px}.login-index{font-size:8px;letter-spacing:1.4px;color:#7598a8}.fx-intelligence-login .fx-login-form h2{font-weight:500;font-size:27px;letter-spacing:1px;margin:29px 0 9px;color:#edfaff}.fx-intelligence-login .fx-login-form p{font-size:12px;line-height:1.8;color:#93b1bd}.fx-intelligence-login .fx-login-form form{gap:21px;margin:30px 0 24px}.fx-intelligence-login label{color:#b8ced8;font-size:12px;letter-spacing:.7px;gap:10px}.fx-intelligence-login input:not([type=checkbox]){border:1px solid #91c4cf35;background:#06172773;color:#ecffff;min-height:51px;border-radius:7px;padding:13px 15px;transition:border-color .2s,box-shadow .2s}.fx-intelligence-login input::placeholder{color:#6f909f;font-size:12px}.fx-intelligence-login input:focus{border-color:#8cdcc9;box-shadow:0 0 0 3px #8cdcc912}.fx-intelligence-login input:-webkit-autofill{-webkit-text-fill-color:#eafff7;box-shadow:0 0 0 1000px #122d3e inset}.fx-intelligence-login .fx-primary{margin-top:5px;min-height:52px;border-radius:7px;border:1px solid #b0f4df80;background:linear-gradient(110deg,#b9edce,#7ed7c8);box-shadow:0 8px 26px #4be2bd17;color:#0b393c;font-size:13px;font-weight:650;letter-spacing:1px;transition:box-shadow .2s,filter .2s}.fx-intelligence-login .fx-primary:hover{filter:brightness(1.08);box-shadow:0 10px 32px #4be2bd30}.fx-intelligence-login button:focus-visible{outline:2px solid #c7fff0;outline-offset:4px}.login-assurance{display:flex;align-items:center;justify-content:center;gap:9px;border-top:1px solid #8ab2bf20;padding-top:20px;color:#8dbbb4}.fx-intelligence-login .login-assurance small{color:#8eafb9;font-size:10px;letter-spacing:.4px}.login-destinations{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:30px;color:#a2bdc9;font-size:11px;letter-spacing:1px}.login-destinations i{width:3px;height:3px;background:#57978f;border-radius:50%}.login-platform{color:#5f8597;font-size:9px;letter-spacing:1px;text-align:center;margin-top:17px}.fx-intelligence-login .fx-error{color:#ffe1db;background:#7e403c55;border:1px solid #d6928050;letter-spacing:0}
-@media(min-width:1600px){.fx-intelligence-login .fx-login-panel{padding-right:7vw}.fx-intelligence-login .fx-login-form{max-width:480px;padding:46px 42px 34px}.fx-intelligence-login .fx-login-form h2{font-size:31px}}
-@media(max-width:1100px) and (min-width:761px){.fx-intelligence-login{grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr)}.fx-intelligence-login .fx-login-panel{padding:40px 28px 40px 10px}.fx-intelligence-login .fx-login-form{padding:30px 24px}.login-panel-label{font-size:7px;letter-spacing:1.4px}.login-index{display:none}.fx-intelligence-login .fx-login-form h2{font-size:23px}}
-@media(max-width:760px){.fx-intelligence-login{grid-template-columns:1fr}.fx-intelligence-login .fx-login-panel{padding:8px 24px 25px}.fx-intelligence-login .fx-login-form{max-width:460px;padding:28px 24px 24px;border-radius:16px}.login-panel-label{display:none}.fx-intelligence-login .fx-login-form h2{font-size:25px;margin-top:22px}.fx-intelligence-login .fx-login-panel:before{display:none}.login-destinations{margin-top:22px}.login-platform{margin-bottom:0}}
-@media(prefers-reduced-motion:reduce){.fx-intelligence-login input,.fx-intelligence-login button{transition:none}}
+.lg{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(400px,1fr);background:#fff}
+.lg-left{position:relative;isolation:isolate;min-width:0;background:radial-gradient(ellipse at 24% 65%,#0e304a 0,transparent 53%),radial-gradient(ellipse at 86% 22%,#173540 0,transparent 44%),#060f1d}
+.lg-left:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#9dc9cf26 .6px,transparent .8px);background-size:30px 30px;mask-image:linear-gradient(transparent,#0009,transparent)}
+.lg-right{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px clamp(28px,5vw,88px) 64px;background:#fff;color:#24343d;min-width:0}
+.lg-wrap{width:100%;max-width:380px}
+.lg-tag span{display:inline-block;font-size:11px;letter-spacing:.06em;color:#2d7f77;background:#eef6f4;border:1px solid #d4e7e2;border-radius:5px;padding:4px 10px}
+.lg-right h2{font-size:28px;font-weight:600;letter-spacing:.5px;margin:26px 0 8px;line-height:1.3}
+.lg-sub{margin:0 0 30px;font-size:13px;line-height:1.8;color:#7d8993}
+.lg-right form{display:grid;gap:20px}.lg-right label{display:grid;gap:8px;font-size:12px;color:#66777f;font-weight:500}
+.lg-right input{height:44px;padding:0 14px;border:1px solid #d9e1e5;border-radius:8px;background:#fff;color:#24343d;font:inherit;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.lg-right input::placeholder{color:#b3bec5}.lg-right input:focus{outline:none;border-color:#16857f;box-shadow:0 0 0 3px #16857f1f}
+.lg-error{margin:0;padding:9px 12px;border-radius:8px;background:#fdecea;color:#b3261e;font-size:12.5px}
+.lg-primary,.lg-ghost{height:46px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:background .15s,opacity .15s}
+.lg-primary{border:0;background:#0f6f6c;color:#fff;box-shadow:0 6px 16px #0f6f6c26}.lg-primary:hover:not(:disabled){background:#0b5f5c}.lg-primary:disabled{opacity:.55;cursor:default;box-shadow:none}
+.lg-ghost{border:1px solid #d9e1e5;background:#fff;color:#4e616d}
+.lg-assure{display:flex;align-items:center;gap:9px;margin-top:26px;padding-top:20px;border-top:1px solid #edf1f3}.lg-assure i{width:6px;height:6px;border-radius:50%;background:#16857f}.lg-assure small{font-size:12px;color:#7d8993}
+.lg-dest{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:11px;color:#9aa6ae;letter-spacing:.08em}.lg-dest i{width:3px;height:3px;border-radius:50%;background:#c9d3d8}
+.lg-right footer{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:11px;color:#b0bbc2;letter-spacing:.04em}
+.lg button:focus-visible{outline:2px solid #16857f;outline-offset:2px}
+@media(max-width:1100px) and (min-width:761px){.lg{grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr)}.lg-right{padding:40px 28px 64px}.lg-right h2{font-size:24px}}
+@media(max-width:760px){.lg{grid-template-columns:1fr}.lg-right{padding:34px 24px 72px;align-items:flex-start}.lg-wrap{max-width:460px;margin:0 auto}.lg-right h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.lg-right input,.lg-primary,.lg-ghost{transition:none}}
 </style>

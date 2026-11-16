@@ -1,16 +1,17 @@
 :root {
-  --bg: #0a111c;
-  --panel: #0f1826;
-  --panel2: #131f30;
-  --panel3: #182640;
-  --line: #1e2d42;
-  --ink: #d8e1ea;
-  --muted: #77869a;
-  --dim: #4a5a70;
-  --amber: #f2b544;
-  --teal: #38c9a8;
-  --red: #e5484d;
-  --blue: #5aa2e8;
+  /* 与业务工作台一致的浅色基调；弹层、下拉、提示条、旧页面都读这里，不再是深蓝。 */
+  --bg: #f5f7f9;
+  --panel: #ffffff;
+  --panel2: #f3f6f7;
+  --panel3: #e9eef1;
+  --line: #e4e9ec;
+  --ink: #24343d;
+  --muted: #7d8993;
+  --dim: #9aa6ae;
+  --amber: #df763b;
+  --teal: #248e7e;
+  --red: #d64550;
+  --blue: #2f6fae;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   --el-color-primary: var(--amber);
@@ -132,3 +133,12 @@ a { color: var(--blue); }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* 态势大屏（/dashboard）按深色指挥屏设计，硬编码了大量深色；只在它自己的节点里沿用原深色变量。 */
+#dash-root {
+  --bg: #0a111c; --panel: #0f1826; --panel2: #131f30; --panel3: #182640; --line: #1e2d42;
+  --ink: #d8e1ea; --muted: #77869a; --dim: #4a5a70; --amber: #f2b544; --teal: #38c9a8; --red: #e5484d; --blue: #5aa2e8;
+  --el-bg-color: var(--panel); --el-bg-color-overlay: var(--panel2); --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink); --el-border-color: var(--line); --el-fill-color-blank: var(--panel2);
+  color: var(--ink);
+}
