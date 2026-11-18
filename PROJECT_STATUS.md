@@ -2,11 +2,11 @@
 
 更新时间：2026-11-16
 
-## 感知页重新排版（2026-11-17，已提交，待上线）
+## 感知页重新排版（2026-11-17，已上线）
 - 画面占左侧主栏，三个主来源改为画面上方的横排按钮；视频下方工具栏分成“识别”和“看图研判”两组。
 - 右栏上方是小智看图研判结果（未研判时显示用法提示），下方是预设的核查流程演示，四步进度条并入其中。
 - 18 个现场示例在桌面上每行 6 张，手机上每行 3 张，手机上这一段从约 4200 像素缩到约 2600 像素。
-- 待办：用户确认后上线前端。构建包已传到服务器 `~/fuxing-deploy-layout.tgz`，sha256 已核对，线上还没替换。
+- 线上：前端整包替换，14 个 JS 文件哈希与本地一致。旧版备份在 `/var/backups/fuxing/20261117-perception-layout/dist-before.tgz`，另保留目录 `/opt/fuxing/frontend/dist.old-20261117-layout`，确认无误后可删除。
 
 ## 看图研判改为默认用 DeepSeek Flash，可切换 Qwen（2026-11-16，已上线）
 - 按用户要求，研判按钮旁加了模型切换：“DeepSeek Flash 约7秒”（默认）和“Qwen 本地 约30秒”，选择记在本浏览器。DeepSeek 由后端直接调用 API（线上 `DEEPSEEK_MODEL=deepseek-flash`，即 DeepSeek-V4.1-Flash，支持图片输入；用 `reasoning_effort=low` 和 JSON 输出），不经过 Spark；Qwen 路径不变。
