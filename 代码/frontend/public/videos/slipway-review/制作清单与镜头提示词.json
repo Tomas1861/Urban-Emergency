@@ -1,4 +1,5 @@
 {
+  "下线说明": "2026-11-18：船台区域-航拍聚集.png 与 多场景风险演示-复兴小智风格版.mp4 以上海市政府新闻视频航拍画面为底图，授权未确认，已从公开目录移除；下列条目仅作制作记录。",
   "date": "2026-10-29",
   "location": "复兴岛船台公园 / Fuxing Island Slipway Park, Shanghai",
   "status": "intro_style_risk_film_generated__first_procedural_cut_rejected",
@@ -22,14 +23,6 @@
       "local": "参考/船台公园-官方照片02.jpg",
       "role": "地面位置和吊机几何参考，原图人物不是成片人物",
       "sha256": "c278426675f316cca0d8b15be0e2887b968769d2d307e581a85ba60e4c7da71c"
-    },
-    {
-      "title": "上海市政府视频：2025上海城市空间艺术季下月开幕，复兴岛船台公园将正式亮相",
-      "date": "2025-08-28",
-      "url": "https://service.shanghai.gov.cn/SHVideoJyh/newvideoshow.aspx?id=866ECC477E182EE8",
-      "local": "参考/船台公园-航拍参考18秒.jpg",
-      "role": "18秒真实航拍参考；报道内另有方案效果图，不得当实拍使用",
-      "sha256": "266492030c4ba833ef393c625fb05fb67804a305450e597ec771cc8a96534dbd"
     }
   ],
   "shots": [

@@ -10,7 +10,7 @@
 import base64, json, os, sys, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REF = os.path.join(ROOT, "代码/frontend/public/videos/slipway-review/参考")
+REF = os.path.join(ROOT, "文档/展示材料/船台公园真实场景视频-20261029/参考")  # 第三方参考图不放公开目录
 AERIAL = os.path.join(REF, "船台公园-航拍实景裁切.jpg")
 GROUND = os.path.join(REF, "船台公园-官方照片02.jpg")
 API = "https://generativelanguage.googleapis.com/v1beta"
