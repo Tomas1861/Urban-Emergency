@@ -44,14 +44,14 @@ const feeds=[
 const galleryGroups=computed(()=>{const items=feeds.map((f,i)=>({f,i})).filter(x=>x.i>=FIRST_EXAMPLE);return [{key:'car',title:'巡检小车发现 · 复兴岛实地',hint:'小车在园区道路和场馆内巡航时回传的应急场景',items:items.filter(x=>x.f.group==='car')},{key:'other',title:'更多现场示例',hint:'点任一张切换到上方画面，可识别或看图研判',items:items.filter(x=>x.f.group!=='car')}]})
 // 小车实地视频：介绍片与七段场馆应急演练，点播放后才加载视频
 const carClips=[
- {id:'intro',title:'复兴小智介绍片',meta:'3 分钟',video:'/videos/fuxing-car/fuxing-intro.mp4?v=1',poster:'/images/fuxing-car/fuxing-intro.jpg',desc:'复兴小智的两条主线：活动应急决策（事前筹备、事中处置、事后复盘）和教学仿真；中段是小车在复兴岛的实地巡检。'},
- {id:'drill-01',title:'入口通道与人流',meta:'01 · 17 秒',video:'/videos/fuxing-car/drill-01.mp4?v=1',poster:'/images/fuxing-car/drill-01.jpg',desc:'先看人流走向再定小车路线；小车靠边降速、人员优先通过，现场岗引导和广播提示，保持主通道。'},
+ {id:'explainer',title:'巡检小车能做什么',meta:'1 分 42 秒',video:'/videos/fuxing-car/car-explainer.mp4?v=1',poster:'/images/fuxing-car/car-explainer.jpg',desc:'用复兴岛实地照片、小车实测的场馆地图和姿态识别录屏，讲小车在应急管理、多元感知、智能巡航中的作用：移动查看、按点巡航、识别摔倒、回传小智、复拍确认。'},
+ {id:'intro',title:'复兴小智介绍片',meta:'3 分钟',video:'/videos/fuxing-car/fuxing-intro.mp4?v=2',poster:'/images/fuxing-car/fuxing-intro.jpg',desc:'复兴小智的两条主线：活动应急决策（事前筹备、事中处置、事后复盘）和教学仿真；中段是小车在复兴岛的实地巡检。'},
+ {id:'drill-01',title:'入口通道与人流',meta:'01 · 12 秒',video:'/videos/fuxing-car/drill-01.mp4?v=2',poster:'/images/fuxing-car/drill-01.jpg',desc:'先看人流走向再定小车路线；小车靠边降速、人员优先通过，现场岗引导和广播提示，保持主通道。'},
  {id:'drill-02',title:'护栏破损绊倒隐患',meta:'02 · 17 秒',video:'/videos/fuxing-car/drill-02.mp4?v=1',poster:'/images/fuxing-car/drill-02.jpg',desc:'倒伏护栏形成绊倒点；小车先停步，不跨过、不搬动，通知现场岗划警戒区、报告、引导改道，保持疏散通道。'},
  {id:'drill-03',title:'安全巡视两种视角',meta:'03 · 18 秒',video:'/videos/fuxing-car/drill-03.mp4?v=1',poster:'/images/fuxing-car/drill-03.jpg',desc:'机器人相机先看到走近的人，第三人称画面确认车的位置和周边间距；进入场馆仍保持人车距离，一远一近互相校验。'},
- {id:'drill-04',title:'会场走道与出口',meta:'04 · 18 秒',video:'/videos/fuxing-car/drill-04.mp4?v=1',poster:'/images/fuxing-car/drill-04.jpg',desc:'出口前保持净空、走道不堆物；箱体和电缆会让通道变窄，按清障、引导、复核的顺序处理。'},
- {id:'drill-05',title:'四通道联看定位',meta:'05 · 18 秒',video:'/videos/fuxing-car/drill-05.mp4?v=1',poster:'/images/fuxing-car/drill-05.jpg',desc:'四路摄像头先找同一时刻，用出口和展位作参照缩小范围，再把地图、相机窗和日志对齐，共用一条事件记录。'},
- {id:'drill-06',title:'派单处置',meta:'06 · 17 秒',video:'/videos/fuxing-car/drill-06.mp4?v=1',poster:'/images/fuxing-car/drill-06.jpg',desc:'发现人车混行先降速，经广播交现场岗接手地面管控；小车留在安全位置回传画面，处置过程留下记录。'},
- {id:'drill-07',title:'复核恢复',meta:'07 · 17 秒',video:'/videos/fuxing-car/drill-07.mp4?v=1',poster:'/images/fuxing-car/drill-07.jpg',desc:'小车回到点位，先看现场再下结论，确认标识、通道和人员状态；复查合格后再恢复通行。'},
+ {id:'drill-04',title:'舞台走道净空',meta:'04 · 8 秒',video:'/videos/fuxing-car/drill-04.mp4?v=2',poster:'/images/fuxing-car/drill-04.jpg',desc:'舞台侧走道里的设备箱和电缆让通道变窄；按清障、引导、复核的顺序处理，先清障再放行。'},
+ {id:'drill-05',title:'派单处置',meta:'05 · 17 秒',video:'/videos/fuxing-car/drill-05.mp4?v=1',poster:'/images/fuxing-car/drill-05.jpg',desc:'发现人车混行先降速，经广播交现场岗接手地面管控；小车留在安全位置回传画面，处置过程留下记录。'},
+ {id:'drill-06',title:'复核恢复',meta:'06 · 17 秒',video:'/videos/fuxing-car/drill-06.mp4?v=1',poster:'/images/fuxing-car/drill-06.jpg',desc:'小车回到点位，先看现场再下结论，确认标识、通道和人员状态；复查合格后再恢复通行。'},
 ]
 const carSelected=ref(0),carPlaying=ref(false)
 const carClip=computed(()=>carClips[carSelected.value])
@@ -240,7 +240,7 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
   <div class="car-list">
    <template v-for="(c,i) in carClips" :key="c.id">
     <b v-if="i===0" class="car-list-head">介绍</b>
-    <b v-if="i===1" class="car-list-head">场馆应急演练 · 7 段</b>
+    <b v-if="i===2" class="car-list-head">场馆应急演练 · 6 段</b>
     <button type="button" :class="{active:carSelected===i}" :aria-pressed="carSelected===i" @click="pickCarClip(i)"><span class="car-thumb" :style="{backgroundImage:`url(${c.poster})`}"/><span><b>{{c.title}}</b><small>{{c.meta}}</small></span></button>
    </template>
   </div>
