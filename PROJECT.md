@@ -24,7 +24,7 @@
 感知介绍视频的场景必须以复兴岛船台公园真实参考为依据，不用其他城市或公园替代。人物与风险情节可以合成演练，须与实际现场记录区分；标注样式和预设置信度不等于系统已经运行真实视觉识别。最新制作要求包括固定摄像头、PTZ、无人机、手持巡查，以及安全帽、火源、堆放、闯入和聚集五类示例。2026-11-13 用户确认：多元感知页面不逐图标注素材来源或生成方式，只保留一处页面级说明。
 
 ## 验证
-后端使用 `.venv/bin/python -m pytest -q`（`.venv-local` 已失效），前端使用 `node --test tests/` 与 `npx vite build`。浏览器回归在 `代码/frontend/tests/browser/` 下五个脚本（workbench、teaching、hardening、preparation、agent-lab），各自起临时库与模型替身，需 `PLAYWRIGHT_MODULE` 指向 playwright-core 和本机 Chrome；脚本在 `.venv-local` 缺失时自动改用 `.venv`。测试数据库与实际业务数据库隔离。
+后端在安装了项目及 dev 依赖的 Python 环境中运行 `python -m pytest -q`，本机解释器状态见 PROJECT_STATUS.md。前端在 `代码/frontend` 使用 `node --test tests/*.test.mjs` 和 `npm run build`。五组浏览器回归脚本位于 `代码/frontend/tests/browser/`，覆盖岗位、教学、会话、事前和实验室，使用隔离后端或固定接口数据。需要本机 Chrome 和 `PLAYWRIGHT_MODULE`；使用独立后端时可显式指定 `BACKEND_PYTHON`。会话缓存脚本需要 Vite 开发服务提供源码模块。测试数据库与实际业务数据库隔离。
 多设备与并发实测只对服务器上的预演实例跑（正式库副本、单独环境文件、端口18000，测完删除）：`tests/browser/classroom-multidevice.cjs`、`代码/backend/scripts/classroom_load_test.py`。预演实例必须用自己的环境文件覆盖 `DATABASE_URL` 等；`systemd-run --setenv` 会被 `EnvironmentFile` 盖掉而连到正式库。
 独立教学系统在 `应急教学实践系统/` 下使用 `../代码/backend/.venv-local/bin/python -m unittest discover -s tests -v`；复核证据与可复跑脚本见 `文档/工具/复核应急教学实践系统-20261016/`。
 
