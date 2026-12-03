@@ -71,6 +71,31 @@ class WorkbenchTests(unittest.TestCase):
   w=self.act('guard',w,'submit',checked_steps=[0,1]).json()['data'];self.assertEqual(w['status'],'submitted')
   self.assertEqual(self.act('guard',w,'accept').status_code,403)
   done=self.act('reviewer',w,'accept').json()['data'];self.assertEqual(done['status'],'accepted');self.assertEqual(done['history'][-1]['user_id'],'reviewer');self.assertEqual(self.act('reviewer',w,'accept').status_code,409)
+ def test_dispatch_from_work_photo_retains_source_and_is_retryable(self):
+  original=self.photo(self.act('guard',self.create_task(),'start').json()['data'])
+  photo=original['evidence'][0]
+  request={'activity_id':'A','assignee_id':'cleaner','title':'核查入口','sop':['现场复拍'],
+           'completion_criteria':'核对新照片','perception_photo':{'photo_id':photo['id'],
+           'model_observation':'需核对局部地面','request_id':'5106a981-ad0a-46bf-91be-a75fd8327a43'}}
+  api='/api/workbench/tasks'
+  dispatch=self.clients['dispatch']
+  response=dispatch.post(api,json=request)
+  self.assertEqual(response.status_code,200,response.text)
+  work=response.json()['data']
+  self.assertEqual(work['history'][0]['perception_photo']['work_id'],original['id'])
+  self.assertEqual(work['evidence'],[])
+  self.assertEqual(dispatch.post(api,json=request).json()['data']['id'],work['id'])
+  self.assertEqual(dispatch.post(api,json={**request,'title':'另一要求'}).status_code,409)
+  linked=f"{api}/{work['id']}/source-photo"
+  self.assertEqual(self.clients['cleaner'].get(linked).content,PNG)
+  self.assertEqual(self.clients['guard'].get(linked).status_code,403)
+  self.assertEqual(self.clients['cleaner'].get(photo['url']).status_code,403)
+  with Session(self.engine) as db:
+   db.add(ActivityMember(activity_id='B',user_id='cleaner',duty='executor'));db.commit()
+  response=self.clients['admin'].post(api,json={**request,'activity_id':'B'})
+  self.assertEqual(response.json()['code'],'INVALID_SOURCE_PHOTO')
+  running=self.act('cleaner',work,'start').json()['data']
+  self.assertEqual(self.act('cleaner',running,'submit',checked_steps=[0]).json()['code'],'PHOTO_REQUIRED')
  def test_exception_and_resolution(self):
   w=self.create_task();w=self.act('guard',w,'start').json()['data'];w=self.act('guard',w,'exception',note='通道积水').json()['data'];self.assertEqual(w['status'],'exception')
   self.assertEqual(self.act('guard',w,'resolve').status_code,403)

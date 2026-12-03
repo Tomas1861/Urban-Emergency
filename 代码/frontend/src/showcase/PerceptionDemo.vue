@@ -1,24 +1,27 @@
 <script setup>
 import {computed,ref,watch,onMounted,onUnmounted} from 'vue'
 import http from '../api/client.js'
-const props=defineProps({phase:String,realPhotos:{type:Array,default:()=>[]},activityId:String,canDecide:Boolean})
+import {auth} from '../workbench/auth.js'
+import PhotoVerificationTask from './PhotoVerificationTask.vue'
+const props=defineProps({realPhotos:{type:Array,default:()=>[]},activityId:String,canDispatch:Boolean,taskSection:String,photosBusy:Boolean,photosError:String})
+defineEmits(['reload-photos'])
 const open=ref(true),selected=ref(0),step=ref(0),overlay=ref(true),showRealPhotos=ref(false)
 const FIRST_EXAMPLE=4 // 前四项是画面上方的来源按钮，其余是示例
 const feeds=[
- {name:'无人机巡查',id:'UAV-DEMO-01',video:'/videos/slipway-scenes/uav-patrol.mp4?v=1',poster:'/images/slipway-scenes/uav-patrol.jpg',photo:'/images/slipway-scenes/uav-patrol.jpg',time:'演练 T+00:00',position:'0% 50%',tag:'雨中巡航',role:'保安',finding:'雨中滨江步道与船台全景',observation:'无人机沿滨江步道巡航：路面湿滑反光，游客撑伞通行，可同时看到船台、塔吊与江岸的位置关系，便于确定重点巡查路段。',unknown:'航拍看不出水深、排水是否通畅和地面防滑情况；需岗位人员到低洼处和台阶处实地核查。'},
- {name:'固定摄像头',id:'CAM-DEMO-02',video:'/videos/slipway-review/固定摄像头-功能展示-模拟标注.mp4?v=slipway-v2',poster:'/videos/slipway-review/参考/船台公园-官方照片02.jpg',time:'演练 T+00:30',position:'50% 50%',tag:'作业区观察',role:'保安',finding:'作业人员防护与通道占用线索',observation:'以船台公园实景为参考合成的固定视角演练画面，演示安全帽佩戴与临时堆放占道两类线索；标注框和数值为预设示例。',unknown:'画面人物与标注均为合成演练，不是视觉模型的实时识别结果；实际防护与通道情况需现场人员核查。'},
- {name:'岗位拍照',id:'PHOTO-DEMO-03',photo:'/images/slipway-scenes/post-photo.jpg',time:'演练 T+03:00',position:'100% 50%',tag:'现场近景',role:'保安',finding:'补充地面与排水口细节',observation:'模拟岗位补拍排水口和湿滑地面近景，作为人工核查材料。',unknown:'照片仍不能证明排水畅通；需人员检查并说明结论。'},
+ {name:'无人机巡查',id:'UAV-DEMO-01',video:'/videos/slipway-scenes/uav-patrol.mp4?v=1',poster:'/images/slipway-scenes/uav-patrol.jpg',photo:'/images/slipway-scenes/uav-patrol.jpg',time:'T+00:00',position:'0% 50%',tag:'雨中巡航',role:'保安',finding:'雨中滨江步道与船台全景',observation:'无人机沿滨江步道巡航：路面湿滑反光，游客撑伞通行，可同时看到船台、塔吊与江岸的位置关系，便于确定重点巡查路段。',unknown:'航拍看不出水深、排水是否通畅和地面防滑情况；需岗位人员到低洼处和台阶处实地核查。'},
+ {name:'固定摄像头',id:'CAM-DEMO-02',video:'/videos/slipway-review/固定摄像头-功能展示-模拟标注.mp4?v=slipway-v2',poster:'/videos/slipway-review/参考/船台公园-官方照片02.jpg',time:'T+00:30',position:'50% 50%',tag:'作业区观察',role:'保安',finding:'作业人员防护与通道占用线索',observation:'以船台公园实景为参考合成的固定视角演练画面，演示安全帽佩戴与临时堆放占道两类线索；标注框和数值为预设示例。',unknown:'画面人物与标注均为合成演练，不是视觉模型的实时识别结果；实际防护与通道情况需现场人员核查。'},
+ {name:'岗位拍照',id:'PHOTO-DEMO-03',photo:'/images/slipway-scenes/post-photo.jpg',time:'T+03:00',position:'100% 50%',tag:'现场近景',role:'保安',finding:'补充地面与排水口细节',observation:'模拟岗位补拍排水口和湿滑地面近景，作为人工核查材料。',unknown:'照片仍不能证明排水畅通；需人员检查并说明结论。'},
  {name:'巡检小车',id:'UGV-DEMO-04',video:'/videos/fuxing-car/car-patrol.mp4?v=1',poster:'/images/fuxing-car/car-patrol.jpg',photo:'/images/fuxing-car/car-patrol.jpg',time:'实地巡检',position:'50% 50%',tag:'移动巡检',role:'保安',finding:'小车到点停靠，近距查看路面与通道',observation:'巡检小车在复兴岛园区道路和场馆内按路线巡航：到巡检点停靠，近距离查看路面碎片、护栏和侧通道占用；进入室内换位查看消防器材取用空间，异常画面连同点位和时间回传小智。',unknown:'小车只看得到它到过的点位和角度；护栏是否松动、器材能否取用、通道净宽是否够，仍需岗位人员到场确认。',nextStep:'把小车回传的点位和画面交对应岗位到场核查，处置后让小车回到同一点位复拍。'},
- {name:'高位摄像头 · 雨中引导',id:'CAM-DEMO-18',video:'/videos/slipway-scenes/cam-guidance.mp4?v=1',poster:'/images/slipway-scenes/cam-guidance.jpg',photo:'/images/slipway-scenes/cam-guidance.jpg',time:'演练 T+03:30',position:'50% 50%',tag:'客流引导',role:'保安',finding:'步道人流与引导人员位置',observation:'高位视角下，几名穿反光背心的工作人员分散在滨江步道和船台边，引导撑伞游客沿步道单向通行。',unknown:'画面看不出引导口令是否清楚、游客是否按引导绕开湿滑区域；需结合对讲记录和现场反馈确认。'},
- {name:'入口摄像头 · 排队聚集',id:'CAM-DEMO-19',video:'/videos/slipway-scenes/cam-entrance.mp4?v=1',poster:'/images/slipway-scenes/cam-entrance.jpg',photo:'/images/slipway-scenes/cam-entrance.jpg',time:'演练 T+04:30',position:'50% 50%',tag:'入口客流',role:'保安',finding:'入口闸机前排队聚集',observation:'入口闸机前排起二三十人的队伍并向步道延伸，两名工作人员在闸机两侧引导分流，队伍持续缓慢前移。',unknown:'画面看不出排队时长、后续到达人数和闸机通过速度；需结合检票数据和现场反馈判断是否要增开通道或限流。'},
- {name:'无人机 · 船台低洼积水',id:'UAV-DEMO-20',video:'/videos/slipway-scenes/uav-lowwater.mp4?v=1',poster:'/images/slipway-scenes/uav-lowwater.jpg',photo:'/images/slipway-scenes/uav-lowwater.jpg',time:'演练 T+05:30',position:'50% 50%',tag:'积水巡查',role:'保洁',finding:'船台铁轨槽与步道低洼处积水',observation:'低空航拍可见船台铁轨槽和滨江步道低洼处连片积水，有游客撑伞经过，一名工作人员在积水边缘查看。',unknown:'航拍无法测量水深，也看不出排水口是否堵塞；需保洁和设施人员到现场测量、疏通，并决定是否设置绕行。'},
- {name:'岗位拍摄 · 临时用电',id:'PHOTO-DEMO-21',video:'/videos/slipway-scenes/post-power-walk.mp4?v=1',poster:'/images/slipway-scenes/post-power-walk.jpg',photo:'/images/slipway-scenes/post-power-walk.jpg',time:'演练 T+06:30',position:'50% 50%',tag:'用电隐患',role:'设施保障',finding:'配电箱置于湿地，电缆横过步道',observation:'巡查人员边走边拍：摊位旁的临时配电箱直接放在潮湿地面上，拖线盘和多根电缆横过步道，旁边有积水，行人从电缆上跨过。',unknown:'画面不能确认是否带电、有无漏电保护和防水等级；需电工到场断电检查、架高配电箱并加线槽盖板。'},
- {name:'无人机 · 雨后积水',id:'IMG-DEMO-04',photo:'/images/slipway-scenes/uav-water.jpg',time:'演练 T+04:00',position:'0% 14.2857%',thumb:'0% 0%',asset:'/images/perception-examples-six.png',tag:'航拍补充',role:'保安',finding:'路面疑似积水区域',observation:'预设画面展示路面反光与积水线索，可辅助选择现场核查位置。',unknown:'无水深和排水测量，不能判断通行安全。'},
- {name:'摄像头 · 通道障碍',id:'IMG-DEMO-05',photo:'/images/slipway-scenes/cam-blocked.jpg',time:'演练 T+05:00',position:'50% 14.2857%',thumb:'50% 0%',asset:'/images/perception-examples-six.png',tag:'通道检查',role:'保安',finding:'通道内存在疑似障碍物',observation:'预设示例中纸箱与推车占用部分行走空间，需要人员确认并清理。',unknown:'不能从单帧准确测量净宽或认定出口失效。'},
- {name:'摄像头 · 入口聚集',id:'IMG-DEMO-06',photo:'/images/slipway-scenes/cam-crowd.jpg',time:'演练 T+06:00',position:'100% 14.2857%',thumb:'100% 0%',asset:'/images/perception-examples-six.png',tag:'客流观察',role:'保安',finding:'入口附近人员聚集线索',observation:'预设示例展示入口附近人员停留，建议结合连续视频和现场反馈核查。',unknown:'没有真实密度测量或速度数据，不能认定拥挤踩踏风险等级。'},
- {name:'岗位照片 · 临时用电',id:'IMG-DEMO-07',photo:'/images/slipway-scenes/post-power.jpg',time:'演练 T+07:00',position:'0% 85.7143%',thumb:'0% 100%',asset:'/images/perception-examples-six.png',tag:'设备核查',role:'设施保障',finding:'湿地附近的临时用电设施',observation:'预设画面展示配电设施、线缆和地面条件，建议交专业人员核查防护。',unknown:'画面无法确认绝缘、接地、漏电或是否带电。'},
- {name:'岗位照片 · 设施检查',id:'IMG-DEMO-08',photo:'/images/slipway-scenes/post-facility.jpg',time:'演练 T+08:00',position:'50% 85.7143%',thumb:'50% 100%',asset:'/images/perception-examples-six.png',tag:'临建检查',role:'设施保障',finding:'临建设施连接部位检查',observation:'预设岗位拍照展示设施检查过程，可关联专业检查记录。',unknown:'照片不代表结构检测通过，承载能力需专业依据。'},
- {name:'岗位照片 · 排水补拍',id:'IMG-DEMO-09',photo:'/images/slipway-scenes/post-drain.jpg',time:'演练 T+09:00',position:'100% 85.7143%',thumb:'100% 100%',asset:'/images/perception-examples-six.png',tag:'补证近景',role:'保洁',finding:'排水口与相邻行走区域',observation:'预设近景补充排水口周边情况，供核对积水范围和通道条件。',unknown:'需检查堵塞与排水能力，不能只凭一张照片确认恢复。'},
+ {name:'高位摄像头 · 雨中引导',id:'CAM-DEMO-18',video:'/videos/slipway-scenes/cam-guidance.mp4?v=1',poster:'/images/slipway-scenes/cam-guidance.jpg',photo:'/images/slipway-scenes/cam-guidance.jpg',time:'T+03:30',position:'50% 50%',tag:'客流引导',role:'保安',finding:'步道人流与引导人员位置',observation:'高位视角下，几名穿反光背心的工作人员分散在滨江步道和船台边，引导撑伞游客沿步道单向通行。',unknown:'画面看不出引导口令是否清楚、游客是否按引导绕开湿滑区域；需结合对讲记录和现场反馈确认。'},
+ {name:'入口摄像头 · 排队聚集',id:'CAM-DEMO-19',video:'/videos/slipway-scenes/cam-entrance.mp4?v=1',poster:'/images/slipway-scenes/cam-entrance.jpg',photo:'/images/slipway-scenes/cam-entrance.jpg',time:'T+04:30',position:'50% 50%',tag:'入口客流',role:'保安',finding:'入口闸机前排队聚集',observation:'入口闸机前排起二三十人的队伍并向步道延伸，两名工作人员在闸机两侧引导分流，队伍持续缓慢前移。',unknown:'画面看不出排队时长、后续到达人数和闸机通过速度；需结合检票数据和现场反馈判断是否要增开通道或限流。'},
+ {name:'无人机 · 船台低洼积水',id:'UAV-DEMO-20',video:'/videos/slipway-scenes/uav-lowwater.mp4?v=1',poster:'/images/slipway-scenes/uav-lowwater.jpg',photo:'/images/slipway-scenes/uav-lowwater.jpg',time:'T+05:30',position:'50% 50%',tag:'积水巡查',role:'保洁',finding:'船台铁轨槽与步道低洼处积水',observation:'低空航拍可见船台铁轨槽和滨江步道低洼处连片积水，有游客撑伞经过，一名工作人员在积水边缘查看。',unknown:'航拍无法测量水深，也看不出排水口是否堵塞；需保洁和设施人员到现场测量、疏通，并决定是否设置绕行。'},
+ {name:'岗位拍摄 · 临时用电',id:'PHOTO-DEMO-21',video:'/videos/slipway-scenes/post-power-walk.mp4?v=1',poster:'/images/slipway-scenes/post-power-walk.jpg',photo:'/images/slipway-scenes/post-power-walk.jpg',time:'T+06:30',position:'50% 50%',tag:'用电隐患',role:'设施保障',finding:'配电箱置于湿地，电缆横过步道',observation:'巡查人员边走边拍：摊位旁的临时配电箱直接放在潮湿地面上，拖线盘和多根电缆横过步道，旁边有积水，行人从电缆上跨过。',unknown:'画面不能确认是否带电、有无漏电保护和防水等级；需电工到场断电检查、架高配电箱并加线槽盖板。'},
+ {name:'无人机 · 雨后积水',id:'IMG-DEMO-04',photo:'/images/slipway-scenes/uav-water.jpg',time:'T+04:00',position:'0% 14.2857%',thumb:'0% 0%',asset:'/images/perception-examples-six.png',tag:'航拍补充',role:'保安',finding:'路面疑似积水区域',observation:'预设画面展示路面反光与积水线索，可辅助选择现场核查位置。',unknown:'无水深和排水测量，不能判断通行安全。'},
+ {name:'摄像头 · 通道障碍',id:'IMG-DEMO-05',photo:'/images/slipway-scenes/cam-blocked.jpg',time:'T+05:00',position:'50% 14.2857%',thumb:'50% 0%',asset:'/images/perception-examples-six.png',tag:'通道检查',role:'保安',finding:'通道内存在疑似障碍物',observation:'预设示例中纸箱与推车占用部分行走空间，需要人员确认并清理。',unknown:'不能从单帧准确测量净宽或认定出口失效。'},
+ {name:'摄像头 · 入口聚集',id:'IMG-DEMO-06',photo:'/images/slipway-scenes/cam-crowd.jpg',time:'T+06:00',position:'100% 14.2857%',thumb:'100% 0%',asset:'/images/perception-examples-six.png',tag:'客流观察',role:'保安',finding:'入口附近人员聚集线索',observation:'预设示例展示入口附近人员停留，建议结合连续视频和现场反馈核查。',unknown:'没有真实密度测量或速度数据，不能认定拥挤踩踏风险等级。'},
+ {name:'岗位照片 · 临时用电',id:'IMG-DEMO-07',photo:'/images/slipway-scenes/post-power.jpg',time:'T+07:00',position:'0% 85.7143%',thumb:'0% 100%',asset:'/images/perception-examples-six.png',tag:'设备核查',role:'设施保障',finding:'湿地附近的临时用电设施',observation:'预设画面展示配电设施、线缆和地面条件，建议交专业人员核查防护。',unknown:'画面无法确认绝缘、接地、漏电或是否带电。'},
+ {name:'岗位照片 · 设施检查',id:'IMG-DEMO-08',photo:'/images/slipway-scenes/post-facility.jpg',time:'T+08:00',position:'50% 85.7143%',thumb:'50% 100%',asset:'/images/perception-examples-six.png',tag:'临建检查',role:'设施保障',finding:'临建设施连接部位检查',observation:'预设岗位拍照展示设施检查过程，可关联专业检查记录。',unknown:'照片不代表结构检测通过，承载能力需专业依据。'},
+ {name:'岗位照片 · 排水补拍',id:'IMG-DEMO-09',photo:'/images/slipway-scenes/post-drain.jpg',time:'T+09:00',position:'100% 85.7143%',thumb:'100% 100%',asset:'/images/perception-examples-six.png',tag:'补证近景',role:'保洁',finding:'排水口与相邻行走区域',observation:'预设近景补充排水口周边情况，供核对积水范围和通道条件。',unknown:'需检查堵塞与排水能力，不能只凭一张照片确认恢复。'},
  {"name": "临时商亭 · 疑似烟雾", "id": "IMG-DEMO-10", "photo": "/images/slipway-scenes/inc-smoke.jpg", "time": "演练 T+10:00", "position": "0% 14.2857%", "thumb": "0% 0%", "columns": 4, "asset": "/images/perception-incidents-eight.png", "tag": "烟雾线索", "role": "保安", "finding": "商亭附近出现疑似烟雾", "observation": "模拟画面展示商亭屋顶附近的灰白色烟雾，需要核查来源与周边人员情况。", "unknown": "无法仅凭画面区分烟气、水汽或确认火情。", "nextStep": "由保安岗核查烟雾来源，上报协同调度并按已批准预案处理。"},
  {"name": "临建设施 · 倾倒受损", "id": "IMG-DEMO-11", "photo": "/images/slipway-scenes/inc-collapsed.jpg", "time": "演练 T+11:00", "position": "33.3333% 14.2857%", "thumb": "33.3333% 0%", "columns": 4, "asset": "/images/perception-incidents-eight.png", "tag": "设施异常", "role": "设施保障", "finding": "标牌倒伏与棚架倾斜", "observation": "模拟画面展示倒伏标牌及倾斜棚架，需要核查受影响范围。", "unknown": "照片无法判断结构稳定性、风速或倒伏原因。", "nextStep": "通知设施保障岗现场检查，核实隔离范围并安排专业复核。"},
  {"name": "活动入口 · 通行拥堵", "id": "IMG-DEMO-12", "photo": "/images/slipway-scenes/inc-congestion.jpg", "time": "演练 T+12:00", "position": "66.6667% 14.2857%", "thumb": "66.6667% 0%", "columns": 4, "asset": "/images/perception-incidents-eight.png", "tag": "客流异常", "role": "保安", "finding": "入口人员密集排队", "observation": "模拟画面展示入口通道两侧密集排队，需要结合连续视频观察通行情况。", "unknown": "单帧不能确认人数、密度变化、拥堵持续时间或踩踏事件。", "nextStep": "交保安岗核查人流与通道状况，依据现场情况和预案组织引导。"},
@@ -41,7 +44,7 @@ const feeds=[
  {group:'car',name:'入口护栏 · 倒伏破损',id:'UGV-HZ-11',photo:'/images/fuxing-car/hz-fence.jpg',time:'小车巡检 · 入口道路',tag:'绊倒隐患',role:'设施保障',finding:'入口一段护栏倒伏在路面上',observation:'入口道路旁的一段铁马护栏倒在路面，形成绊倒点，附近有行人经过。小车在远处停住，不跨过、不搬动。',unknown:'看不出护栏连接件是否损坏、能否原样复位。',nextStep:'现场岗先划警戒区引导绕行，设施保障岗扶正并固定护栏，复核后恢复通行。'},
  {group:'car',name:'舞台走道 · 设备箱占道',id:'UGV-HZ-12',photo:'/images/fuxing-car/hz-aisle.jpg',fit:'contain',time:'小车巡检 · 场馆内部',tag:'通道占用',role:'保安',finding:'设备箱和电缆占用舞台侧走道',observation:'舞台白墙侧走道里放着两个设备箱，地面有盘绕的电缆，通道明显变窄。',unknown:'单帧不能准确测量剩余净宽。',nextStep:'先清障再放行：通知舞台人员移走设备箱、收好电缆，保安岗复核走道净空。'},
 ]
-const galleryGroups=computed(()=>{const items=feeds.map((f,i)=>({f,i})).filter(x=>x.i>=FIRST_EXAMPLE);return [{key:'car',title:'巡检小车发现 · 复兴岛实地',hint:'小车在园区道路和场馆内巡航时回传的应急场景',items:items.filter(x=>x.f.group==='car')},{key:'other',title:'更多现场示例',hint:'点任一张切换到上方画面，可识别或看图研判',items:items.filter(x=>x.f.group!=='car')}]})
+const galleryGroups=computed(()=>{const items=feeds.map((f,i)=>({f,i})).filter(x=>x.i>=FIRST_EXAMPLE);return [{key:'car',title:'小车巡检 · 风险演练',hint:'复兴岛实拍底图，图中的隐患为合成演练。',items:items.filter(x=>x.f.group==='car')},{key:'other',title:'更多演练场景',hint:'点任一张切换到上方画面，可识别或看图研判',items:items.filter(x=>x.f.group!=='car')}]})
 // 小车实地视频：介绍片与七段场馆应急演练，点播放后才加载视频
 const carClips=[
  {id:'explainer',title:'巡检小车能做什么',meta:'1 分 42 秒',video:'/videos/fuxing-car/car-explainer.mp4?v=1',poster:'/images/fuxing-car/car-explainer.jpg',desc:'用复兴岛实地照片、小车实测的场馆地图和姿态识别录屏，讲小车在应急管理、多元感知、智能巡航中的作用：移动查看、按点巡航、识别摔倒、回传小智、复拍确认。'},
@@ -56,10 +59,32 @@ const carClips=[
 const carSelected=ref(0),carPlaying=ref(false)
 const carClip=computed(()=>carClips[carSelected.value])
 function pickCarClip(i){carSelected.value=i;carPlaying.value=true}
-const feed=computed(()=>feeds[selected.value])
+const viewer = ref(null)
+function selectExample(index) {
+  selectFeed(index)
+  step.value=1
+  viewer.value?.scrollIntoView({block:'start'})
+}
+const personalPhoto = ref(null)
+const feed = computed(() => personalPhoto.value || feeds[selected.value])
+const sourceKind = computed(() => personalPhoto.value?.kind || (selected.value===3?'巡检记录片 · 含演练画面':'演练示例'))
+function leavePersonalPhoto() {
+  if (personalPhoto.value?.uploaded) URL.revokeObjectURL(personalPhoto.value.photo)
+  personalPhoto.value = null
+}
+function selectFeed(index) {
+  leavePersonalPhoto()
+  selected.value = index
+}
+function useWorkPhoto(photo) {
+  leavePersonalPhoto()
+  personalPhoto.value = {id:photo.id, name:photo.workTitle, photo:photo.url, fit:'contain', kind:'活动岗位照片',
+    time:new Date(photo.created_at).toLocaleString('zh-CN'), evidence:photo}
+  showRealPhotos.value=false
+}
 const videoError=ref(false)
 const activeVideo=computed(()=>Boolean(feed.value?.video)&&!videoError.value)
-watch(selected,()=>{videoError.value=false;clearDetection();clearAnalysis()})
+
 const stages=['多源发现','辅助识别','岗位补证','人工核查']
 const ROLE_OPTIONS=['保安','保洁','设施保障','医疗保障']
 const roleSelections=ref({})
@@ -68,20 +93,33 @@ function selectedRolesFor(f){if(!roleSelections.value[f.id])roleSelections.value
 function toggleRole(f,role){const list=selectedRolesFor(f);const i=list.indexOf(role);if(i>=0)list.splice(i,1);else list.push(role)}
 function removeRole(f,role){const list=selectedRolesFor(f);const i=list.indexOf(role);if(i>=0)list.splice(i,1)}
 function addCustomRole(f){const name=customRoleInput.value.trim();if(!name)return;const list=selectedRolesFor(f);if(!list.includes(name))list.push(name);customRoleInput.value=''}
-const purpose=computed(()=>props.phase==='perception'?'气象与多源影像汇集，为事前筹备、事中处置与事后复盘提供线索。':props.phase==='preparation'?'事前勘查：检查通道与设施，为资料核实补充依据。':props.phase==='experience'?'事后复盘：回看发现、影像与岗位接力过程。':'事中处置：汇集不同视角，定位需现场核查的问题。')
-watch(()=>props.phase,()=>{step.value=0;selected.value=0})
 function advance(){if(selected.value>=FIRST_EXAMPLE){selected.value=0;step.value=0;return}step.value=Math.min(3,step.value+1);if(step.value===2)selected.value=2}
 
 // —— 真实识别：把当前画面或上传的照片交给内网识别服务（YOLO），结果只是模型观察 ——
+const serviceLoading=ref(true), serviceReason=ref(''), frame=ref(null)
+let frameVersion=0, pendingFrame=null
 const detectReady=ref(false),detecting=ref(false),detection=ref(null),detectError=ref(''),videoEl=ref(null),fileInput=ref(null)
 const CLASS_COLORS={'人员':'#57e0c8','雨伞':'#9bb8ff','小汽车':'#ffc46b','货车':'#ffc46b','客车':'#ffc46b','摩托车/电动车':'#ffc46b','自行车':'#ffc46b'}
 function boxColor(name){return CLASS_COLORS[name]||'#d6dde2'}
-function clearDetection(){if(detection.value?.url)URL.revokeObjectURL(detection.value.url);detection.value=null;detectError.value=''}
 const analyzers=ref([]),ANALYZERS={deepseek:{label:'DeepSeek Flash',hint:'约7秒',wait:'通常 10 秒内'},qwen:{label:'Qwen 本地',hint:'约30秒',wait:'通常需要半分钟左右'}}
 const analyzeModel=ref((()=>{try{return localStorage.getItem('fuxing-analyze-model')||'deepseek'}catch{return 'deepseek'}})())
 watch(analyzeModel,v=>{try{localStorage.setItem('fuxing-analyze-model',v)}catch{}})
-onMounted(async()=>{try{const st=await http.get('/api/perception/status',{silent:true});detectReady.value=Boolean(st.available);analyzers.value=st.analyzers||[];if(analyzers.value.length&&!analyzers.value.includes(analyzeModel.value))analyzeModel.value=analyzers.value[0]}catch{detectReady.value=false;analyzers.value=[]}})
-onUnmounted(()=>{clearDetection();clearAnalysis()})
+async function loadService() {
+  serviceLoading.value=true
+  try {
+    const status=await http.get('/api/perception/status',{silent:true})
+    detectReady.value=Boolean(status.available)
+    serviceReason.value=status.reason || ''
+    analyzers.value=auth.user?.role==='student'?[]:(status.analyzers||[]).filter(id=>ANALYZERS[id])
+    if(analyzers.value.length&&!analyzers.value.includes(analyzeModel.value))analyzeModel.value=analyzers.value[0]
+  } catch {
+    detectReady.value=false
+    analyzers.value=[]
+    serviceReason.value='服务状态读取失败'
+  } finally {serviceLoading.value=false}
+}
+onMounted(loadService)
+onUnmounted(()=>{leavePersonalPhoto();resetFrame()})
 function canvasBlob(source,w,h){
   const scale=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas')
   c.width=Math.round(w*scale);c.height=Math.round(h*scale);c.getContext('2d').drawImage(source,0,0,c.width,c.height)
@@ -90,75 +128,115 @@ function canvasBlob(source,w,h){
 function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('画面加载失败'));i.src=src})}
 async function currentFrame(){
   if(activeVideo.value){const v=videoEl.value;if(!v||!v.videoWidth)throw new Error('视频尚未加载出画面');return canvasBlob(v,v.videoWidth,v.videoHeight)}
-  if(!feed.value.photo)throw new Error('该示例没有可识别的独立画面')
-  const img=await loadImage(feed.value.photo);return canvasBlob(img,img.naturalWidth,img.naturalHeight)
+  if(!feed.value.photo&&!feed.value.poster)throw new Error('该示例没有可识别的独立画面')
+  const img=await loadImage(feed.value.photo||feed.value.poster);return canvasBlob(img,img.naturalWidth,img.naturalHeight)
 }
-async function runDetection(getBlob,source){
-  if(detecting.value)return
-  detecting.value=true;detectError.value=''
-  try{
-    const blob=await getBlob()
-    const data=await http.post('/api/perception/detect',blob,{headers:{'Content-Type':blob.type||'image/jpeg'},silent:true,timeout:30000})
-    clearDetection();detection.value={...data,url:URL.createObjectURL(blob),blob,source}
-  }catch(e){detectError.value=e.response?.data?.message||e.message||'识别失败'}
-  finally{detecting.value=false}
-}
-function detectCurrent(){runDetection(currentFrame,feed.value.name)}
-// 小智看图研判：同一帧先做 YOLO 框选（秒级），再请 Qwen 读图（约半分钟）；切换来源后丢弃旧结果
 const analyzing=ref(false),analysis=ref(null),analysisError=ref(''),analysisElapsed=ref(0)
-let analysisSeq=0,analysisTimer=null
-function clearAnalysis(){analysisSeq++;analysis.value=null;analysisError.value='';analyzing.value=false;clearInterval(analysisTimer)}
-async function analyzeCurrent(){
+let analysisTimer=null
+function resetFrame() {
+  frameVersion++
+  pendingFrame=null
+  if(frame.value)URL.revokeObjectURL(frame.value.url)
+  frame.value=null
+  detection.value=null
+  detecting.value=false
+  detectError.value=''
+  analysis.value=null
+  analysisError.value=''
+  analyzing.value=false
+  clearInterval(analysisTimer)
+}
+watch(feed,()=>{videoError.value=false;resetFrame()},{flush:'sync'})
+function captureFrame() {
+  if(frame.value)return Promise.resolve(frame.value)
+  if(pendingFrame)return pendingFrame
+  const version=frameVersion, source=feed.value.name
+  pendingFrame=currentFrame().then(blob=>{
+    if(version!==frameVersion)return null
+    videoEl.value?.pause()
+    frame.value={blob,url:URL.createObjectURL(blob),source}
+    return frame.value
+  }).finally(()=>{if(version===frameVersion)pendingFrame=null})
+  return pendingFrame
+}
+async function detectCurrent() {
+  if(detecting.value)return
+  const version=frameVersion
+  detecting.value=true
+  detectError.value=''
+  try {
+    const shot=await captureFrame()
+    if(!shot||version!==frameVersion)return
+    const data=await http.post('/api/perception/detect',shot.blob,{headers:{'Content-Type':'image/jpeg'},silent:true,timeout:30000})
+    if(version===frameVersion)detection.value={...data,source:shot.source}
+  } catch(e) {
+    if(version===frameVersion)detectError.value=e.response?.data?.message||e.message||'识别失败'
+  } finally {if(version===frameVersion)detecting.value=false}
+}
+async function analyzeCurrent() {
   if(analyzing.value)return
-  const seq=++analysisSeq,target=feed.value,source=detection.value?.source||target.name
-  analyzing.value=true;analysisError.value='';analysis.value=null;analysisElapsed.value=0
-  const started=Date.now();clearInterval(analysisTimer);analysisTimer=setInterval(()=>{analysisElapsed.value=Math.round((Date.now()-started)/1000)},1000)
-  try{
-    const blob=detection.value?.blob||await currentFrame()
-    if(!detection.value&&detectReady.value)runDetection(async()=>blob,source)
-    const data=await http.post('/api/perception/analyze?model='+analyzeModel.value,blob,{headers:{'Content-Type':blob.type||'image/jpeg'},silent:true,timeout:170000})
-    if(seq===analysisSeq)analysis.value={...data,source,feedId:target.id}
-  }catch(e){if(seq===analysisSeq)analysisError.value=e.response?.data?.message||e.message||'研判失败'}
-  finally{if(seq===analysisSeq){analyzing.value=false;clearInterval(analysisTimer)}}
+  const version=frameVersion, model=analyzeModel.value
+  analyzing.value=true
+  analysisError.value=''
+  analysis.value=null
+  analysisElapsed.value=0
+  const started=Date.now()
+  analysisTimer=setInterval(()=>{analysisElapsed.value=Math.round((Date.now()-started)/1000)},1000)
+  try {
+    const shot=await captureFrame()
+    if(!shot||version!==frameVersion)return
+    if(detectReady.value&&!detection.value&&!detecting.value)detectCurrent()
+    const data=await http.post('/api/perception/analyze?model='+model,shot.blob,{headers:{'Content-Type':'image/jpeg'},silent:true,timeout:170000})
+    if(version===frameVersion)analysis.value={...data,source:shot.source}
+  } catch(e) {
+    if(version===frameVersion)analysisError.value=e.response?.data?.message||e.message||'研判失败'
+  } finally {if(version===frameVersion){analyzing.value=false;clearInterval(analysisTimer)}}
 }
 function adoptRoles(){const a=analysis.value;if(!a)return;const list=selectedRolesFor(feed.value);for(const r of a.roles)if(!list.includes(r))list.push(r)}
 function detectUpload(event){
   const file=event.target.files?.[0];event.target.value=''
   if(!file)return
   if(!file.type.startsWith('image/')){detectError.value='请选择图片文件';return}
-  runDetection(async()=>{const url=URL.createObjectURL(file);try{const img=await loadImage(url);return await canvasBlob(img,img.naturalWidth,img.naturalHeight)}finally{URL.revokeObjectURL(url)}},'上传的照片')
+  leavePersonalPhoto()
+  personalPhoto.value={id:'uploaded',name:file.name,photo:URL.createObjectURL(file),fit:'contain',kind:'本次上传',uploaded:true,time:''}
+  if(detectReady.value)detectCurrent()
 }
 const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';const parts=Object.entries(d.counts||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`);return parts.length?parts.join('、'):'未识别到已知目标'})
 </script>
 <template>
 <section class="perception">
 <header>
- <div><small>MULTI-SOURCE PERCEPTION</small><h2>多元感知 · 复兴小智</h2><p>{{purpose}}</p></div>
- <div class="top-actions"><a href="/videos/index.html" target="_blank" rel="noopener noreferrer">系统介绍片 ↗</a><button @click="open=!open" :aria-expanded="open">{{open?'收起':'展开演示'}}</button></div>
+ <div><h2>影像与核查</h2></div>
+ <div class="top-actions"><a href="/videos/fuxing-car/fuxing-intro.mp4?v=2" target="_blank" rel="noopener noreferrer">系统介绍片 ↗</a><button @click="open=!open" :aria-expanded="open">{{open?'收起':'展开演示'}}</button></div>
 </header>
 <div v-show="open">
 <slot name="priority"/>
 <div class="weather-slot"><slot/></div>
 
+<div class="evidence-tools">
+ <button v-if="activityId" class="evidence-entry" @click="showRealPhotos=true">查看活动岗位照片<span v-if="!photosBusy&&!photosError">（{{realPhotos.length}}）</span></button>
+ <span role="status">{{serviceLoading?'正在读取识别服务…':detectReady?'目标识别已连接':(serviceReason||'目标识别暂不可用')}} · {{analyzers.length?'可选研判模型：'+analyzers.map(a=>ANALYZERS[a].label).join('、'):'看图研判暂不可用'}}</span>
+ <button v-if="!serviceLoading&&!detectReady" class="refresh-services" @click="loadService">刷新服务状态</button>
+</div>
 <div class="sensing-layout">
  <!-- 左：来源 + 画面 + 识别结果 -->
  <div class="stage-col">
   <div class="source-tabs" role="group" aria-label="画面来源">
-   <button v-for="(f,i) in feeds.slice(0,FIRST_EXAMPLE)" :key="f.id" :aria-pressed="selected===i" :class="{active:selected===i}" @click="selected=i">
+   <button v-for="(f,i) in feeds.slice(0,FIRST_EXAMPLE)" :key="f.id" :aria-pressed="!personalPhoto&&selected===i" :class="{active:!personalPhoto&&selected===i}" @click="selectFeed(i)">
     <span class="source-icon">{{['◎','▣','▧','◈'][i]}}</span>
-    <span class="source-text"><b>{{f.name}}</b><small>{{f.tag}} · {{f.id}}</small></span>
-    <span class="role-badge">{{f.role}}</span>
+    <span class="source-text"><b>{{f.name}}</b><small>{{f.tag}}</small></span>
+
    </button>
   </div>
 
-  <div class="viewer">
-   <div class="viewer-bar"><b>{{feed.name}}</b><span>{{feed.time}}</span></div>
-   <div class="frame" :class="{'has-video':activeVideo}" :style="activeVideo?undefined:feed.photo?{backgroundImage:`url(${feed.photo})`,backgroundSize:feed.fit||'cover',backgroundPosition:'center',backgroundRepeat:'no-repeat',backgroundColor:feed.fit?'#081720':undefined}:{backgroundPosition:feed.position,backgroundSize:`${(feed.columns||3)*100}% auto`,backgroundImage:`url(${feed.asset||'/images/perception-demo-triptych.png'})`}">
+  <div class="viewer" ref="viewer">
+   <div class="viewer-bar"><b>{{feed.name}}</b><span>{{sourceKind}}<template v-if="feed.time"> · {{feed.time}}</template></span></div>
+   <div class="frame" :class="{'has-video':activeVideo}" :style="activeVideo?undefined:(feed.photo||feed.poster)?{backgroundImage:`url(${feed.photo||feed.poster})`,backgroundSize:feed.fit||'cover',backgroundPosition:'center',backgroundRepeat:'no-repeat',backgroundColor:feed.fit?'#081720':undefined}:{backgroundPosition:feed.position,backgroundSize:`${(feed.columns||3)*100}% auto`,backgroundImage:`url(${feed.asset||'/images/perception-demo-triptych.png'})`}">
     <video v-if="activeVideo" ref="videoEl" :key="feed.id" :src="feed.video" :poster="feed.poster" :aria-label="feed.name+'演示视频'" controls autoplay muted loop playsinline preload="metadata" @error="videoError=true"/>
-    <div v-if="!activeVideo&&overlay&&step>=1&&!detection" class="recognition-box"><span>{{feed.finding}}</span></div>
-    <div v-if="detection" class="detect-layer">
-     <img :src="detection.url" alt="送去识别的画面"/>
-     <svg :viewBox="`0 0 ${detection.width} ${detection.height}`" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="'识别结果：'+detectionSummary">
+    <div v-if="!personalPhoto&&!activeVideo&&overlay&&step>=1&&!frame" class="recognition-box"><span>{{feed.finding}}</span></div>
+    <div v-if="frame" class="detect-layer">
+     <img :src="frame.url" alt="本次识别与研判使用的画面"/>
+     <svg v-if="detection" :viewBox="`0 0 ${detection.width} ${detection.height}`" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="'识别结果：'+detectionSummary">
       <g v-for="(d,i) in detection.detections" :key="'d'+i"><rect :x="d.box[0]*detection.width" :y="d.box[1]*detection.height" :width="(d.box[2]-d.box[0])*detection.width" :height="(d.box[3]-d.box[1])*detection.height" fill="none" :stroke="boxColor(d.name)" :stroke-width="detection.width/420" vector-effect="non-scaling-stroke"/></g>
       <g v-for="(f,i) in detection.suspected_falls" :key="'f'+i"><rect :x="f.box[0]*detection.width" :y="f.box[1]*detection.height" :width="(f.box[2]-f.box[0])*detection.width" :height="(f.box[3]-f.box[1])*detection.height" fill="#ff5a4d22" stroke="#ff5a4d" :stroke-width="detection.width/260" vector-effect="non-scaling-stroke"/><text :x="f.box[0]*detection.width" :y="Math.max(detection.height*0.035,f.box[1]*detection.height-detection.height*0.012)" fill="#ff8a80" :font-size="detection.height*0.034" font-weight="700" paint-order="stroke" stroke="#081720" :stroke-width="detection.height*0.006">疑似跌倒</text></g>
      </svg>
@@ -169,11 +247,10 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
     <div class="tool-group">
      <template v-if="detectReady">
       <button class="detect-btn" :disabled="detecting" @click="detectCurrent">{{detecting?'识别中…':'识别当前画面'}}</button>
-      <button :disabled="detecting" @click="fileInput.click()">上传照片识别</button>
-      <button v-if="detection" @click="clearDetection">返回原画面</button>
      </template>
-     <button v-if="!activeVideo&&!detection" @click="overlay=!overlay">{{overlay?'隐藏标注':'显示标注'}}</button>
-     <button v-if="feed.id==='PHOTO-DEMO-03'" @click="showRealPhotos=true">查看真实岗位照片（{{realPhotos.length}}）</button>
+     <button v-if="detectReady||analyzers.length" @click="fileInput.click()">选择本地照片</button>
+     <button v-if="frame" @click="resetFrame">返回原画面</button>
+     <button v-if="!personalPhoto&&!activeVideo&&!frame" @click="overlay=!overlay">{{overlay?'隐藏标注':'显示标注'}}</button>
     </div>
     <div v-if="analyzers.length" class="tool-group analyze-group">
      <span class="analyze-switch" role="radiogroup" aria-label="研判模型"><button v-for="m in analyzers" :key="m" type="button" role="radio" :aria-checked="analyzeModel===m" :class="{on:analyzeModel===m}" :disabled="analyzing" @click="analyzeModel=m">{{ANALYZERS[m].label}}<small>{{ANALYZERS[m].hint}}</small></button></span>
@@ -185,7 +262,7 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
 
   <div v-if="detection||detectError" class="detect-result" role="status">
    <template v-if="detection"><b>模型识别 · {{detection.source}}</b><span>{{detectionSummary}}</span><span v-if="detection.suspected_falls.length" class="detect-alert">疑似跌倒 {{detection.suspected_falls.length}} 处</span><small>YOLO 检测与姿态估计，用时 {{detection.ms}} 毫秒。这是模型观察，可能漏检或误判，须由人员核查。</small></template>
-   <span v-else class="detect-alert">{{detectError}}</span>
+   <span v-if="detectError" class="detect-alert">{{detectError}}</span>
   </div>
  </div>
 
@@ -201,7 +278,7 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
      <div><span>须到现场核实</span><ul><li v-for="(x,i) in analysis.verify" :key="'v'+i">{{x}}</li></ul></div>
     </div>
     <div class="analysis-foot">
-     <span v-if="analysis.roles.length" class="analysis-roles">建议岗位：<b v-for="r in analysis.roles" :key="r" class="analysis-role">{{r}}</b><button @click="adoptRoles">加入关联岗位</button></span>
+     <span v-if="analysis.roles.length" class="analysis-roles">建议岗位：<b v-for="r in analysis.roles" :key="r" class="analysis-role">{{r}}</b><button v-if="!personalPhoto" @click="adoptRoles">加入演练岗位</button></span>
      <small>模型读图判断，可能看错或遗漏，须由岗位人员现场核查后再处置。</small>
     </div>
    </template>
@@ -210,7 +287,16 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
    <p v-else class="analysis-wait">点视频下方的“小智看图研判”，小智会读当前这一帧，列出看得见的事实、可能的风险和须到现场核实的事项。</p>
   </div>
 
-  <div class="analysis">
+  <div v-if="personalPhoto" class="analysis evidence-detail">
+    <small>{{sourceKind}}</small><h3>{{feed.name}}</h3>
+    <template v-if="personalPhoto.evidence">
+      <p>{{personalPhoto.evidence.workLocation||'未登记地点'}} · {{personalPhoto.evidence.uploader}}</p>
+      <router-link :to="{path:'/workbench/'+taskSection,query:{activity:activityId,task:personalPhoto.evidence.workId}}">查看来源任务 →</router-link>
+      <PhotoVerificationTask v-if="canDispatch" :key="feed.id" :activity-id="activityId" :photo="personalPhoto.evidence" :analysis="analysis"/>
+    </template>
+    <p v-else>此图片仅用于本次查看。需要派单时，请选择本活动已登记的岗位照片。</p>
+   </div>
+   <div v-else class="analysis">
    <small>预设案例 · 核查流程演示</small>
    <ol class="stages"><li v-for="(s,i) in stages" :key="s" :class="{done:i<=step}"><b>{{i+1}}</b>{{s}}</li></ol>
    <h3>{{step===0?'从视频与照片收集线索':feed.finding}}</h3>
@@ -231,7 +317,7 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
 </div>
 
 <section class="car-section" aria-labelledby="car-title">
- <h3 id="car-title">巡检小车 · 复兴岛实地 <small>复兴小智的移动巡检伙伴：室外园区道路与场馆内部巡航，近距查看风险并回传画面</small></h3>
+ <h3 id="car-title">巡检小车 · 复兴岛实地 <small>2 部介绍片 · 6 段场馆演练</small></h3>
  <div class="car-layout">
   <div class="car-player">
    <video v-if="carPlaying" :key="carClip.id" :src="carClip.video" :poster="carClip.poster" :aria-label="carClip.title+'视频'" controls autoplay playsinline preload="metadata"/>
@@ -250,15 +336,23 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
 
 <section v-for="g in galleryGroups" :key="g.key" class="example-gallery" :class="'gallery-'+g.key">
  <h3>{{g.title}} <small>{{g.hint}}</small></h3>
- <div class="example-grid"><button v-for="{f:example,i} in g.items" :key="example.id" :class="{active:selected===i}" @click="selected=i;step=1"><span class="example-thumb" :style="example.photo?{backgroundImage:`url(${example.photo})`,backgroundSize:'cover',backgroundPosition:'center'}:{backgroundImage:`url(${example.asset})`,backgroundPosition:example.thumb,backgroundSize:`${(example.columns||3)*100}% auto`}"/><b>{{example.name}}</b><small>{{example.tag}}</small><span class="role-badge">{{example.role}}</span></button></div>
+ <div class="example-grid"><button v-for="{f:example,i} in g.items" :key="example.id" :class="{active:!personalPhoto&&selected===i}" @click="selectExample(i)"><span class="example-thumb" :style="example.photo?{backgroundImage:`url(${example.photo})`,backgroundSize:'cover',backgroundPosition:'center'}:{backgroundImage:`url(${example.asset})`,backgroundPosition:example.thumb,backgroundSize:`${(example.columns||3)*100}% auto`}"/><b>{{example.name}}</b><small>{{example.tag}}</small><span class="role-badge">{{example.role}}</span></button></div>
 </section>
 
 <footer class="perception-foot">
- <details class="warning-process"><summary>图片 / 视频如何形成预警线索</summary><p>{{detectReady?'本页的预设案例与文字研判是演示内容；点击“识别当前画面”或“上传照片识别”得到的方框和计数来自真实的识别服务。':'当前展示流程说明与预设案例，尚未接入真实影像识别服务。'}}</p><div class="warning-steps"><article><b>01 · 采集与质量检查</b><p>保留设备、位置、采集时间和原始画面。视频按时间抽帧，模糊或遮挡画面提示补采。</p></article><article><b>02 · 识别可见现象</b><p>视觉模型识别疑似积水、烟雾、通道障碍等，返回画面区域、时间点和不确定项。</p></article><article><b>03 · 规则与连续性判断</b><p>视频核对连续多帧是否持续出现，再结合区域用途和业务规则形成提示；单张照片不判断趋势。</p></article><article><b>04 · 人工核查与处置</b><p>候选提示携带原始证据，交给责任岗位确认、补拍或排除误报，之后按权限安排处置。</p></article></div><div class="warning-example"><b>本例候选提示 · {{step>=1?feed.finding+'，待现场核查':'等待展开预设识别结果'}}</b><p>依据：{{feed.id}} · {{feed.time}} · {{feed.tag}}。{{feed.unknown}}</p><p>下一步：{{feed.nextStep||(selected>=FIRST_EXAMPLE?'交对应责任岗位补充现场材料并核查。':'补拍全景和排水口、现场核查。')}}系统关注提示不等于官方预警，不自动发布撤离或恢复指令。</p></div></details>
- <p class="perception-note">本页影像为复兴岛实地拍摄与演练示例，不是实时采集画面。</p>
+ <p class="perception-note">来源切换区展示复兴岛巡检资料与演练素材。活动岗位照片由执行人员在任务中上传。</p>
 </footer>
 </div>
-<div v-if="showRealPhotos" class="modal-backdrop" @click.self="showRealPhotos=false"><div class="real-photos-modal" role="dialog" aria-modal="true" aria-label="真实岗位照片"><header><h3>真实岗位照片 <small>真实数据 · 非模拟</small></h3><button class="icon-close" @click="showRealPhotos=false" aria-label="关闭">×</button></header><p v-if="!realPhotos.length" class="photos-empty">当前活动暂无岗位上传的现场照片；执行人员在"我的当班"提交任务时可以拍照上传，上传后会出现在这里。</p><div v-else class="real-photos-grid"><router-link v-for="p in realPhotos" :key="p.id" class="real-photo-card" :to="{path:'/workbench/'+(canDecide?'dispatch':'tasks'),query:{activity:activityId}}" @click="showRealPhotos=false"><img :src="p.url" :alt="p.workTitle"/><div class="real-photo-meta"><b>{{p.workTitle}}</b><span>{{p.workLocation||'地点待补充'}}</span><span>{{p.uploader}} · {{new Date(p.created_at).toLocaleString('zh-CN')}}</span></div></router-link></div></div></div>
+<el-dialog v-model="showRealPhotos" title="活动岗位照片" width="min(760px, 94vw)" destroy-on-close>
+  <p v-if="photosBusy" role="status">正在读取当前活动的照片…</p>
+  <div v-else-if="photosError" role="alert">{{photosError}} <button @click="$emit('reload-photos')">重试读取</button></div>
+  <p v-else-if="!realPhotos.length" class="photos-empty">当前活动暂无岗位上传的现场照片。</p>
+  <div v-else class="real-photos-grid">
+    <button v-for="p in realPhotos" :key="p.id" class="real-photo-card" @click="useWorkPhoto(p)">
+      <img :src="p.url" :alt="p.workTitle"/><span class="real-photo-meta"><b>{{p.workTitle}}</b><span>{{p.workLocation||'未登记地点'}}</span><span>{{p.uploader}} · {{new Date(p.created_at).toLocaleString('zh-CN')}}</span></span>
+    </button>
+  </div>
+</el-dialog>
 </section>
 </template>
 <style scoped>
@@ -307,4 +401,16 @@ const detectionSummary=computed(()=>{const d=detection.value;if(!d)return '';con
 .gallery-car .example-grid button{background:#f1f7f5}
 @media(max-width:860px){.car-layout{grid-template-columns:1fr}.car-list{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.car-list-head{grid-column:1/-1}}
 @media(max-width:650px){.car-section{margin:0 12px 16px;padding:12px}.car-section h3 small{display:block;margin:4px 0 0}.car-thumb{width:56px}.source-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.evidence-tools{margin:14px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.evidence-tools>span{font-size:12px;color:#49615f}.perception .evidence-entry{padding:9px 14px;background:#185c51;color:white;font-weight:600}.perception .refresh-services{font-size:12px}.viewer-bar{gap:10px;flex-wrap:wrap}.evidence-detail a{color:#1b6459}.evidence-detail{overflow-wrap:anywhere}.real-photo-card{font:inherit;text-align:left;cursor:pointer;padding:0;background:white}.real-photo-meta{display:grid;text-align:left}.real-photos-grid{max-height:60vh;overflow:auto}
+@media(max-width:650px){.evidence-tools{margin:12px}.evidence-tools>span{flex:1 1 55%}}
+.viewer{scroll-margin-top:80px}.perception .refresh-services{padding:4px 7px;background:transparent;border-color:transparent;text-decoration:underline;color:#25655b}
+@media(max-width:650px){
+  .perception>header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:12px}
+  .perception>header h2{font-size:16px;margin:0}.perception .top-actions{margin:0;gap:5px}
+  .perception .top-actions :is(a,button){padding:6px}
+  .perception .evidence-tools{gap:4px 8px;margin:8px 12px}.evidence-tools>span{flex:1 1 auto}
+  .perception .source-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .perception .source-tabs button{min-height:40px;justify-content:center;align-items:center;padding:6px 1px}
+  .perception .source-text b{font-size:12px}.perception .source-tabs small{display:none}
+}
 </style>

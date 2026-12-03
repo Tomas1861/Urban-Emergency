@@ -69,7 +69,8 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await admin.p.setViewportSize({width:1440,height:1000})
   await admin.p.goto('http://127.0.0.1:5173/showcase/decision?phase=perception&activity='+a.id)
   const sensing=admin.p.locator('.perception')
-  await sensing.getByRole('heading',{name:'多元感知 · 复兴小智'}).waitFor()
+  await sensing.getByRole('heading',{name:'影像与核查'}).waitFor()
+  await sensing.locator('.environment summary').click()
   await sensing.getByRole('heading',{name:/复兴岛气象态势/}).waitFor()
   let frameBox=await sensing.locator('.frame').boundingBox();assert.ok(Math.abs(frameBox.width/frameBox.height-16/9)<0.02)
   const viewerBox=await sensing.locator('.viewer').boundingBox();assert.ok(Math.abs(frameBox.width-(viewerBox.width-2))<1)
@@ -109,7 +110,7 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await sensing.getByRole('button',{name:/无人机巡查/}).click()
   await sensing.getByRole('button',{name:/固定摄像头/}).click()
   await sensing.locator('video').waitFor({state:'visible'})
-  assert.equal(await sensing.getByRole('link',{name:'系统介绍片 ↗',exact:true}).getAttribute('href'),'/videos/index.html')
+  assert.equal(await sensing.getByRole('link',{name:'系统介绍片 ↗',exact:true}).getAttribute('href'),'/videos/fuxing-car/fuxing-intro.mp4?v=2')
   await sensing.getByRole('button',{name:'演示岗位补拍 →'}).click()
   assert.equal(await sensing.locator('video').count(),0)
   await sensing.getByRole('button',{name:'查看人工核查结果 →'}).click()
@@ -264,6 +265,68 @@ uvicorn.run('app.main:app',host='127.0.0.1',port=${port})`],{cwd:backend,env:{..
   await reviewer.p.getByRole('button',{name:/返回审核台核对待验收事项/}).click()
   await reviewer.p.getByRole('heading',{name:'审核台',exact:true}).waitFor()
   assert.equal((await guard.c.request.get(api+'/api/workbench/accounts')).status(),403);assert.deepEqual(errors,[])
+  // A delayed detector must never attach its frame to a newly selected source.
+  await admin.c.route('**/api/perception/status',r=>r.fulfill({json:{success:true,data:{available:true,analyzers:['deepseek']}}}))
+  let releaseDetection
+  const detectionGate=new Promise(resolve=>{releaseDetection=resolve})
+  await admin.c.route('**/api/perception/detect',async r=>{
+    await detectionGate
+    await r.fulfill({json:{success:true,data:{width:1,height:1,counts:{},detections:[],suspected_falls:[]}}})
+  })
+  await admin.p.goto('http://127.0.0.1:5173/showcase/perception?activity='+a.id)
+  await sensing.getByRole('button',{name:/岗位拍照/}).click()
+  const requested=admin.p.waitForRequest(r=>r.url().endsWith('/api/perception/detect'))
+  await sensing.getByRole('button',{name:'识别当前画面'}).click()
+  await requested
+  await sensing.getByRole('group',{name:'画面来源'}).getByRole('button',{name:/巡检小车/}).click()
+  const finished=admin.p.waitForResponse(r=>r.url().endsWith('/api/perception/detect'))
+  releaseDetection()
+  await finished
+  assert.equal(await sensing.locator('.detect-layer, .detect-result').count(),0)
+
+  const other=await call(admin.c,'POST','/api/activities',{name:'照片切换验收乙',type:'演出',location:'测试',start_time:'2026-12-01T08:00:00',end_time:'2026-12-01T10:00:00'})
+  await admin.p.reload()
+  const photosButton=admin.p.getByRole('button',{name:/查看活动岗位照片/})
+  await photosButton.click()
+  await admin.p.locator('.real-photo-card').first().waitFor()
+  await admin.p.keyboard.press('Escape')
+  let releasePhotos
+  const photoGate=new Promise(resolve=>{releasePhotos=resolve})
+  const otherTasks=url=>url.pathname==='/api/workbench/tasks'&&url.searchParams.get('activity_id')===other.id
+  await admin.c.route(otherTasks,async r=>{await photoGate;await r.fulfill({status:503,json:{message:'测试读取失败'}})})
+  await admin.p.locator('.activity-picker select').selectOption(other.id)
+  await photosButton.click()
+  const photoDialog=admin.p.getByRole('dialog',{name:'活动岗位照片'})
+  await photoDialog.getByText('正在读取当前活动的照片…').waitFor()
+  assert.equal(await photoDialog.locator('.real-photo-card').count(),0)
+  releasePhotos()
+  await photoDialog.getByText('测试读取失败').waitFor()
+  await admin.c.unroute(otherTasks)
+  await photoDialog.getByRole('button',{name:'重试读取'}).click()
+  await photoDialog.getByText('当前活动暂无岗位上传的现场照片。').waitFor()
+  await admin.p.keyboard.press('Escape')
+
+  // Use the real coordinator's evidence, assignment endpoint and receipt link.
+  await dispatch.c.route('**/api/perception/status',r=>r.fulfill({json:{success:true,data:{available:false,reason:'测试配置',analyzers:['deepseek']}}}))
+  await dispatch.c.route('**/api/perception/analyze?*',r=>r.fulfill({json:{success:true,data:{
+    model:'测试模型',provider:'deepseek',ms:10,summary:'测试图片待到场复核',observations:[],risks:[],verify:['入口是否可通行'],roles:['保安'],
+  }}}))
+  lastPage=dispatch.p
+  await dispatch.p.goto('http://127.0.0.1:5173/showcase/perception?activity='+a.id)
+  await dispatch.p.getByRole('button',{name:/查看活动岗位照片/}).click()
+  await dispatch.p.locator('.real-photo-card').filter({hasText:'东侧通道巡查'}).first().click()
+  await dispatch.p.getByRole('button',{name:'小智看图研判'}).click()
+  await dispatch.p.getByText('测试图片待到场复核',{exact:true}).waitFor()
+  await dispatch.p.getByRole('button',{name:'发起现场核查'}).click()
+  await dispatch.p.getByLabel('执行人员',{exact:true}).selectOption(ids.guard)
+  await dispatch.p.getByLabel('核查要求').fill('回到原拍摄位置核对通道并复拍。')
+  await dispatch.p.getByRole('button',{name:'确认分派'}).click()
+  await dispatch.p.getByRole('link',{name:'查看已分派的核查任务 →'}).click()
+  await dispatch.p.getByRole('dialog',{name:'任务详情'}).waitFor()
+  await dispatch.p.waitForFunction(()=>document.querySelector('.source-photo img')?.naturalWidth>0)
+  assert.match(await dispatch.p.locator('.source-observation').innerText(),/入口是否可通行/)
+  assert.equal(await dispatch.p.locator('.fx-drawer .fx-photos img').count(),0)
+  assert.deepEqual(errors,[])
   console.log('PASS isolated real backend: independent dispatch, preparation submit/approve, approved snapshot, return/resubmit, setup, role login, dispatch, mobile SOP/photo/submit, separate acceptance, candidate publication, isolation; no page errors')
  }catch(e){if(browser)for(const c of browser.contexts())for(const p of c.pages())console.error('Page:',p.url(),(await p.locator('body').innerText()).slice(-2400));throw e}
  finally{if(browser)await browser.close();server.kill('SIGTERM');if(server.exitCode===null)await new Promise(resolve=>server.once('exit',resolve));rmSync(dir,{recursive:true,force:true})}

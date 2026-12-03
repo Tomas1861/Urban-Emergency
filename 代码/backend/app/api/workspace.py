@@ -1,4 +1,6 @@
+import hashlib
 import json
+from uuid import UUID, NAMESPACE_URL, uuid5
 import secrets
 from datetime import datetime, timezone
 from pathlib import Path
@@ -117,6 +119,12 @@ def revoke_member(id:str,user=Depends(current_user),db:Session=Depends(get_db)):
     if session_for(db,member.activity_id):raise BusinessError('TEACHING_MEMBERSHIP','教学岗位发布后固定，不从业务授权入口撤销',status_code=403)
     audit(db,user,'membership.revoke',member);db.delete(member);db.commit();return ok({'revoked':True})
 
+class PerceptionPhotoInput(BaseModel):
+    photo_id: str = Field(min_length=1, max_length=40)
+    request_id: UUID
+    model_observation: str = Field(default='', max_length=5000)
+
+
 class WorkInput(BaseModel):
     activity_id:str
     assignee_id:str
@@ -129,6 +137,7 @@ class WorkInput(BaseModel):
     source_task_id:str|None=None
     experience_id:str|None=None
     preparation_version_id:str|None=None
+    perception_photo: PerceptionPhotoInput | None = None
 
 @router.get('/unassigned-tasks')
 def unassigned(activity_id:str,user=Depends(current_user),db:Session=Depends(get_db)):
@@ -149,8 +158,21 @@ def create_work(payload:WorkInput,user=Depends(current_user),db:Session=Depends(
     if account.status!='active' or 'executor' not in duties(db,account,payload.activity_id):
         raise BusinessError('INVALID_ASSIGNEE','请选择该活动已授权的现场执行人员')
     if any(not s.strip() or len(s)>3000 for s in payload.sop): raise BusinessError('INVALID_SOP','每个步骤须有内容且不超过 3000 字')
-    values=payload.model_dump(exclude={'experience_id','preparation_version_id'})
+    values=payload.model_dump(exclude={'experience_id','preparation_version_id','perception_photo'})
     history=[{'action':'assigned','by':user.username,'user_id':user.id,'at':now(),'note':'任务已分派'}]
+    source = payload.perception_photo
+    if source:
+        photo = get_or_404(db, WorkEvidence, source.photo_id)
+        original = check_work(db, user, photo.work_id)
+        if original.activity_id != payload.activity_id:
+            raise BusinessError('INVALID_SOURCE_PHOTO', '照片与核查任务须属于同一活动')
+        values['id'] = 'WORK-' + uuid5(NAMESPACE_URL, f'{user.id}/{payload.activity_id}/{source.request_id}').hex
+        signature = hashlib.sha256(payload.model_dump_json().encode()).hexdigest()
+        history[0]['perception_photo'] = {
+            'photo_id': photo.id, 'work_id': original.id, 'title': original.title,
+            'uploaded_at': photo.created_at.isoformat(), 'uploader': names(db, photo.uploaded_by),
+            'model_observation': source.model_observation, 'signature': signature,
+        }
     if payload.source_task_id:
         t=get_or_404(db,Task,payload.source_task_id)
         e=get_or_404(db,Event,t.plan.event_id)
@@ -175,7 +197,14 @@ def create_work(payload:WorkInput,user=Depends(current_user),db:Session=Depends(
     db.add(w)
     try: db.flush()
     except IntegrityError as exc:
-        db.rollback();raise BusinessError('ALREADY_ASSIGNED','该方案任务已分派',status_code=409) from exc
+        db.rollback()
+        if source:
+            existing = db.get(WorkItem, values['id'])
+            if existing and existing.history[0].get('perception_photo', {}).get('signature') == signature:
+                return ok(work_out(db, existing))
+            if existing:
+                raise BusinessError('VERSION_CONFLICT', '该次核查任务已创建，请刷新后查看', status_code=409) from exc
+        raise BusinessError('ALREADY_ASSIGNED','该方案任务已分派',status_code=409) from exc
     audit(db,user,'task.assign',w);db.commit();return ok(work_out(db,w))
 
 @router.get('/tasks')
@@ -274,6 +303,19 @@ async def upload_photo(id:str,file:UploadFile=File(...),user=Depends(current_use
     except Exception:
         db.rollback();path.unlink(missing_ok=True);raise
     return ok(work_out(db,w))
+
+@router.get('/tasks/{id}/source-photo')
+def task_source_photo(id: str, user=Depends(current_user), db: Session=Depends(get_db)):
+    work = check_work(db, user, id)
+    source = next((entry['perception_photo'] for entry in work.history if 'perception_photo' in entry), None)
+    if not source:
+        raise NotFoundError('任务没有关联原始线索照片')
+    photo = get_or_404(db, WorkEvidence, source['photo_id'])
+    original = get_or_404(db, WorkItem, photo.work_id)
+    if original.activity_id != work.activity_id or original.id != source['work_id']:
+        raise NotFoundError('来源照片不可用')
+    return FileResponse(photo.path, media_type=photo.media_type, headers={'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'})
+
 
 @router.get('/photos/{id}')
 def get_photo(id:str,user=Depends(current_user),db:Session=Depends(get_db)):

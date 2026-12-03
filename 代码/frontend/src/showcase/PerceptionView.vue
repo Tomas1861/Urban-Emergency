@@ -16,14 +16,69 @@ async function loadWeather(refresh=false){const id=activityId.value,n=++weatherR
 watch(activityId,()=>{weather.value=null;loadWeather()},{immediate:true})
 function select(event){router.replace({query:{...route.query,activity:event.target.value}})}
 function photoUrl(url){return (http.defaults.baseURL||'').replace(/\/$/,'')+url}
-const photos=ref([])
-let photosRequest=0
-async function loadPhotos(){const id=activityId.value,n=++photosRequest;if(!id){photos.value=[];return}try{const tasks=await http.get('/api/workbench/tasks',{params:{activity_id:id}});if(n!==photosRequest)return;photos.value=tasks.flatMap(t=>t.evidence.map(e=>({...e,workTitle:t.title,workLocation:t.location,workId:t.id}))).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,30)}catch(e){if(n===photosRequest)photos.value=[]}}
-watch(activityId,loadPhotos,{immediate:true})
-const realPhotosForDemo=computed(()=>photos.value.map(p=>({...p,url:photoUrl(p.url)})))
+const photos = ref([])
+const photosBusy = ref(false)
+const photosError = ref('')
+const membership = computed(() => auth.user?.activities.find(a => a.id === activityId.value))
+const canDispatch = computed(() => membership.value?.mode !== 'teaching' &&
+  (auth.user?.admin || membership.value?.duties.includes('coordinator')))
+const taskSection = computed(() => {
+  if (auth.user?.admin || membership.value?.duties.includes('coordinator')) return 'dispatch'
+  if (membership.value?.duties.includes('reviewer')) return 'reviews'
+  return 'tasks'
+})
+let photosRequest = 0
+async function loadPhotos() {
+  const id = activityId.value
+  const request = ++photosRequest
+  photos.value = []
+  photosError.value = ''
+  photosBusy.value = Boolean(id)
+  if (!id) return
+  try {
+    const tasks = await http.get('/api/workbench/tasks', {params: {activity_id: id}, silent: true})
+    if (request !== photosRequest) return
+    photos.value = tasks.flatMap(task => task.evidence.map(photo => ({
+      ...photo, url: photoUrl(photo.url), workTitle: task.title, workLocation: task.location, workId: task.id,
+    }))).sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,30)
+  } catch (e) {
+    if (request === photosRequest) photosError.value = e.response?.data?.message || '活动照片读取失败'
+  } finally {
+    if (request === photosRequest) photosBusy.value = false
+  }
+}
+watch(activityId, loadPhotos, {immediate:true, flush:'sync'})
 </script>
 <template>
-<div><div class="sc-page-heading"><div><div class="eyebrow">PERCEPTION & EVIDENCE</div><h1>多元感知</h1><p>现场影像发现、环境气象与风险提示，为活动决策提供可追溯线索。</p></div><router-link v-if="activityId&&canDecide" class="btn primary" :to="{path:'/showcase/decision',query:{activity:activityId,phase:decisionPhase}}">进入应急决策中心 →</router-link></div><label class="activity-picker">感知关联活动 <select :value="activityId" @change="select"><option value="" disabled>选择已授权活动</option><option v-for="a in activities" :key="a.id" :value="a.id">{{a.name}}</option></select></label><p v-if="error" role="alert">{{error}}</p>
-<PerceptionDemo phase="perception" :real-photos="realPhotosForDemo" :activity-id="activityId" :can-decide="canDecide"><section class="environment"><h2>环境与气象 · 判断依据</h2><p>气象数据与下方现场影像共同作为研判参考；GIS 按需展开。</p><p v-if="weatherError" role="alert">{{weatherError}}</p><WeatherMap v-if="activityId" :key="activityId" :weather="weather" :busy="weatherBusy" hide-library @refresh="loadWeather(true)"/><p v-else class="empty-weather">选择活动后显示气象态势。</p></section></PerceptionDemo></div>
+  <div class="perception-page">
+    <div class="sc-page-heading">
+      <div><h1>多元感知</h1><p>查看活动现场照片、研判线索，安排岗位核查。</p></div>
+      <router-link v-if="activityId && canDecide" class="btn primary" :to="{path:'/showcase/decision',query:{activity:activityId,phase:decisionPhase}}">进入应急决策中心 →</router-link>
+    </div>
+    <label class="activity-picker">当前活动
+      <select :value="activityId" @change="select"><option value="" disabled>选择已授权活动</option><option v-for="a in activities" :key="a.id" :value="a.id">{{a.name}}</option></select>
+    </label>
+    <p v-if="error" role="alert">{{error}}</p>
+    <PerceptionDemo :key="activityId" :real-photos="photos" :activity-id="activityId" :can-dispatch="canDispatch"
+      :task-section="taskSection" :photos-busy="photosBusy" :photos-error="photosError" @reload-photos="loadPhotos">
+      <details class="environment">
+        <summary>环境与气象 <span>{{ weather?.site?.label || '活动参考点' }} · 天气与 GIS</span></summary>
+        <p v-if="weatherError" role="alert">{{weatherError}}</p>
+        <WeatherMap v-if="activityId" :weather="weather" :busy="weatherBusy" hide-library @refresh="loadWeather(true)"/>
+        <p v-else>选择活动后显示气象态势。</p>
+      </details>
+    </PerceptionDemo>
+  </div>
 </template>
-<style scoped>.environment{padding:18px 0 4px}.environment h2{font-size:17px;color:#d7e8ef}.environment>p{font-size:12px;color:#a5c0cf;margin-top:8px}.activity-picker{display:flex;align-items:center;gap:12px;color:#395565;font-size:13px;margin:20px 0}.activity-picker select{padding:10px 14px;border:1px solid #c7d7df;border-radius:8px;max-width:75%;background:white;color:#264756}.empty-weather{padding:20px}</style>
+<style scoped>
+.activity-picker{display:flex;align-items:center;gap:12px;color:#37545d;font-weight:600;margin:16px 0}
+.activity-picker select{min-width:0;max-width:75%;padding:9px 14px;border:1px solid #c7d7df;border-radius:8px;background:white;color:#264756}
+.environment{border:1px solid #d7e3e1;border-radius:8px;padding:11px 14px;background:#f6faf9;color:#294b48}
+.environment summary{cursor:pointer;font-size:14px;font-weight:600}.environment summary span{font-weight:400;font-size:12px;margin-left:8px;color:#4f6866}
+@media(max-width:650px){
+  .perception-page .sc-page-heading{display:grid;grid-template-columns:1fr auto;align-items:start;gap:7px}
+  .perception-page .sc-page-heading .btn{font-size:12px;padding:7px 9px;min-height:32px}
+  .perception-page .sc-page-heading p{font-size:12px;line-height:1.5;margin-top:5px}
+  .activity-picker{margin:9px 0 12px;font-size:13px}
+}
+</style>
