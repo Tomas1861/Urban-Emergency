@@ -5,7 +5,9 @@ import http from '../api/client.js'
 import {auth} from '../workbench/auth.js'
 import PerceptionDemo from './PerceptionDemo.vue'
 import WeatherMap from '../workbench/WeatherMap.vue'
+import PatrolMap from './PatrolMap.vue'
 const route=useRoute(),router=useRouter(),activities=ref([]),error=ref('')
+const isPatrol = computed(()=>route.query.view==='patrol')
 const decisionPhase=computed(()=>auth.user?.admin||auth.user?.activities.some(a=>a.id===activityId.value&&a.duties.includes('coordinator'))?'preparation':'experience')
 const canDecide=computed(()=>auth.user?.admin||auth.user?.activities.some(a=>a.id===activityId.value&&a.duties.some(d=>['coordinator','reviewer'].includes(d))))
 const activityId=computed(()=>activities.value.some(a=>a.id===route.query.activity)?route.query.activity:'')
@@ -52,9 +54,15 @@ watch(activityId, loadPhotos, {immediate:true, flush:'sync'})
 <template>
   <div class="perception-page">
     <div class="sc-page-heading">
-      <div><h1>多元感知</h1><p>查看活动现场照片、研判线索，安排岗位核查。</p></div>
+      <div><h1>多元感知</h1><p>{{isPatrol?'查看智能小车在厂区与场馆之间的巡检路线。':'查看活动现场照片、研判线索，安排岗位核查。'}}</p></div>
       <router-link v-if="activityId && canDecide" class="btn primary" :to="{path:'/showcase/decision',query:{activity:activityId,phase:decisionPhase}}">进入应急决策中心 →</router-link>
     </div>
+    <nav class="perception-nav" aria-label="多元感知视图">
+      <router-link :to="{path:route.path,query:{...route.query,view:undefined}}" custom v-slot="{href,navigate}"><a :href="href" @click="navigate" :aria-current="!isPatrol?'page':undefined">影像与核查</a></router-link>
+      <router-link :to="{path:route.path,query:{...route.query,view:'patrol'}}" custom v-slot="{href,navigate}"><a :href="href" @click="navigate" :aria-current="isPatrol?'page':undefined">小车巡航地图</a></router-link>
+    </nav>
+    <PatrolMap v-if="isPatrol"/>
+    <template v-else>
     <label class="activity-picker">当前活动
       <select :value="activityId" @change="select"><option value="" disabled>选择已授权活动</option><option v-for="a in activities" :key="a.id" :value="a.id">{{a.name}}</option></select>
     </label>
@@ -68,9 +76,12 @@ watch(activityId, loadPhotos, {immediate:true, flush:'sync'})
         <p v-else>选择活动后显示气象态势。</p>
       </details>
     </PerceptionDemo>
+    </template>
   </div>
 </template>
 <style scoped>
+.perception-nav{display:flex;gap:18px;border-bottom:1px solid #cddadb;margin:0 0 15px}.perception-nav a{display:block;border-bottom:3px solid transparent;color:#49656c;padding:7px 2px;font-size:14px;font-weight:600;text-decoration:none}.perception-nav a[aria-current=page]{border-bottom-color:#1e7165;color:#164f47}
+
 .activity-picker{display:flex;align-items:center;gap:12px;color:#37545d;font-weight:600;margin:16px 0}
 .activity-picker select{min-width:0;max-width:75%;padding:9px 14px;border:1px solid #c7d7df;border-radius:8px;background:white;color:#264756}
 .environment{border:1px solid #d7e3e1;border-radius:8px;padding:11px 14px;background:#f6faf9;color:#294b48}
